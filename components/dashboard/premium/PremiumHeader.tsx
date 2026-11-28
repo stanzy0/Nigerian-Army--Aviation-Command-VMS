@@ -7,6 +7,7 @@ import { Search, Settings, Download, RefreshCw, Filter, CalendarIcon } from 'luc
 import NotificationBell from '@/components/NotificationBell'
 import type { DashboardFilters } from '@/hooks/useDashboardData'
 import { fadeUp, hoverScale } from '@/lib/animations/variants'
+import { getGreeting } from '@/lib/utils/greeting'
 
 interface PremiumHeaderProps {
   userName?: string
@@ -56,12 +57,7 @@ export default function PremiumHeader({
     return () => clearInterval(timer)
   }, [])
 
-  const greeting =
-    new Date().getHours() < 12
-      ? 'Good morning'
-      : new Date().getHours() < 18
-        ? 'Good afternoon'
-        : 'Good evening'
+  const greeting = getGreeting()
 
   const currentDate = liveTime.toLocaleDateString('en-US', {
     weekday: 'long',

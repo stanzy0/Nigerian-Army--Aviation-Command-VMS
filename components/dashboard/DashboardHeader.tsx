@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { Bell, Filter, Download, RefreshCw, ChevronDown } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import NotificationBell from '@/components/NotificationBell'
+import { getGreeting } from '@/lib/utils/greeting'
 import { fadeIn, hoverScale } from '@/lib/animations/variants'
 import type { DashboardFilters } from '@/hooks/useDashboardData'
 
@@ -37,13 +38,7 @@ export default function DashboardHeader({
     return () => clearInterval(timer)
   }, [])
 
-  const greeting = mounted
-    ? new Date().getHours() < 12
-      ? 'Good morning'
-      : new Date().getHours() < 18
-        ? 'Good afternoon'
-        : 'Good evening'
-    : 'Welcome'
+  const greeting = mounted ? getGreeting() : 'Welcome'
 
   const currentDate = mounted
     ? liveTime.toLocaleDateString('en-US', {

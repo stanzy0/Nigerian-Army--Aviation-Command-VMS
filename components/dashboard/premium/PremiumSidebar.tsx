@@ -37,6 +37,7 @@ import ImageWithFallback from '@/components/ui/ImageWithFallback'
 import type { LucideIcon } from 'lucide-react'
 import { UserRole, PERMISSIONS } from '@/lib/auth-client'
 import { staggerContainer, fadeUp } from '@/lib/animations/variants'
+import { getGreeting } from '@/lib/utils/greeting'
 import { useBranding } from '@/hooks/useBranding'
 
 const NAV_SECTIONS = [
@@ -219,7 +220,7 @@ export default function PremiumSidebar({
             className="p-4 border-b border-[rgba(85,107,47,0.35)] bg-gradient-to-br from-[#10150D] to-[#0B0F08]"
           >
           <p className="text-sm font-medium text-[#F5F5DC]">
-             {new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening'}, {displayName}
+             {getGreeting()}, {displayName}
           </p>
             <div className="flex items-center gap-2 mt-1">
               <div className="h-2 w-2 rounded-full bg-[#6B8E23] animate-pulse" />

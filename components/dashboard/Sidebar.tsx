@@ -31,6 +31,7 @@ import {
   ChevronRight,
   Palette,
 } from 'lucide-react'
+import { getGreeting } from '@/lib/utils/greeting'
 import ImageWithFallback from '@/components/ui/ImageWithFallback'
 import { getCurrentUser, UserRole, PERMISSIONS } from '@/lib/auth-client'
 import { slideInRight, staggerContainer, fadeUp } from '@/lib/animations/variants'
@@ -85,13 +86,7 @@ export default function Sidebar({ open, onClose, userRole, userEmail, onLogout, 
   const getNavItems = (sectionItems: typeof NAV_SECTIONS[0]['items']) =>
     sectionItems.filter(item => PERMISSIONS[userRole]?.includes(item.permission))
 
-  const greeting = mounted
-    ? new Date().getHours() < 12
-      ? 'Good morning'
-      : new Date().getHours() < 18
-        ? 'Good afternoon'
-        : 'Good evening'
-    : 'Welcome'
+  const greeting = mounted ? getGreeting() : 'Welcome'
 
   const sidebarVisible = isDesktop || open
 
