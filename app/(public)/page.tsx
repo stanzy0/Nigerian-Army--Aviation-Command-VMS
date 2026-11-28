@@ -100,8 +100,8 @@ export default function PublicLandingPage() {
             <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#556B2F]/10 rounded-full blur-3xl" />
           </div>
 
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8 md:py-12 lg:py-24 relative">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 lg:py-28 xl:py-32 relative">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
               <div className="order-2 lg:order-1 animate-vms-fade-in-up">
                 <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-[rgba(200,166,70,0.25)] bg-[rgba(200,166,70,0.05)] mb-6">
                   <div className="h-1.5 w-1.5 rounded-full bg-[#C8A646]" />
@@ -110,7 +110,7 @@ export default function PublicLandingPage() {
                   </span>
                 </div>
 
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-[#F5F5DC] leading-[1.1]">
+                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#F5F5DC] leading-[1.1]">
                   Visitor Management<br />System
                 </h1>
 
@@ -158,7 +158,7 @@ Nigerian Army Aviation Command
                   <img
                     src="/images/home/hero.jpg"
                     alt="Campus hero view"
-                    className="w-full h-[400px] xl:h-[500px] object-cover"
+                    className="w-full h-[480px] lg:h-[560px] xl:h-[620px] object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/50 via-[#0B0F08]/10 to-transparent" />
 
@@ -198,9 +198,9 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="features" className="py-16 bg-[#141A10]">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-3xl mx-auto text-center">
+        <section id="features" className="py-20 bg-[#141A10]">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-4xl mx-auto text-center">
               <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">About the Nigerian Army Aviation Command</h2>
               <p className="mt-4 text-sm sm:text-base text-[#9A9F87] leading-relaxed">
                 This integrated platform is designed for the Nigerian Army Aviation Command. It provides secure visitor registration, host verification, access control, and real-time monitoring to maintain institutional security and accountability.
@@ -211,7 +211,7 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section className="py-16 bg-[#141A10]">
+        <section className="py-20 bg-[#141A10]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
               <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">Campus Gallery</h2>
@@ -219,7 +219,7 @@ Nigerian Army Aviation Command
                   A glimpse of Nigerian Army Aviation Command facilities.
                 </p>
             </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               {GALLERY.map(item => (
                 <div
                   key={item.src}
@@ -246,7 +246,7 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section className="py-16 bg-[#10150D]">
+        <section className="py-20 bg-[#10150D]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
               <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">Modern Visitor Management</h2>
@@ -254,7 +254,7 @@ Nigerian Army Aviation Command
                 A comprehensive platform supporting secure and efficient visitor processing.
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {FEATURES.map((feature, i) => (
                 <div
                   key={i}
@@ -275,7 +275,7 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="how-it-works" className="py-16 bg-[#141A10]">
+        <section id="how-it-works" className="py-20 bg-[#141A10]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
               <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">How It Works</h2>
@@ -320,7 +320,7 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="security" className="relative py-16 overflow-hidden">
+        <section id="security" className="relative py-20 overflow-hidden">
           <div className="absolute inset-0" aria-hidden="true">
             <img
               src="/images/home/command.jpg"
@@ -365,7 +365,7 @@ Nigerian Army Aviation Command
 
         <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="contact" className="py-16 bg-[#141A10] relative overflow-hidden">
+        <section id="contact" className="py-20 bg-[#141A10] relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C8A646]/40 to-transparent" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">

@@ -81,12 +81,12 @@ export default function MilitaryHeader() {
             </span>
           </Link>
 
-          <nav className="hidden lg:flex items-center gap-6">
+          <nav className="hidden lg:flex items-center gap-8">
             {filteredNavLinks.map(link => (
               <Link
                 key={link.href}
                 href={link.href}
-                className="text-xs font-semibold uppercase tracking-wider text-[#9A9F87] hover:text-[#C8A646] transition-colors whitespace-nowrap"
+                className="text-sm font-semibold uppercase tracking-wider text-[#9A9F87] hover:text-[#C8A646] transition-colors whitespace-nowrap px-2"
               >
                 {link.label}
               </Link>
