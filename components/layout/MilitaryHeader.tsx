@@ -64,7 +64,7 @@ export default function MilitaryHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-[rgba(85,107,47,0.35)] bg-[#10150D]/95 backdrop-blur-sm">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-8">
           <Link
             href="/"
             className="flex items-center gap-3 sm:gap-4 min-w-0 transition-opacity duration-200 hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-[#C8A646]/60 focus:ring-offset-2 focus:ring-offset-[#10150D] rounded"
