@@ -1,5 +1,11 @@
 export function getGreeting(): string {
-  const hour = new Date().getHours()
+  const lagosHour = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'Africa/Lagos',
+    hour12: false,
+    hour: 'numeric',
+  }).format(new Date())
+
+  const hour = Number(lagosHour)
 
   if (hour >= 5 && hour < 12) {
     return 'Good morning'
