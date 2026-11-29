@@ -234,7 +234,7 @@ BEGIN
   END IF;
 
   -- Lock the visit row.
-  SELECT status, employee_id INTO v_current_status, v_visit_employee_id
+  SELECT visits.status, visits.employee_id INTO v_current_status, v_visit_employee_id
   FROM public.visits
   WHERE id = p_visit_id
   FOR UPDATE;
@@ -246,7 +246,7 @@ BEGIN
   END IF;
 
   -- PA host-mismatch authorization.
-  IF v_actor_role IN ('PA_TO_DIRECTOR', 'PA_TO_CI') THEN
+  IF v_actor_role IN ('PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER') THEN
     SELECT e.id INTO v_actor_employee_id
     FROM public.employees e
     WHERE e.user_id = p_actor_user_id;
@@ -272,7 +272,7 @@ BEGIN
         'p_pa_role does not match verified actor role';
       RETURN;
     END IF;
-    IF p_pa_role NOT IN ('PA_TO_DIRECTOR', 'PA_TO_CI') THEN
+    IF p_pa_role NOT IN ('PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER') THEN
       RETURN QUERY SELECT 'authorization', p_visit_id, v_current_status,
         'Invalid p_pa_role value';
       RETURN;
@@ -291,7 +291,7 @@ BEGIN
         'Invalid transition from pending';
       RETURN;
     END IF;
-    IF v_actor_role NOT IN ('Admin', 'PA_TO_DIRECTOR', 'PA_TO_CI') THEN
+    IF v_actor_role NOT IN ('Admin', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER') THEN
       RETURN QUERY SELECT 'authorization', p_visit_id, v_current_status,
         'Role not authorized to approve or reject';
       RETURN;

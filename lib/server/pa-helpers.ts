@@ -1,6 +1,6 @@
 import { supabaseAdmin } from '@/lib/supabase-admin'
 
-export type PARole = 'PA_TO_CI' | 'PA_TO_DIRECTOR'
+export type PARole = 'PA_TO_CI' | 'PA_TO_DIRECTOR' | 'PA_TO_COMMANDER'
 
 export interface AssignedHostResult {
   role: PARole | null
@@ -35,7 +35,7 @@ export async function getAssignedHostEmployeeForPA(
     resolvedRole = userRole?.role
   }
 
-  if (resolvedRole !== 'PA_TO_CI' && resolvedRole !== 'PA_TO_DIRECTOR') {
+  if (resolvedRole !== 'PA_TO_CI' && resolvedRole !== 'PA_TO_DIRECTOR' && resolvedRole !== 'PA_TO_COMMANDER') {
     return { role: null, hostEmployeeId: null }
   }
 
@@ -113,7 +113,7 @@ export async function getPARole(userId: string): Promise<string | null> {
 
   if (!userRole) return null
 
-  if (userRole.role === 'PA_TO_DIRECTOR' || userRole.role === 'PA_TO_CI') {
+  if (userRole.role === 'PA_TO_DIRECTOR' || userRole.role === 'PA_TO_CI' || userRole.role === 'PA_TO_COMMANDER') {
     return userRole.role
   }
 

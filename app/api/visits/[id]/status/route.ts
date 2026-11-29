@@ -5,7 +5,7 @@ import { isDemoMode } from '@/lib/demo'
 import { applyVisitStatusChange, InvalidTransitionError, type VisitStatus } from '@/lib/server/visit-status'
 import { getHostEmployeeIdForPA } from '@/lib/server/pa-helpers'
 
-const ALLOWED_ROLES = ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI']
+const ALLOWED_ROLES = ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER']
 const VALID_STATUSES: VisitStatus[] = ['pending', 'approved', 'rejected', 'checked_in', 'checked_out']
 
 export async function POST(request: NextRequest) {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: 'Invalid status', error: 'invalid_status' }, { status: 400 })
     }
 
-    if (userRole.role === 'PA_TO_DIRECTOR' || userRole.role === 'PA_TO_CI') {
+    if (userRole.role === 'PA_TO_DIRECTOR' || userRole.role === 'PA_TO_CI' || userRole.role === 'PA_TO_COMMANDER') {
       const { data: visit, error: visitError } = await supabaseAdmin
         .from('visits')
         .select('employee_id')

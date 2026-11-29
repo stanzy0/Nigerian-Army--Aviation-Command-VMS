@@ -29,7 +29,7 @@ CREATE TABLE IF NOT EXISTS user_roles (
   user_id UUID NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
   email TEXT NOT NULL,
   full_name TEXT,
-  role TEXT NOT NULL CHECK (role IN ('Admin','Commandant','Director','Receptionist','Security','Host Employee','PA_TO_DIRECTOR','PA_TO_CI')),
+  role TEXT NOT NULL CHECK (role IN ('Admin','Commandant','Director','Receptionist','Security','Host Employee','PA_TO_DIRECTOR','PA_TO_CI','PA_TO_COMMANDER')),
   must_change_password BOOLEAN DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT NOW(),
   updated_at TIMESTAMPTZ DEFAULT NOW(),
