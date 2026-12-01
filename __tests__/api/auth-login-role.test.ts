@@ -69,7 +69,7 @@ describe('POST /api/auth/login role resolution', () => {
     const res = await login(makeLoginRequest('nsikak.obot@army.mil.ng'));
     expect(res.status).toBe(200);
 
-    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')[0];
+    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')![0];
     expect(event.role).toBe('Admin');
     expect(event.details).toContain('role Admin');
     expect(event.details).not.toContain('Unknown');
@@ -81,7 +81,7 @@ describe('POST /api/auth/login role resolution', () => {
 
     await login(makeLoginRequest('reception@army.mil.ng'));
 
-    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')[0];
+    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')![0];
     expect(event.role).toBe('Receptionist');
     expect(event.details).toContain('role Receptionist');
   });
@@ -96,7 +96,7 @@ describe('POST /api/auth/login role resolution', () => {
     expect(body.error).toContain('assigned role');
     expect(body.redirectUrl).toBeUndefined();
 
-    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')[0];
+    const event = mockLogAuthEvent.mock.calls.find((c) => c[0].action === 'login_success')![0];
     expect(event.role).toBeNull();
     expect(event.metadata).toEqual({ missingRole: true });
     expect(event.details).toContain('Unknown');
@@ -110,7 +110,7 @@ describe('POST /api/auth/login role resolution', () => {
 
     const event = mockLogAuthEvent.mock.calls.find(
       (c) => c[0].action === 'login_failed_invalid_credentials'
-    )[0];
+    )![0];
     expect(event.role).toBeUndefined();
   });
 });

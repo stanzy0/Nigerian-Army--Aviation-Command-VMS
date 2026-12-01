@@ -10,15 +10,19 @@ const rateLimitStore = new Map<string, RateLimitEntry>()
 const RATE_LIMIT_WINDOW_MS = 60 * 1000 // 1 minute
 const RATE_LIMIT_MAX_REQUESTS = 10 // max requests per window
 
-function getRateLimitKey(request: NextRequest): string {
+function getRateLimitKey(request: NextRequest, identity?: string): string {
+  if (identity) return identity
   const forwarded = request.headers.get('x-forwarded-for')
   const realIp = request.headers.get('x-real-ip')
   const ip = forwarded ? forwarded.split(',')[0].trim() : realIp || 'unknown'
   return ip
 }
 
-export function checkRateLimit(request: NextRequest): { allowed: boolean; remaining: number; resetAt: number } {
-  const key = getRateLimitKey(request)
+export function checkRateLimit(
+  request: NextRequest,
+  identity?: string
+): { allowed: boolean; remaining: number; resetAt: number } {
+  const key = getRateLimitKey(request, identity)
   const now = Date.now()
   const entry = rateLimitStore.get(key)
 

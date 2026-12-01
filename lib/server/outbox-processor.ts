@@ -205,6 +205,23 @@ async function processEvent(event: OutboxEvent): Promise<boolean> {
       }
 
       case 'status_notification': {
+        // Idempotency: notifications are created inline by the status route at
+        // approval time. If a notification for this visit already exists (created
+        // at/after this event was queued), skip to avoid duplicates when a
+        // scheduler later drains the outbox.
+        const { data: existingNotification } = await supabaseAdmin
+          .from('notifications')
+          .select('id')
+          .eq('related_type', 'visit')
+          .eq('related_id', visitId)
+          .gte('created_at', event.created_at)
+          .limit(1)
+
+        if (existingNotification && existingNotification.length > 0) {
+          await markDone(event.id)
+          return true
+        }
+
         const visitorName = visitor?.full_name || 'Visitor'
         const hostName = employee?.full_name || 'Host'
         const hostUserId = employee?.user_id || null

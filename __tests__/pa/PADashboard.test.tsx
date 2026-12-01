@@ -18,6 +18,20 @@ vi.mock('@/components/NotificationBell', () => ({
   default: () => null,
 }))
 
+vi.mock('@/contexts/NotificationContext', () => ({
+  useNotifications: () => ({
+    notifications: [],
+    unreadCount: 0,
+    loading: false,
+    refresh: vi.fn(),
+    markAsRead: vi.fn(),
+    markAllAsRead: vi.fn(),
+    deleteNotification: vi.fn(),
+    clearRead: vi.fn(),
+  }),
+  NotificationProvider: ({ children }: { children: React.ReactNode }) => children,
+}))
+
 vi.mock('@/lib/auth-client', () => ({
   getCurrentUser: vi.fn(),
   getCurrentUserRole: vi.fn(),
@@ -124,7 +138,7 @@ describe('PADashboard (PA to CI) UI', () => {
 
     // Header / branding / auth
     expect(screen.getByText('PA to Chief Instructor')).toBeInTheDocument()
-    expect(screen.getByText(/Department of Land Warfare/)).toBeInTheDocument()
+    expect(screen.getByText(/Nigerian Army Aviation Command/)).toBeInTheDocument()
     expect(screen.getByText('PA TO CI')).toBeInTheDocument()
     expect(screen.getByText('Assigned CI')).toBeInTheDocument()
     expect(screen.getAllByText('Stanley Joseph').length).toBeGreaterThan(0)

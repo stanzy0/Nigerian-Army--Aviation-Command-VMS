@@ -80,6 +80,7 @@ describe('applyVisitStatusChange (atomic RPC)', () => {
       p_actor_user_id: 'actor-123',
       p_rejection_reason: null,
       p_pa_comment: 'comment',
+      p_pa_commander_comment: null,
       p_pa_role: 'PA_TO_DIRECTOR',
       p_system_action: false,
     })

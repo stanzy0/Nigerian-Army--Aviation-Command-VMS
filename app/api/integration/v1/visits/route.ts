@@ -181,7 +181,7 @@ export async function GET(request: NextRequest) {
     let query = supabaseAdmin
       .from('visits')
       .select(
-        'id, visitor_id, employee_id, purpose, status, scheduled_date, check_in_time, check_out_time, created_at, updated_at, visitor:visitors(full_name, visitor_organization), employee:employees(full_name, department), badges:visitor_badges(badge_number, badge_status)',
+        'id, visitor_id, employee_id, purpose, status, scheduled_date, check_in_time, check_out_time, created_at, updated_at, pa_commander_comment, visitor:visitors(full_name, visitor_organization), employee:employees(full_name, department), badges:visitor_badges(badge_number, badge_status)',
         { count: 'exact' }
       )
       .order('scheduled_date', { ascending: false });

@@ -191,6 +191,7 @@ export async function POST(request: NextRequest) {
     }
 
     const qrToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('')
+    const issuedAt = new Date()
     const expiresAt = new Date()
     expiresAt.setHours(expiresAt.getHours() + 24)
 
@@ -201,6 +202,7 @@ export async function POST(request: NextRequest) {
         badge_number: badgeNumberRes.data,
         qr_token: qrToken,
         badge_status: 'Active',
+        issued_at: issuedAt.toISOString(),
         expires_at: expiresAt.toISOString(),
       })
       .select()

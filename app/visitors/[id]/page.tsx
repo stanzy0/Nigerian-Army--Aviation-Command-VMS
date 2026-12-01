@@ -54,14 +54,18 @@ export default function VisitorDetailsPage({ params }: { params: Promise<{ id: s
   async function fetchDocuments() {
     if (!visitorId) return
     setDocLoading(true)
-    const { data } = await supabase
-      .from('visitor_documents')
-      .select('*')
-      .eq('visitor_id', visitorId)
-      .order('created_at', { ascending: false })
-
-    if (data) {
-      setDocuments(data as VisitorDocument[])
+    try {
+      const authHeaders = await getAuthHeaders()
+      const res = await fetch(`/api/documents?visitor_id=${visitorId}`, { headers: authHeaders })
+      if (res.ok) {
+        const json = await res.json()
+        // The API returns short-lived signed URLs for every document field.
+        setDocuments((json.data || []) as VisitorDocument[])
+      } else {
+        setDocuments([])
+      }
+    } catch {
+      setDocuments([])
     }
     setDocLoading(false)
   }
@@ -512,33 +516,12 @@ export default function VisitorDetailsPage({ params }: { params: Promise<{ id: s
             <VisitorProfileCard
               visitor={visitor}
               loading={loading}
-              hasDocument={!!visitor.doc_front_url}
+              hasDocument={documents.length > 0}
               onViewDocument={() => {
-                if (visitor.doc_front_url) {
-                  setPreviewDoc({
-                    id: visitor.id,
-                    visitor_id: visitor.id,
-                    document_type: (visitor.doc_type as VisitorDocument['document_type']) || 'Other',
-                    document_number: visitor.doc_number || '',
-                    issuing_country: visitor.issuing_country || null,
-                    expiry_date: visitor.expiry_date || null,
-                    front_image_url: visitor.doc_front_url,
-                    back_image_url: visitor.doc_back_url || null,
-                    file_url: visitor.doc_front_url,
-                    file_name: visitor.doc_type || 'ID Document',
-                    mime_type: visitor.doc_front_url.endsWith('.pdf') ? 'application/pdf' : 'image/jpeg',
-                    file_size: 0,
-                    verification_status: 'Pending',
-                    verification_notes: null,
-                    verified: false,
-                    verified_by: null,
-                    verified_at: null,
-                    replacement_requested: false,
-                    replacement_uploaded: false,
-                    uploaded_by: null,
-                    created_at: visitor.created_at,
-                    updated_at: visitor.created_at,
-                  })
+                // Preview the first authorized document; its fields are already
+                // short-lived signed URLs from /api/documents.
+                if (documents[0]) {
+                  setPreviewDoc(documents[0])
                 }
               }}
             />

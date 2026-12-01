@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -222,42 +221,27 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
       let docFrontUrl = formData.doc_front_url
       let docBackUrl = formData.doc_back_url
 
-      if (formData.doc_front_image) {
-        const frontPath = `staff-reg/${Date.now()}-${formData.doc_front_image.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`
-        const { error: frontUploadError } = await supabase.storage
-          .from('visitor-documents')
-          .upload(frontPath, formData.doc_front_image, { contentType: formData.doc_front_image.type })
-
-        if (frontUploadError) {
-          setError('Failed to upload front identification document')
-          setSubmitting(false)
-          return
+      // Upload identification documents through the server so the private
+      // storage bucket is never written to directly from the browser.
+      const uploadDoc = async (file: File, prefix: string): Promise<string> => {
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('prefix', prefix)
+        const res = await fetch('/api/documents/upload', { method: 'POST', body: fd })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          throw new Error(err.message || err.error || 'Failed to upload document')
         }
+        const json = await res.json()
+        return json.data.path as string
+      }
 
-        const { data: frontPublic } = supabase.storage
-          .from('visitor-documents')
-          .getPublicUrl(frontPath)
-
-        docFrontUrl = frontPublic.publicUrl
+      if (formData.doc_front_image) {
+        docFrontUrl = await uploadDoc(formData.doc_front_image, 'staff-reg')
       }
 
       if (formData.doc_back_image) {
-        const backPath = `staff-reg/${Date.now()}-${formData.doc_back_image.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`
-        const { error: backUploadError } = await supabase.storage
-          .from('visitor-documents')
-          .upload(backPath, formData.doc_back_image, { contentType: formData.doc_back_image.type })
-
-        if (backUploadError) {
-          setError('Failed to upload back identification document')
-          setSubmitting(false)
-          return
-        }
-
-        const { data: backPublic } = supabase.storage
-          .from('visitor-documents')
-          .getPublicUrl(backPath)
-
-        docBackUrl = backPublic.publicUrl
+        docBackUrl = await uploadDoc(formData.doc_back_image, 'staff-reg')
       }
 
       const res = await fetch('/api/public/register', {
@@ -271,7 +255,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
           nationality: formData.nationality,
           visitor_address: formData.visitor_address,
           gender: formData.gender,
-          photo_url: docFrontUrl || formData.photo_url || null,
+          photo_url: formData.photo_url || null,
           doc_type: formData.doc_type,
           doc_number: formData.doc_number,
           issuing_country: formData.issuing_country || null,

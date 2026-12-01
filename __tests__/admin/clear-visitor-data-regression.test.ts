@@ -149,7 +149,7 @@ describe('Regression: Lookups endpoint unaffected', () => {
     expect(json).toHaveProperty('office_locations')
   })
 
-  it('office_locations still includes the Head Quarter entry', async () => {
+  it('office_locations still includes the Administration Block entries', async () => {
     const mockFrom = (table: string) => {
       if (table === 'office_locations') {
         return {
@@ -177,10 +177,11 @@ describe('Regression: Lookups endpoint unaffected', () => {
     const res = await GET()
     const json = await res.json()
 
-    const hqEntry = json.office_locations.find(
-      (loc: { display_name: string; name?: string }) =>
-        loc.display_name?.includes('Head Quarter') || loc.name === 'Head Quarter'
+    // The route returns a fixed set of office locations (Administration Block
+    // floors); it does not read the office_locations table.
+    const adminEntry = json.office_locations.find(
+      (loc: { display_name: string }) => loc.display_name?.includes('Administration Block')
     )
-    expect(hqEntry).toBeDefined()
+    expect(adminEntry).toBeDefined()
   })
 })

@@ -7,10 +7,10 @@ import { createAdminNotification, createHostNotification, createPANotificationFo
 import { logAuditAction } from '@/lib/server/audit'
 import QRCode from 'qrcode'
 import { checkRateLimit, rateLimitResponse } from '@/lib/server/rate-limit'
+import { extractStoragePath } from '@/lib/server/visitor-documents'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 const PHONE_RE = /^\+?[\d\s()-]{7,20}$/
-const SUPABASE_STORAGE_URL = 'https://phkmhrncmkvfgnraiyug.supabase.co/storage/v1/object/public/'
 
 function log(regNumber: string, message: string, data?: Record<string, unknown>) {
   console.error(`[PUBLIC-REGISTRATION] ${regNumber} | ${message}`, data ? JSON.stringify(data) : '')
@@ -189,13 +189,18 @@ export async function POST(request: NextRequest) {
     log(regNumber, 'Visit created', { visitId })
 
     if (doc_number && doc_front_url) {
-      const isValidStorageUrl = doc_front_url.startsWith(SUPABASE_STORAGE_URL)
-      if (!isValidStorageUrl) {
-        log(regNumber, 'FAILED: Invalid document URL', { doc_front_url })
+      // Accept only a validated storage object path (or a legacy public URL,
+      // which is normalised to a path). The bucket is private, so the path is
+      // resolved to a short-lived signed URL at view time.
+      const normalizedFront = extractStoragePath(doc_front_url)
+      const normalizedBack = doc_back_url ? extractStoragePath(doc_back_url) : null
+
+      if (!normalizedFront) {
+        log(regNumber, 'FAILED: Invalid document path', { doc_front_url })
         await supabaseAdmin.from('visits').delete().eq('id', visit.id)
         await supabaseAdmin.from('visitors').delete().eq('id', visitor.id)
         return NextResponse.json(
-          { error: 'Invalid document URL. Only Supabase Storage URLs are accepted.' },
+          { error: 'Invalid document reference. Upload the document first.' },
           { status: 400 }
         )
       }
@@ -206,9 +211,9 @@ export async function POST(request: NextRequest) {
         document_number: doc_number,
         issuing_country: issuing_country || null,
         expiry_date: expiry_date || null,
-        front_image_url: doc_front_url,
-        file_url: doc_front_url,
-        back_image_url: doc_back_url || null,
+        front_image_url: normalizedFront,
+        file_url: normalizedFront,
+        back_image_url: normalizedBack,
         verified: false,
       })
 

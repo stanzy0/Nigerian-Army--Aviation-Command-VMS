@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor, act } from '@testing-library/react'
 import VisitorRegistrationWizard from '@/components/wizard/VisitorRegistrationWizard'
 import Step6EmergencyContact from '@/components/wizard/Step6EmergencyContact'
@@ -22,6 +22,15 @@ vi.mock('@/lib/auth-client', () => ({
   getCurrentUser: vi.fn(() => Promise.resolve({ id: 'u1', email: 'test@test.com', role: 'Admin' })),
 }))
 
+// jsdom does not decode images or implement canvas, so the real
+// compressDataUrl would never resolve. Stub the image helpers so the
+// PhotoCapture upload path resolves deterministically in tests.
+vi.mock('@/lib/image/image-utils', () => ({
+  compressDataUrl: vi.fn(async (dataUrl: string) => dataUrl),
+  compressImageFromCanvas: vi.fn(async () => 'data:image/png;base64,AAAA'),
+  fileToDataUrl: vi.fn(async () => 'data:image/png;base64,AAAA'),
+}))
+
 beforeEach(() => {
   window.HTMLElement.prototype.scrollIntoView = () => {}
 })
@@ -29,6 +38,17 @@ beforeEach(() => {
 let visitorsInsertResult: { data: { id: string } | null; error: Error | null } = { data: { id: 'visitor-123' }, error: null }
 let visitsInsertResult: { data: { id: string } | null; error: Error | null } = { data: { id: 'visit-456' }, error: null }
 let capturedVisitsPayload: Record<string, unknown> = {}
+
+// The wizard submits through POST /api/public/register (server-mediated) and
+// loads host employees through GET /api/employees. Capture that request body.
+let capturedRegisterPayload: Record<string, unknown> = {}
+let registerResponse: { ok: boolean; status: number; json: () => Promise<Record<string, unknown>> } = {
+  ok: true,
+  status: 200,
+  json: async () => ({ success: true }),
+}
+
+const hostEmployeeFixture = { id: 'emp-1', full_name: 'John Doe', department: 'Engineering', position: 'Manager', office_location: 'HQ', email: 'john@example.com', phone: '1234567890' }
 
 vi.mock('@/lib/supabase', () => {
   const employeesData = { data: { id: 'emp-1', office_location: 'HQ', department: 'Engineering', full_name: 'John Doe', position: 'Manager', phone: '1234567890', email: 'john@example.com' }, error: null }
@@ -79,7 +99,7 @@ vi.mock('@/lib/supabase', () => {
     return q
   }
 
-  const from = vi.fn(function (this: ReturnType<typeof fromMock>, table: string) {
+  const from = vi.fn(function (this: any, table: string) {
     return insertMock(table)
   })
 
@@ -100,12 +120,13 @@ vi.mock('@/lib/supabase', () => {
 })
 
 async function fillStep2() {
+  // Step2 renders four textboxes in DOM order: full name, phone, email, address.
+  // (Nationality is a combobox, gender is a <select>, pre-arranged is a radio.)
   const textboxes = screen.getAllByRole('textbox')
   fireEvent.change(textboxes[0], { target: { value: 'Test Visitor' } })
   fireEvent.change(textboxes[1], { target: { value: '+1234567890' } })
   fireEvent.change(textboxes[2], { target: { value: 'test@example.com' } })
-  fireEvent.change(textboxes[3], { target: { value: 'Acme Corp' } })
-  fireEvent.change(textboxes[4], { target: { value: 'Lagos' } })
+  fireEvent.change(textboxes[3], { target: { value: 'Lagos' } })
 
   const nationalityInput = screen.getByPlaceholderText('Select nationality')
   fireEvent.focus(nationalityInput)
@@ -116,6 +137,18 @@ async function fillStep2() {
 
   const genderSelect = screen.getAllByRole('combobox')[0]
   fireEvent.change(genderSelect, { target: { value: 'Male' } })
+
+  // Pre-arranged visit is required before the wizard will advance.
+  fireEvent.click(screen.getByLabelText('No'))
+
+  // A visitor photograph is required at submit time; upload one through the
+  // hidden file input (image helpers are stubbed above).
+  const fileInput = document.querySelector('input[type="file"]') as HTMLInputElement
+  const file = new File(['x'], 'photo.png', { type: 'image/png' })
+  await act(async () => {
+    fireEvent.change(fileInput, { target: { files: [file] } })
+    await delay(10)
+  })
 }
 
 const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -231,7 +264,7 @@ describe('Step2PersonalInfo', () => {
       />
     )
 
-    expect(screen.getByText('Visitor Photograph')).toBeInTheDocument()
+    expect(screen.getByText(/Visitor Photograph/)).toBeInTheDocument()
     expect(screen.getByText('Take Photo')).toBeInTheDocument()
     expect(screen.getByText('Upload Passport Photograph')).toBeInTheDocument()
   })
@@ -380,6 +413,20 @@ describe('VisitorRegistrationWizard submission', () => {
     visitorsInsertResult = { data: { id: 'visitor-123' }, error: null }
     visitsInsertResult = { data: { id: 'visit-456' }, error: null }
     capturedVisitsPayload = {}
+    capturedRegisterPayload = {}
+    registerResponse = { ok: true, status: 200, json: async () => ({ success: true }) }
+
+    ;(globalThis as { fetch?: unknown }).fetch = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : String(input)
+      if (url.includes('/api/employees')) {
+        return { ok: true, status: 200, json: async () => ({ success: true, data: [hostEmployeeFixture] }) } as Response
+      }
+      if (url.includes('/api/public/register')) {
+        capturedRegisterPayload = JSON.parse(String(init?.body ?? '{}'))
+        return registerResponse as unknown as Response
+      }
+      return { ok: true, status: 200, json: async () => ({ success: true }) } as Response
+    }) as unknown
   })
 
   it('creates visitor and visit with correct payload and without schema-banned columns', async () => {
@@ -434,17 +481,19 @@ describe('VisitorRegistrationWizard submission', () => {
 
     await act(async () => { await delay(50) })
 
-    expect(capturedVisitsPayload.visitor_id).toBe('visitor-123')
-    expect(capturedVisitsPayload.employee_id).toBe('emp-1')
-    expect(capturedVisitsPayload.status).toBe('pending')
-    expect(capturedVisitsPayload.source).toBe('internal')
-    expect(capturedVisitsPayload).not.toHaveProperty('visit_date')
-    expect(capturedVisitsPayload).not.toHaveProperty('arrival_time')
-    expect(capturedVisitsPayload).not.toHaveProperty('expected_duration')
+    // The wizard delegates persistence to POST /api/public/register; the
+    // client must send the registration payload but never server-assigned
+    // columns (visitor_id/status/source are set by the API).
+    expect(capturedRegisterPayload.employee_id).toBe('emp-1')
+    expect(capturedRegisterPayload.full_name).toBe('Test Visitor')
+    expect(capturedRegisterPayload.photo_url).toBeTruthy()
+    expect(capturedRegisterPayload).not.toHaveProperty('visitor_id')
+    expect(capturedRegisterPayload).not.toHaveProperty('status')
+    expect(capturedRegisterPayload).not.toHaveProperty('source')
   })
 
   it('surfaces visit creation failure as an error', async () => {
-    visitsInsertResult = { data: null, error: new Error('visits constraint violation') }
+    registerResponse = { ok: false, status: 400, json: async () => ({ message: 'visits constraint violation' }) }
 
     render(<VisitorRegistrationWizard />)
 

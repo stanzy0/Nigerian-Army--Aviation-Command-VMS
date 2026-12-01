@@ -57,7 +57,7 @@ export default function NotificationsClient() {
   }, [notifications, filters])
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / (filters.limit || ITEMS_PER_PAGE)))
-  const paginated = filtered.slice(((filters.page || 1) - 1) * (filters.limit || ITEMS_PER_PAGE), (filters.page || 1) * (filters.limit || ITEMS_PER_PAGE))
+  const paginated = filtered.slice((page - 1) * (filters.limit || ITEMS_PER_PAGE), page * (filters.limit || ITEMS_PER_PAGE))
   const total = filtered.length
 
   useEffect(() => {

@@ -1,7 +1,8 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Users, Clock, UserCheck, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus } from 'lucide-react'
+import { useState, useRef } from 'react'
+import { Users, Clock, UserCheck, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText } from 'lucide-react'
 import { fadeIn, staggerContainer } from '@/lib/animations/variants'
 
 interface RecentVisitor {
@@ -13,12 +14,19 @@ interface RecentVisitor {
   purpose?: string
   host_name?: string
   host_department?: string
+  pa_commander_comment?: string | null
 }
 
 interface RecentVisitorsTableProps {
   visitors: RecentVisitor[]
   onViewProfile?: (id: string) => void
   onPrintBadge?: (id: string) => void
+  onApprove?: (id: string, message?: string) => void
+  onReject?: (id: string, message?: string) => void
+  commanderMessages?: Map<string, string>
+  setCommanderMessages?: React.Dispatch<React.SetStateAction<Map<string, string>>>
+  isSubmitting?: string | null
+  userRole?: string
 }
 
 const statusConfig: Record<string, { color: string; bg: string; border: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
@@ -50,7 +58,17 @@ const badgeConfig: Record<string, { text: string; color: string; icon: React.Com
   default: { text: '—', color: 'text-[#9A9F87]', icon: Clock },
 }
 
-export default function RecentVisitorsTable({ visitors, onViewProfile, onPrintBadge }: RecentVisitorsTableProps) {
+export default function RecentVisitorsTable({
+  visitors,
+  onViewProfile,
+  onPrintBadge,
+  onApprove,
+  onReject,
+  commanderMessages,
+  setCommanderMessages,
+  userRole,
+}: RecentVisitorsTableProps) {
+  const [submitting, setSubmitting] = useState<string | null>(null)
   if (visitors.length === 0) {
     return (
       <motion.div
@@ -92,17 +110,18 @@ export default function RecentVisitorsTable({ visitors, onViewProfile, onPrintBa
 
       <div className="overflow-x-auto">
         <motion.table variants={staggerContainer} initial="hidden" animate="visible" className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-gray-100 bg-gray-50/50">
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Visitor</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Host</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Department</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Time</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Status</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Badge</th>
-              <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider text-right">Actions</th>
-            </tr>
-          </thead>
+<thead>
+              <tr className="border-b border-gray-100 bg-gray-50/50">
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Visitor</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Host</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Department</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Time</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Status</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Badge</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Commander's Message</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider text-right">Actions</th>
+              </tr>
+            </thead>
           <tbody className="divide-y divide-gray-50">
             {visitors.map((visitor, index) => {
               const config = statusConfig[visitor.status] || statusConfig.pending
@@ -162,13 +181,30 @@ export default function RecentVisitorsTable({ visitors, onViewProfile, onPrintBa
                       {config.text}
                     </span>
                   </td>
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-1.5">
-                      <BadgeIcon className={`h-4 w-4 ${badge.color}`} />
-                      <span className={`text-xs font-medium ${badge.color}`}>{badge.text}</span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3">
+<td className="px-5 py-3">
+                      {visitor.pa_commander_comment ? (
+                        <div className="max-w-[200px]">
+                          <p className="text-xs font-medium text-[#4B5320]">Commander's Liaison Message:</p>
+                          <p className="text-xs text-[#9A9F87] truncate max-w-[200px]">{visitor.pa_commander_comment}</p>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-[#9A9F87]">—</span>
+                      )}
+</td>
+                    <td className="px-5 py-3">
+                    {userRole === 'PA_TO_COMMANDER' && visitor.status === 'pending' && (
+                      <div className="mb-2">
+                        <label className="block text-xs font-medium text-gray-600 mb-1">
+                          Commander's Message:
+                        </label>
+                        <textarea
+                          className="w-full h-12 px-2 py-1 text-xs text-gray-700 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                          placeholder="Add a message to Reception..."
+                          value={commanderMessages?.get(visitor.id) || ''}
+                          onChange={(e) => setCommanderMessages?.((prev: Map<string, string>) => new Map(prev).set(visitor.id, e.target.value))}
+                        />
+                      </div>
+                    )}
                     <div className="flex items-center justify-end gap-1.5">
                       {onPrintBadge && (
                         <motion.button
@@ -190,6 +226,30 @@ export default function RecentVisitorsTable({ visitors, onViewProfile, onPrintBa
                           className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
                         >
                           <Eye className="h-4 w-4" />
+                        </motion.button>
+                      )}
+                      {visitor.status === 'pending' && onApprove && (
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={() => onApprove(visitor.id, commanderMessages?.get(visitor.id))}
+                          disabled={submitting === visitor.id}
+                          aria-label={`Approve ${visitor.full_name}`}
+                          className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <FileText className="h-4 w-4" />
+                        </motion.button>
+                      )}
+                      {visitor.status === 'pending' && onReject && (
+                        <motion.button
+                          whileHover={{ scale: 1.1 }}
+                          whileTap={{ scale: 0.9 }}
+                          onClick={() => onReject(visitor.id, commanderMessages?.get(visitor.id))}
+                          disabled={submitting === visitor.id}
+                          aria-label={`Reject ${visitor.full_name}`}
+                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                        >
+                          <XCircle className="h-4 w-4" />
                         </motion.button>
                       )}
                     </div>

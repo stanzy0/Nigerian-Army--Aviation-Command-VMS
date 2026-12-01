@@ -67,8 +67,8 @@ const COLORS = ['#4B5320', '#556B2F', '#C8A646', '#6B8E23', '#8B3A3A', '#B89635'
 
 const QUICK_ACTIONS = [
   { label: 'Register Visitor', description: 'Add a new visitor to the system', icon: UserPlus, href: '/visitors/new', color: 'gold' as const, roles: ['Admin', 'Receptionist'] },
-  { label: 'Check In', description: 'Process visitor arrival and entry', icon: UserCheck, href: '/visits?status=checked_in', color: 'olive-light' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI'] },
-  { label: 'Check Out', description: 'Process visitor departure', icon: LogOut, href: '/visits?status=checked_out', color: 'gray' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI'] },
+  { label: 'Check In', description: 'Process visitor arrival and entry', icon: UserCheck, href: '/visits?status=checked_in', color: 'olive-light' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER'] },
+  { label: 'Check Out', description: 'Process visitor departure', icon: LogOut, href: '/visits?status=checked_out', color: 'gray' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER'] },
   { label: 'Director Visitors', description: 'View visitors for your assigned Director', icon: Users, href: '/visits', color: 'army' as const, roles: ['PA_TO_DIRECTOR'] },
   { label: 'Print Badge', description: 'Generate and print visitor badge', icon: Printer, href: '/badges', color: 'army' as const, roles: ['Admin', 'Receptionist', 'Security'] },
   { label: 'Search Visitor', description: 'Search visitor records', icon: Search, href: '/visitors', color: 'olive' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_CI'] },
@@ -85,7 +85,7 @@ export default function DashboardPage() {
   const [authReady, setAuthReady] = useState(false)
    const [chartColors, setChartColors] = useState<string[]>(COLORS)
   const { branding } = useBranding()
-  const { notifications, unreadCount } = useNotifications()
+  const { notifications, unreadCount, refresh: refreshNotifications } = useNotifications()
    const [filters, setFilters] = useState<DashboardFilters>({ range: 'today' })
   const [exporting, setExporting] = useState(false)
   const [paDirectorEmployeeId, setPaDirectorEmployeeId] = useState<string | null>(null)
@@ -99,11 +99,14 @@ export default function DashboardPage() {
     visitorsDueToExit: 0,
     watchlistMatches: 0,
   })
-  const [pendingOnlineRegistrations, setPendingOnlineRegistrations] = useState<Array<{ id: string; full_name: string; registration_number: string; created_at: string; purpose: string; employee: { full_name: string; department: string } | null }>>([])
-   const [recentVisitors, setRecentVisitors] = useState<Array<{ id: string; full_name: string; photo_url?: string | null; status: string; created_at: string; purpose?: string; host_name?: string; host_department?: string; host_employee_id?: string | null }>>([])
-  const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; visitor_name: string; organization: string; document_type: string; document_number: string; created_at: string; photo_url: string | null }>>([])
+    const [pendingOnlineRegistrations, setPendingOnlineRegistrations] = useState<Array<{ id: string; full_name: string; registration_number: string; created_at: string; purpose: string; employee: { full_name: string; department: string } | null }>>([])
+    const [recentVisitors, setRecentVisitors] = useState<Array<{ id: string; full_name: string; photo_url?: string | null; status: string; created_at: string; purpose?: string; pa_commander_comment?: string | null; host_name?: string; host_department?: string; host_employee_id?: string | null }>>([])
+const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; visitor_name: string; organization: string; document_type: string; document_number: string; created_at: string; photo_url: string | null }>>([])
+    const [error, setError] = useState<string | null>(null)
+    const [commanderMessages, setCommanderMessages] = useState<Map<string, string>>(new Map<string, string>())
+    const [isSubmitting, setIsSubmitting] = useState<string | null>(null)
 
-  const { stats, activity, securityAlerts, visitorsByDay, visitorsByMonth, visitorsByDepartment, visitorsByHost, visitorsByCompany, visitorsByPurpose, badgeStatusDistribution, employeesByDepartment, loading, error, refetch } = useDashboardData(filters, authReady)
+  const { stats, activity, securityAlerts, visitorsByDay, visitorsByMonth, visitorsByDepartment, visitorsByHost, visitorsByCompany, visitorsByPurpose, badgeStatusDistribution, employeesByDepartment, loading, error: dashboardError, refetch } = useDashboardData(filters, authReady)
 
   useEffect(() => {
     if (branding) {
@@ -275,6 +278,7 @@ export default function DashboardPage() {
           status: string
           created_at: string
           purpose?: string
+          pa_commander_comment?: string | null
           visitor?: { full_name?: string; photo_url?: string | null }
           employee?: { full_name?: string; department?: string; id?: string }
         }>).map((visit) => ({
@@ -284,6 +288,7 @@ export default function DashboardPage() {
           status: visit.status,
           created_at: visit.created_at,
           purpose: visit.purpose,
+          pa_commander_comment: visit.pa_commander_comment ?? null,
           host_name: visit.employee?.full_name || '—',
           host_department: visit.employee?.department || '—',
           host_employee_id: visit.employee?.id || null,
@@ -526,6 +531,77 @@ export default function DashboardPage() {
     }
   }
 
+  const handleApproveVisit = async (id: string) => {
+    const message = commanderMessages.get(id) || ''
+    const trimmed = message.trim()
+    if (!trimmed) {
+      setError('Commander\'s message is required for approval')
+      return
+    }
+    if (trimmed.length > 1000) {
+      setError('Message cannot exceed 1,000 characters')
+      return
+    }
+    setIsSubmitting(id)
+    try {
+      const headers = await getAuthHeaders()
+      const res = await fetch(`/api/visits/${id}/status?id=${id}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ status: 'approved', paCommanderComment: commanderMessages.get(id)?.trim() || undefined }),
+      })
+      if (!res.ok) {
+        const errText = await res.text()
+        throw new Error(`Request failed: ${res.status} - ${errText.substring(0, 100)}`)
+      }
+      await res.json()
+      commanderMessages.delete(id)
+      refetch()
+      refreshNotifications()
+    } catch (err) {
+      commanderMessages.set(id, commanderMessages.get(id) || '')
+      console.error('Failed to approve visit:', err)
+    } finally {
+      setIsSubmitting(null)
+    }
+  }
+
+  const handleRejectVisit = async (id: string) => {
+    const reason = prompt('Rejection reason:')
+    if (reason === null) return
+    const message = commanderMessages.get(id) || ''
+    const trimmed = message.trim()
+    if (!trimmed) {
+      setError('Commander\'s message is required for rejection')
+      return
+    }
+    if (trimmed.length > 1000) {
+      setError('Message cannot exceed 1,000 characters')
+      return
+    }
+    setIsSubmitting(id)
+    try {
+      const headers = await getAuthHeaders()
+      const res = await fetch(`/api/visits/${id}/status?id=${id}`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ status: 'rejected', rejection_reason: reason, paCommanderComment: commanderMessages.get(id)?.trim() || null }),
+      })
+      if (!res.ok) {
+        const errText = await res.text()
+        throw new Error(`Request failed: ${res.status} - ${errText.substring(0, 100)}`)
+      }
+      await res.json()
+      commanderMessages.delete(id)
+      refetch()
+      refreshNotifications()
+    } catch (err) {
+      console.error('Failed to reject visit:', err)
+    } finally {
+      setIsSubmitting(null)
+    }
+  }
+
   const handleViewProfile = (id: string) => {
     router.push('/reception/badge-preview/' + id)
   }
@@ -552,7 +628,7 @@ export default function DashboardPage() {
      { title: 'Currently Checked In', value: stats.visitorsCurrentlyInside, description: 'Visitors on premises', icon: UserCheck, color: 'olive-light' as const },
      { title: 'Pending Approvals', value: stats.pendingApprovals, description: 'Awaiting approval', icon: Clock, color: 'gold' as const },
      { title: 'Badges Printed Today', value: stats.badgesPrinted, description: 'Badges issued today', icon: Printer, color: 'olive-mid' as const },
-     { title: 'Total Employees', value: stats.registeredEmployees, description: 'Active employee roster', icon: Crown, color: 'olive' as const },
+     { title: 'Total Employees', value: stats.totalEmployees, description: 'Active employee roster', icon: Crown, color: 'olive' as const },
      { title: 'Emergency Alerts', value: emergencyAlertCount, description: emergencyDescription, icon: ShieldAlert, color: emergencyColor },
    ]
 
@@ -578,12 +654,12 @@ export default function DashboardPage() {
     )
   }
 
-  if (error) {
+  if (dashboardError) {
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
         <div className="text-center">
           <p className="text-red-600 font-medium">Failed to load dashboard</p>
-          <p className="text-sm text-[#9A9F87] mt-1">{error}</p>
+          <p className="text-sm text-[#9A9F87] mt-1">{dashboardError}</p>
           <button onClick={() => refetch()} className="mt-4 px-4 py-2 bg-primary text-white rounded-xl hover:bg-primary-hover transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50">Retry</button>
         </div>
       </div>
@@ -670,12 +746,23 @@ export default function DashboardPage() {
               ))}
             </motion.div>
 
-            {(userRole === 'Admin' || userRole === 'Receptionist' || userRole === 'Security' || userRole === 'PA_TO_DIRECTOR') && (
+            {(userRole === 'Admin' || userRole === 'Receptionist' || userRole === 'Security' || userRole === 'PA_TO_DIRECTOR' || userRole === 'PA_TO_COMMANDER') && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {error && (
+                  <div className="lg:col-span-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+                    {error}
+                  </div>
+                )}
                 <RecentVisitorsTable
                   visitors={recentVisitors}
                   onViewProfile={handleViewProfile}
                   onPrintBadge={handlePrintBadge}
+                  onApprove={userRole === 'PA_TO_COMMANDER' ? handleApproveVisit : undefined}
+                  onReject={userRole === 'PA_TO_COMMANDER' ? handleRejectVisit : undefined}
+                  commanderMessages={commanderMessages}
+                  setCommanderMessages={setCommanderMessages}
+                  isSubmitting={isSubmitting}
+                  userRole={userRole}
                 />
                 {(userRole === 'Admin' || userRole === 'Receptionist' || userRole === 'Security') && (
                   <PendingApprovalsTable

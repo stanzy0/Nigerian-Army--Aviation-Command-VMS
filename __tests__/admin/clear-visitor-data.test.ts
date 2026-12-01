@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.clearAllMocks()
 })
 
-function makeChainedQuery(data: unknown[], error: Error | null = null) {
+function makeChainedQuery(data: unknown, error: Error | null = null) {
   const promise = Promise.resolve({ data, error })
   const chain: any = {
     select: vi.fn().mockReturnThis(),

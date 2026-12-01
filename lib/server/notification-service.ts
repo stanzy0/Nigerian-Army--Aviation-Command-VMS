@@ -9,6 +9,7 @@ export const RECIPIENT_ROLES = {
   Host: 'Host',
   PA_TO_CI: 'PA_TO_CI',
   PA_TO_DIRECTOR: 'PA_TO_DIRECTOR',
+  PA_TO_COMMANDER: 'PA_TO_COMMANDER',
 } as const
 
 export type NotificationType =
@@ -235,6 +236,16 @@ export async function createPADirectorNotification(
   return createNotification(title, message, type, null, RECIPIENT_ROLES.PA_TO_DIRECTOR, relatedType, relatedId)
 }
 
+export async function createPACommanderNotification(
+  title: string,
+  message: string,
+  type: NotificationType = 'info',
+  relatedType?: string,
+  relatedId?: string
+): Promise<Notification | null> {
+  return createNotification(title, message, type, null, RECIPIENT_ROLES.PA_TO_COMMANDER, relatedType, relatedId)
+}
+
 /**
  * Creates a notification for the Personal Assistant assigned to a given host
  * employee (via user_host_assignments). This ensures PA users see visit-related
@@ -266,7 +277,7 @@ export async function createPANotificationForHost(
     .maybeSingle()
 
   const role = userRole?.role
-  if (role !== 'PA_TO_CI' && role !== 'PA_TO_DIRECTOR') return null
+  if (role !== 'PA_TO_CI' && role !== 'PA_TO_DIRECTOR' && role !== 'PA_TO_COMMANDER') return null
 
   return createNotification(title, message, type, assignment.user_id, role, relatedType, relatedId)
 }

@@ -4,6 +4,7 @@ import { getCurrentUser } from '@/lib/auth'
 import { isDemoMode } from '@/lib/demo'
 import { applyVisitStatusChange, InvalidTransitionError, type VisitStatus } from '@/lib/server/visit-status'
 import { getHostEmployeeIdForPA } from '@/lib/server/pa-helpers'
+import { createVisitStatusNotification } from '@/lib/server/notifications'
 
 const ALLOWED_ROLES = ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER']
 const VALID_STATUSES: VisitStatus[] = ['pending', 'approved', 'rejected', 'checked_in', 'checked_out']
@@ -75,6 +76,9 @@ export async function POST(request: NextRequest) {
       auditAction: 'Visit Status Changed',
       auditDetails: `Visit ${newStatus}`,
       approvedBy: user.id,
+      paComment: body.paComment ?? null,
+      paCommanderComment: body.paCommanderComment ?? null,
+      paRole: userRole.role,
     })
 
     switch (result.outcome) {
@@ -85,8 +89,33 @@ export async function POST(request: NextRequest) {
       case 'invalid_transition':
         return NextResponse.json({ success: false, message: result.message, error: 'invalid_transition' }, { status: 409 })
       case 'success':
-        // Outbox events are now enqueued transactionally by the atomic DB function.
-        // No separate enqueue needed here.
+        // Outbox events are enqueued transactionally by the atomic DB function
+        // (qr/email/status_notification). Notifications are created inline here
+        // so the bell updates immediately, without waiting for an outbox worker.
+        // The outbox status_notification handler is idempotent (it skips when a
+        // notification for this visit already exists), so no duplicates occur
+        // when a scheduler later drains the outbox.
+        try {
+          const { data: visit } = await supabaseAdmin
+            .from('visits')
+            .select('employee_id, visitor:visitors(full_name), employee:employees(full_name, user_id)')
+            .eq('id', id)
+            .single()
+          const visitor = Array.isArray(visit?.visitor) ? visit!.visitor[0] : visit?.visitor
+          const employee = Array.isArray(visit?.employee) ? visit!.employee[0] : visit?.employee
+          await createVisitStatusNotification(
+            newStatus,
+            (visitor as { full_name?: string } | undefined)?.full_name || 'Visitor',
+            (employee as { full_name?: string } | undefined)?.full_name || 'Host',
+            id,
+            (employee as { user_id?: string | null } | undefined)?.user_id || null,
+            null,
+            visit?.employee_id || null
+          )
+        } catch (notifyErr) {
+          // Never fail the status change because a notification failed.
+          console.error('Inline visit notification failed:', notifyErr)
+        }
         return NextResponse.json({ success: true, data: result })
       default:
         return NextResponse.json({ success: false, message: 'Unexpected outcome', error: 'internal' }, { status: 500 })

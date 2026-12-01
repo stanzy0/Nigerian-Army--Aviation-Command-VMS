@@ -86,6 +86,7 @@ export async function GET(request: NextRequest) {
       cancelledBadgesRes,
       expiredBadgesRes,
       employeesRes,
+      totalEmployeesRes,
       officesRes,
       auditTodayRes,
       badgesGeneratedRes,
@@ -112,6 +113,7 @@ export async function GET(request: NextRequest) {
       supabaseAdmin.from('visitor_badges').select('id', { count: 'exact', head: true }).eq('badge_status', 'Cancelled'),
       supabaseAdmin.from('visitor_badges').select('id', { count: 'exact', head: true }).eq('badge_status', 'Expired'),
       supabaseAdmin.from('employees').select('id', { count: 'exact', head: true }).not('user_id', 'is', null),
+      supabaseAdmin.from('employees').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('office_locations').select('id', { count: 'exact', head: true }),
       supabaseAdmin.from('audit_logs').select('id', { count: 'exact', head: true }).gte('created_at', todayStart).lte('created_at', todayEnd),
       supabaseAdmin.from('visitor_badges').select('id', { count: 'exact', head: true }).gte('created_at', todayStart).lte('created_at', todayEnd),
@@ -199,7 +201,7 @@ export async function GET(request: NextRequest) {
 
     const recentVisitorsRes = await supabaseAdmin
       .from('visits')
-      .select('id, status, created_at, purpose, visitor:visitors(full_name, photo_url), employee:employees(full_name, department)')
+      .select('id, status, created_at, purpose, pa_commander_comment, visitor:visitors(full_name, photo_url), employee:employees(full_name, department, id)')
       .order('created_at', { ascending: false })
       .limit(8)
 
@@ -289,6 +291,7 @@ export async function GET(request: NextRequest) {
         cancelledBadges: cancelledBadgesRes.count ?? 0,
         expiredBadges: expiredBadgesRes.count ?? 0,
         registeredEmployees: employeesRes.count ?? 0,
+        totalEmployees: totalEmployeesRes.count ?? 0,
         officeLocations: officesRes.count ?? 0,
         auditEventsToday: auditTodayRes.count ?? 0,
         badgesGenerated: badgesGeneratedRes.count ?? 0,

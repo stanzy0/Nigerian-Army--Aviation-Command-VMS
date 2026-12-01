@@ -5,6 +5,7 @@ import { logAuditAction } from '@/lib/server/audit'
 import { VisitorDocument, ALLOWED_MIME_TYPES, MAX_FILE_SIZE } from '@/lib/types/document'
 import { approveDocument, rejectDocument, requestReplacement, markReplacementUploaded } from '@/lib/server/document-verification'
 import { createAdminNotification, createReceptionistNotification, createHostNotification, createSystemNotification } from '@/lib/server/notification-service'
+import { storeVisitorDocument, signDocumentFields, resolveSignedUrl, extractStoragePath } from '@/lib/server/visitor-documents'
 
 function mapToDocumentVerification(doc: VisitorDocument) {
   return {
@@ -14,6 +15,8 @@ function mapToDocumentVerification(doc: VisitorDocument) {
     document_type: doc.document_type,
     document_number: doc.document_number || null,
     document_url: doc.front_image_url || doc.file_url || null,
+    front_image_url: doc.front_image_url || doc.file_url || null,
+    file_url: doc.file_url || doc.front_image_url || null,
     back_image_url: doc.back_image_url || null,
     status: doc.verification_status,
     approved_by: doc.verified_by || null,
@@ -56,7 +59,9 @@ export async function GET(
       return NextResponse.json({ success: false, message: '', error: '' }, { status: 404 })
     }
 
-    return NextResponse.json(mapToDocumentVerification(data))
+    const mapped = mapToDocumentVerification(data)
+    await signDocumentFields(mapped as unknown as Record<string, unknown>, new Map<string, string | null>())
+    return NextResponse.json(mapped)
   } catch (err) {
     console.error('[Documents API] GET error:', err)
     return NextResponse.json({ success: false, message: 'Something went wrong. Please try again.', error: 'Internal server error' }, { status: 500 })
@@ -161,7 +166,7 @@ export async function DELETE(
       .single()
 
     if (existing?.file_url) {
-      const path = existing.file_url.split('/visitor-documents/')[1]
+      const path = extractStoragePath(existing.file_url)
       if (path) {
         await supabaseAdmin!.storage.from('visitor-documents').remove([path])
       }
@@ -374,37 +379,30 @@ export async function POST(
        }
 
        if (existing.file_url) {
-         const path = existing.file_url.split('/visitor-documents/')[1]
-         if (path) {
-           await admin.storage.from('visitor-documents').remove([path])
-         }
+          const path = extractStoragePath(existing.file_url)
+          if (path) {
+            await admin.storage.from('visitor-documents').remove([path])
+          }
+        }
+
+       let stored: { path: string; mime_type: string; size: number }
+       try {
+         stored = await storeVisitorDocument(file, 'reception')
+       } catch (validationError) {
+         return NextResponse.json(
+           { error: validationError instanceof Error ? validationError.message : 'Invalid file' },
+           { status: 400 }
+         )
        }
-
-      const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '-').replace(/-+/g, '-')
-      const uniqueFileName = `${existing.visitor_id}/${Date.now()}-${sanitizedName}`
-      const { error: uploadError } = await admin.storage
-        .from('visitor-documents')
-        .upload(uniqueFileName, file, {
-          contentType: file.type,
-          upsert: false,
-        })
-
-       if (uploadError) {
-         return NextResponse.json({ success: false, message: 'Something went wrong. Please try again.', error: 'Internal server error' }, { status: 500 })
-      }
-
-      const { data: publicUrlData } = admin.storage
-        .from('visitor-documents')
-        .getPublicUrl(uniqueFileName)
 
       const { data, error } = await admin
         .from('visitor_documents')
         .update({
           file_name: file.name,
-          file_url: publicUrlData.publicUrl,
-          front_image_url: publicUrlData.publicUrl,
-          mime_type: file.type,
-          file_size: file.size,
+          file_url: stored.path,
+          front_image_url: stored.path,
+          mime_type: stored.mime_type,
+          file_size: stored.size,
           uploaded_by: user.id,
           replacement_uploaded: true,
         })
@@ -421,7 +419,9 @@ export async function POST(
 
        await logAuditAction('Document Replaced', 'visitor_document', id, `Document ${id} replaced`)
 
-       return NextResponse.json(mapToDocumentVerification(data))
+       const mapped = mapToDocumentVerification(data)
+       await signDocumentFields(mapped as unknown as Record<string, unknown>, new Map<string, string | null>())
+       return NextResponse.json(mapped)
     }
 
     if (action === 'download') {
@@ -431,7 +431,7 @@ export async function POST(
         .eq('id', id)
         .single()
 
-       const fileUrl = doc?.file_url || doc?.front_image_url
+       const fileUrl = await resolveSignedUrl(doc?.file_url || doc?.front_image_url)
        if (!fileUrl) {
          return NextResponse.json({ success: false, message: '', error: '' }, { status: 404 })
       }

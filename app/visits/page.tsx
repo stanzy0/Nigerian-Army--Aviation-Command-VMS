@@ -22,6 +22,7 @@ interface Visit {
   employee_id: string
   purpose: string
   status: 'pending' | 'approved' | 'rejected' | 'checked_in' | 'checked_out'
+  pa_commander_comment?: string | null
   check_in_time: string | null
   check_out_time: string | null
   created_at: string
@@ -324,6 +325,7 @@ const statusStyles: Record<string, string> = {
                     <th className="px-4 py-3 font-semibold text-[#9A9F87]">Purpose</th>
                     <th className="px-4 py-3 font-semibold text-[#9A9F87]">Status</th>
                     <th className="px-4 py-3 font-semibold text-[#9A9F87]">Created</th>
+                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-64">Commander's Message</th>
                     <th className="px-4 py-3 font-semibold text-[#9A9F87] w-40">Actions</th>
                   </tr>
                 </thead>
@@ -369,6 +371,16 @@ const statusStyles: Record<string, string> = {
                       </td>
                       <td className="px-4 py-3 text-[#9A9F87] whitespace-nowrap">
                         {visit.created_at ? new Date(visit.created_at).toLocaleDateString() : '—'}
+                      </td>
+                      <td className="px-4 py-3">
+                        {visit.pa_commander_comment ? (
+                          <div className="max-w-[200px]">
+                            <p className="text-xs font-medium text-[#4B5320]">Commander's Liaison Message:</p>
+                            <p className="text-xs text-[#9A9F87] truncate max-w-[200px]">{visit.pa_commander_comment}</p>
+                          </div>
+                        ) : (
+                          <span className="text-xs text-[#9A9F87]">—</span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">

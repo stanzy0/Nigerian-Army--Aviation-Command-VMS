@@ -6,6 +6,7 @@ export interface Visit {
   employee_id: string
   purpose: string
   status: string
+  pa_commander_comment?: string | null
   check_in_time: string | null
   check_out_time: string | null
   created_at: string

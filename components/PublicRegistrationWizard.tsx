@@ -581,36 +581,33 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
         return
       }
 
-      const storagePath = `public-reg/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.-]/g, '_')}`
+      // Upload through the server so the private bucket is never written to
+      // directly from the browser. The server returns an opaque object path.
+      try {
+        const fd = new FormData()
+        fd.append('file', file)
+        fd.append('prefix', 'public-reg')
+        const res = await fetch('/api/documents/upload', { method: 'POST', body: fd })
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}))
+          setDocUploadError(err.message || err.error || 'Upload failed')
+          return
+        }
+        const json = await res.json()
+        const path = json.data.path as string
 
-     const { data: uploadData, error: uploadError } = await supabase.storage
-       .from('visitor-documents')
-       .upload(storagePath, file, {
-         contentType: file.type,
-         upsert: false,
-        })
-
-     if (uploadError) {
-       console.error('[handleDocUpload] Upload failed:', uploadError)
-       const message = uploadError.message || 'Upload failed'
-       setDocUploadError(message.includes('maximum allowed size') ? 'File exceeds the maximum upload size. Please use a smaller file.' : message)
-       return
-     }
-
-    const {
-       data: { publicUrl },
-     } = supabase.storage
-       .from('visitor-documents')
-       .getPublicUrl(storagePath)
-
-     if (side === 'front') {
-      updateField('doc_front_url', publicUrl)
-      updateField('front_image_url', publicUrl)
-    } else {
-       updateField('doc_back_url', publicUrl)
-       updateField('back_image_url', publicUrl)
-     }
-   }
+        if (side === 'front') {
+          updateField('doc_front_url', path)
+          updateField('front_image_url', path)
+        } else {
+          updateField('doc_back_url', path)
+          updateField('back_image_url', path)
+        }
+      } catch (uploadErr) {
+        console.error('[handleDocUpload] Upload failed:', uploadErr)
+        setDocUploadError(uploadErr instanceof Error ? uploadErr.message : 'Upload failed')
+      }
+    }
 
   const handleSubmit = async () => {
     const allErrors: Record<string, string | null> = {

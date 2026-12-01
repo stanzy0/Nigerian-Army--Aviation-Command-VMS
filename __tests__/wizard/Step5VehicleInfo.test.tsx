@@ -1,3 +1,4 @@
+import { describe, it, expect, vi, beforeAll } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import Step5VehicleInfo from '@/components/wizard/Step5VehicleInfo'
 import type { VisitorFormData } from '@/lib/types/visitor'

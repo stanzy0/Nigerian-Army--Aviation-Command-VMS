@@ -32,10 +32,11 @@ export interface VisitStatusOutcome {
 export interface ApplyVisitStatusOptions {
   rejectionReason?: string | null
   paComment?: string | null
-  paRole?: 'PA_TO_DIRECTOR' | 'PA_TO_CI' | null
+  paRole?: 'PA_TO_DIRECTOR' | 'PA_TO_CI' | 'PA_TO_COMMANDER' | null
+  paCommanderComment?: string | null
   approvedBy?: string | null
   systemAction?: boolean
-  // Legacy fields kept for caller compatibility; the atomic DB function
+  // Legacy fields kept for caller compatibility; the actual API route
   // records its own audit entry ('Visit Status Changed').
   auditAction?: string
   auditDetails?: string
@@ -92,6 +93,7 @@ export async function applyVisitStatusChange(
     p_actor_user_id: options.approvedBy ?? null,
     p_rejection_reason: options.rejectionReason ?? null,
     p_pa_comment: options.paComment ?? null,
+    p_pa_commander_comment: options.paCommanderComment ?? null,
     p_pa_role: options.paRole ?? null,
     p_system_action: options.systemAction ?? false,
   })

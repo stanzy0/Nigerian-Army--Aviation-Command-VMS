@@ -49,7 +49,8 @@ INSERT INTO departments (name) VALUES
   ('Medical Services'),
   ('Library'),
   ('Security'),
-  ('Headquarters')
+  ('Headquarters'),
+  ('Orderly Room')
 ON CONFLICT (name) DO NOTHING;
 
 -- =============================================================================

@@ -6,6 +6,7 @@ import { VisitorDocument, DOCUMENT_TYPES, ALLOWED_MIME_TYPES, MAX_FILE_SIZE } fr
 import { createAdminNotification, createReceptionistNotification, createHostNotification, createSystemNotification } from '@/lib/server/notification-service'
 import { requireRole } from '@/lib/auth-helpers'
 import { isDemoMode } from '@/lib/demo'
+import { storeVisitorDocument, signDocumentFields } from '@/lib/server/visitor-documents'
 
 function mapToDocumentVerification(doc: any) {
   return {
@@ -15,6 +16,8 @@ function mapToDocumentVerification(doc: any) {
     document_type: doc.document_type,
     document_number: doc.document_number || null,
     document_url: doc.front_image_url || doc.file_url || null,
+    front_image_url: doc.front_image_url || doc.file_url || null,
+    file_url: doc.file_url || doc.front_image_url || null,
     back_image_url: doc.back_image_url || null,
     status: doc.verification_status,
     approved_by: doc.verified_by || null,
@@ -80,6 +83,14 @@ export async function GET(request: NextRequest) {
     }
 
     const mappedData = (data || []).map(mapToDocumentVerification)
+
+    // Resolve stored object paths (or legacy public URLs) to short-lived signed
+    // URLs. The bucket is private, so clients never receive a permanent URL.
+    // A per-response cache avoids signing the same file twice.
+    const signCache = new Map<string, string | null>()
+    for (const doc of mappedData) {
+      await signDocumentFields(doc, signCache)
+    }
 
     // Fetch visit data separately for documents that have a visit_id
     const visitIds = [...new Set(mappedData.map((d: { visit_id?: string }) => d.visit_id).filter(Boolean))]
@@ -176,27 +187,20 @@ export async function POST(request: NextRequest) {
         )
       }
 
-      const sanitizedName = file.name.replace(/[^a-zA-Z0-9.-]/g, '-').replace(/-+/g, '-')
-      const uniqueFileName = `${visitor_id}/${Date.now()}-${sanitizedName}`
-      const { error: uploadError } = await supabaseAdmin.storage
-        .from('visitor-documents')
-        .upload(uniqueFileName, file, {
-          contentType: file.type,
-          upsert: false,
-        })
-
-      if (uploadError) {
-        return NextResponse.json({ success: false, message: 'Something went wrong. Please try again.', error: 'Internal server error' }, { status: 500 })
+      // Upload through the server (service-role) and store the opaque object
+      // path — never a public URL. The bucket stays private.
+      try {
+        const stored = await storeVisitorDocument(file, 'reception')
+        file_name = file.name
+        file_url = stored.path
+        mime_type = stored.mime_type
+        file_size = stored.size
+      } catch (validationError) {
+        return NextResponse.json(
+          { error: validationError instanceof Error ? validationError.message : 'Invalid file' },
+          { status: 400 }
+        )
       }
-
-      const { data: publicUrlData } = supabaseAdmin.storage
-        .from('visitor-documents')
-        .getPublicUrl(uniqueFileName)
-
-      file_name = file.name
-      file_url = publicUrlData.publicUrl
-      mime_type = file.type
-      file_size = file.size
     }
 
     const { data, error } = await supabaseAdmin
@@ -259,7 +263,9 @@ export async function POST(request: NextRequest) {
       })
     }
 
-    return NextResponse.json(mapToDocumentVerification(data), { status: 201 })
+    const mapped = mapToDocumentVerification(data)
+    await signDocumentFields(mapped, new Map<string, string | null>())
+    return NextResponse.json(mapped, { status: 201 })
   } catch (err) {
     console.error('[Documents API] POST error:', err)
     return NextResponse.json({ success: false, message: 'Something went wrong. Please try again.', error: 'Internal server error' }, { status: 500 })

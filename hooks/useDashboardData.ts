@@ -28,6 +28,7 @@ export interface DashboardStats {
   cancelledBadges: number
   expiredBadges: number
   registeredEmployees: number
+  totalEmployees: number
   officeLocations: number
   auditEventsToday: number
   yesterdayTotal: number
@@ -106,6 +107,7 @@ export function useDashboardData(filters: DashboardFilters, enabled = true) {
     cancelledBadges: 0,
     expiredBadges: 0,
     registeredEmployees: 0,
+    totalEmployees: 0,
     officeLocations: 0,
     auditEventsToday: 0,
     yesterdayTotal: 0,
@@ -152,6 +154,7 @@ export function useDashboardData(filters: DashboardFilters, enabled = true) {
           checkedIn: d.checkedIn,
           checkedOut: d.checkedOut,
           registeredEmployees: getEmployees().length,
+          totalEmployees: getEmployees().length,
         }))
       } catch {
         setError('Demo data unavailable')
@@ -187,6 +190,7 @@ export function useDashboardData(filters: DashboardFilters, enabled = true) {
         cancelledBadges: d.cancelledBadges,
         expiredBadges: d.expiredBadges,
         registeredEmployees: d.registeredEmployees,
+        totalEmployees: d.totalEmployees ?? d.registeredEmployees ?? 0,
         officeLocations: d.officeLocations,
         auditEventsToday: d.auditEventsToday,
         yesterdayTotal: d.yesterdayTotal,
