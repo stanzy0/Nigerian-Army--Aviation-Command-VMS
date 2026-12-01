@@ -11,7 +11,6 @@ import {
   FileText,
   ScanLine,
   Activity,
-  LayoutDashboard,
 } from 'lucide-react'
 import { BirthdayCelebration } from '@/components/birthday/BirthdayCelebration'
 
@@ -35,6 +34,29 @@ const FEATURES = [
     icon: Activity,
     title: 'Real-Time Monitoring',
     desc: 'Provide authorised personnel with up-to-date visitor information.',
+  },
+]
+
+const HERO_FEATURES = [
+  {
+    icon: ShieldCheck,
+    title: 'Secure & Reliable',
+    desc: 'Advanced security ensures your data and visitors are protected at all times.',
+  },
+  {
+    icon: UserCheck,
+    title: 'Visitor Management',
+    desc: 'Easily track and manage visitors in real time with a centralized system.',
+  },
+  {
+    icon: Activity,
+    title: 'Real-time Monitoring',
+    desc: 'Monitor visitor activities and generate reports for better decision-making.',
+  },
+  {
+    icon: CheckCircle,
+    title: 'Instant Notifications',
+    desc: 'Receive real-time alerts and updates for visitor check-ins, approvals, and more.',
   },
 ]
 
@@ -72,150 +94,123 @@ export default function PublicLandingPage() {
           college_name: json.data.college_name || 'Nigerian Army Aviation Command',
           logo_url: json.data.logo_url,
           department_logo_url: json.data.department_logo_url,
-          primary_color: json.data.primary_color || '#4B5320',
-          secondary_color: json.data.secondary_color || '#556B2F',
-          accent_color: json.data.accent_color || '#C8A646',
+          primary_color: json.data.primary_color || '#0B3D20',
+          secondary_color: json.data.secondary_color || '#176B35',
+          accent_color: json.data.accent_color || '#F59E0B',
         })
       })
       .catch(() => {})
     return () => { cancelled = true }
   }, [])
 
-  const primaryColor = branding?.primary_color || '#4B5320'
-  const secondaryColor = branding?.secondary_color || '#556B2F'
-  const accentColor = branding?.accent_color || '#C8A646'
+  const primaryColor = branding?.primary_color || '#0B3D20'
+  const secondaryColor = branding?.secondary_color || '#176B35'
+  const accentColor = branding?.accent_color || '#F59E0B'
   const institutionLogo = '/images/army logo.png'
   const collegeName = branding?.college_name || 'Nigerian Army Aviation Command'
   const year = new Date().getFullYear()
 
   return (
-    <div className="min-h-screen bg-[#0B0F08] text-[#F5F5DC]">
+    <div className="min-h-screen bg-[#0B3D20] text-[#FFFFFF]">
       <MilitaryHeader />
 
       <main>
-        <section id="home" className="relative overflow-hidden bg-[#0B0F08]">
-          <div className="absolute inset-0 pointer-events-none" aria-hidden="true">
-            <div className="absolute top-0 left-0 w-full h-px bg-gradient-to-r from-transparent via-[#C8A646]/40 to-transparent" />
-            <div className="absolute top-20 left-10 w-72 h-72 bg-[#4B5320]/10 rounded-full blur-3xl" />
-            <div className="absolute bottom-20 right-10 w-96 h-96 bg-[#556B2F]/10 rounded-full blur-3xl" />
-          </div>
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 lg:py-28 xl:py-32 relative">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-              <div className="order-2 lg:order-1 animate-vms-fade-in-up">
-                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-[rgba(200,166,70,0.25)] bg-[rgba(200,166,70,0.05)] mb-6">
-                  <div className="h-1.5 w-1.5 rounded-full bg-[#C8A646]" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8A646]">
-                    Nigerian Army Aviation Command
-                  </span>
-                </div>
-
-                <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#F5F5DC] leading-[1.1]">
-                  Visitor Management<br />System
-                </h1>
-
-                <p className="mt-3 text-xs sm:text-sm font-semibold uppercase tracking-widest text-[#9A9F87]">
-Nigerian Army Aviation Command
-                </p>
-
-                <p className="mt-4 text-lg sm:text-xl font-semibold text-[#C8A646] tracking-wide">
-                  Secure. Efficient. Accountable.
-                </p>
-
-                <p className="mt-4 text-sm sm:text-base text-[#9A9F87] leading-relaxed max-w-xl">
-                  An integrated visitor management platform designed to support secure, efficient and accountable visitor registration and access control.
-                </p>
-
-                <div className="mt-8 flex flex-col sm:flex-row items-start gap-4">
-                  <Link
-                    href="/visitors/new"
-                    className="inline-flex items-center gap-2 rounded border border-[#C8A646] bg-[#C8A646] px-8 py-3.5 text-sm font-bold text-[#0B0F08] hover:bg-[#B89635] transition-colors min-h-[48px]"
-                  >
-                    <UserCheck className="h-4 w-4" />
-                    Register Visitor
-                  </Link>
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center gap-2 rounded border border-[#C8A646] bg-transparent px-8 py-3.5 text-sm font-bold text-[#C8A646] hover:bg-[#C8A646]/10 transition-colors min-h-[48px]"
-                  >
-                    <LayoutDashboard className="h-4 w-4" />
-                    Dashboard
-                  </Link>
-                </div>
+        <section
+          id="home"
+          className="relative overflow-hidden bg-[#0B3D20]"
+          style={{
+            backgroundImage: "url('/images/home/hero.jpg')",
+            backgroundSize: 'cover',
+            backgroundPosition: 'center 35%',
+          }}
+        >
+          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-20 lg:pt-28 lg:pb-28">
+            <div className="max-w-3xl animate-vms-fade-in-up [text-shadow:0_2px_12px_rgba(0,0,0,0.85)]">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-[rgba(200,166,70,0.35)] bg-[rgba(200,166,70,0.08)] mb-6">
+                <div className="h-1.5 w-1.5 rounded-full bg-[#F59E0B]" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B]">
+                  Nigerian Army Aviation Command
+                </span>
               </div>
 
-              <div className="order-1 lg:order-2 animate-vms-fade-in-right">
-                <div className="lg:hidden relative rounded-lg overflow-hidden border border-[rgba(85,107,47,0.3)]">
-                  <img
-                    src="/images/home/hero.jpg"
-                    alt="Campus hero view"
-                    className="w-full h-48 sm:h-64 object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/50 via-[#0B0F08]/10 to-transparent" />
-                </div>
+              <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-[#FFFFFF] leading-[1.1]">
+                Secure. Track. Manage Visitors <span className="text-[#F59E0B]">Efficiently.</span>
+              </h1>
 
-                <div className="hidden lg:block relative rounded-lg overflow-hidden border border-[rgba(85,107,47,0.3)] shadow-2xl">
-                  <img
-                    src="/images/home/hero.jpg"
-                    alt="Campus hero view"
-                    className="w-full h-[480px] lg:h-[560px] xl:h-[620px] object-cover"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/50 via-[#0B0F08]/10 to-transparent" />
+              <p className="mt-5 text-sm sm:text-base text-[#E8EAD3] leading-relaxed max-w-xl">
+                NA AVN VMS provides a secure and efficient way to manage visitors, maintain records, and ensure the safety of Nigerian Army Aviation Command.
+              </p>
 
-                  <div className="absolute bottom-4 right-4 xl:bottom-6 xl:right-6 w-56 bg-[#0B0F08]/75 backdrop-blur-md border border-[rgba(200,166,70,0.25)] p-4 rounded">
-                    <div className="flex items-center gap-2 mb-3">
-                      <div className="h-1.5 w-1.5 rounded-full bg-[#C8A646]" />
-                      <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8A646]">VMS</span>
+              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-start gap-3 sm:gap-4">
+                <Link
+                  href="/login"
+                  className="inline-flex items-center justify-center gap-2 rounded border border-[#F59E0B] bg-[#F59E0B] px-8 py-3.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#D97706] transition-colors min-h-[48px]"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center justify-center gap-2 rounded border border-[#F59E0B] bg-transparent px-8 py-3.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#F59E0B]/10 transition-colors min-h-[48px]"
+                >
+                  Staff Portal
+                </Link>
+                <Link
+                  href="#how-it-works"
+                  className="inline-flex items-center justify-center gap-2 rounded border border-[rgba(245,245,220,0.4)] bg-transparent px-8 py-3.5 text-sm font-bold text-[#FFFFFF] hover:bg-white/10 transition-colors min-h-[48px]"
+                >
+                  How It Works
+                </Link>
+              </div>
+            </div>
+
+            {/* Feature cards near the bottom of the hero */}
+            <div className="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {HERO_FEATURES.map((feature, i) => (
+                <div
+                  key={i}
+                  className="rounded-xl border border-[rgba(200,166,70,0.25)] bg-[#0B3D20]/70 backdrop-blur-md p-5 hover:border-[rgba(200,166,70,0.5)] transition-colors"
+                >
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2 rounded-lg bg-[#0B3D20]/30 text-[#F59E0B]">
+                      <feature.icon className="h-5 w-5" />
                     </div>
-                    <div className="space-y-2">
-                      <div className="flex items-center gap-2">
-                        <div className="h-1 w-1 rounded-full bg-[#4B5320]" />
-                        <span className="text-xs font-semibold text-[#F5F5DC]">Secure Access</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-1 w-1 rounded-full bg-[#4B5320]" />
-                        <span className="text-xs font-semibold text-[#F5F5DC]">Controlled Entry</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <div className="h-1 w-1 rounded-full bg-[#4B5320]" />
-                        <span className="text-xs font-semibold text-[#F5F5DC]">Institutional Accountability</span>
-                      </div>
-                    </div>
+                    <h3 className="text-sm font-semibold text-[#FFFFFF]">{feature.title}</h3>
                   </div>
+                  <p className="text-xs text-[#C9CDB4] leading-relaxed">{feature.desc}</p>
                 </div>
-              </div>
+              ))}
             </div>
           </div>
 
           <div className="absolute bottom-0 left-0 right-0" aria-hidden="true">
             <svg viewBox="0 0 1440 40" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-              <path d="M0 40L60 35C120 30 240 20 360 18C480 16 600 22 720 24C840 26 960 24 1080 22C1200 20 1320 18 1380 17L1440 16V40H0Z" fill="#141A10" />
+              <path d="M0 40L60 35C120 30 240 20 360 18C480 16 600 22 720 24C840 26 960 24 1080 22C1200 20 1320 18 1380 17L1440 16V40H0Z" fill="#0B3D20" />
             </svg>
           </div>
         </section>
 
         <BirthdayCelebration />
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="features" className="py-20 bg-[#141A10]">
+        <section id="about" className="py-20 bg-[#0B3D20]">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-4xl mx-auto text-center">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">About the Nigerian Army Aviation Command</h2>
-              <p className="mt-4 text-sm sm:text-base text-[#9A9F87] leading-relaxed">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">About the Nigerian Army Aviation Command</h2>
+              <p className="mt-4 text-sm sm:text-base text-[#C9E4C5] leading-relaxed">
                 This integrated platform is designed for the Nigerian Army Aviation Command. It provides secure visitor registration, host verification, access control, and real-time monitoring to maintain institutional security and accountability.
               </p>
             </div>
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section className="py-20 bg-[#141A10]">
+        <section className="py-20 bg-[#0B3D20]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">Campus Gallery</h2>
-                <p className="mt-2 text-sm text-[#9A9F87] max-w-2xl mx-auto">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">Campus Gallery</h2>
+                <p className="mt-2 text-sm text-[#C9E4C5] max-w-2xl mx-auto">
                   A glimpse of Nigerian Army Aviation Command facilities.
                 </p>
             </div>
@@ -223,7 +218,7 @@ Nigerian Army Aviation Command
               {GALLERY.map(item => (
                 <div
                   key={item.src}
-                  className="group relative overflow-hidden border border-[rgba(85,107,47,0.25)] bg-[#0B0F08]"
+                  className="group relative overflow-hidden border border-[rgba(23,107,53,0.25)] bg-[#0B3D20]"
                 >
                   <div className="aspect-[4/3]">
                     <img
@@ -233,10 +228,9 @@ Nigerian Army Aviation Command
                       loading="lazy"
                     />
                   </div>
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/70 via-[#0B0F08]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   <div className="absolute inset-x-0 bottom-0 p-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                    <div className="h-px w-8 bg-[#C8A646]/60 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <p className="text-xs font-semibold text-[#F5F5DC]">{item.caption}</p>
+                    <div className="h-px w-8 bg-[#F59E0B]/60 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                    <p className="text-xs font-semibold text-[#FFFFFF] [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">{item.caption}</p>
                   </div>
                 </div>
               ))}
@@ -244,13 +238,13 @@ Nigerian Army Aviation Command
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section className="py-20 bg-[#10150D]">
+        <section id="features" className="py-20 bg-[#124526]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-10">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">Modern Visitor Management</h2>
-              <p className="mt-2 text-sm text-[#9A9F87] max-w-2xl mx-auto">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">Modern Visitor Management</h2>
+              <p className="mt-2 text-sm text-[#C9E4C5] max-w-2xl mx-auto">
                 A comprehensive platform supporting secure and efficient visitor processing.
               </p>
             </div>
@@ -258,41 +252,41 @@ Nigerian Army Aviation Command
               {FEATURES.map((feature, i) => (
                 <div
                   key={i}
-                  className="border border-[rgba(85,107,47,0.25)] bg-[#0B0F08] p-5 hover:border-[rgba(200,166,70,0.35)] transition-colors"
+                  className="border border-[rgba(23,107,53,0.25)] bg-[#0B3D20] p-5 hover:border-[rgba(200,166,70,0.35)] transition-colors"
                 >
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2 bg-[#4B5320]/10 text-[#C8A646]">
+                    <div className="p-2 bg-[#0B3D20]/10 text-[#F59E0B]">
                       <feature.icon className="h-4 w-4" />
                     </div>
-                    <h3 className="text-sm font-semibold text-[#F5F5DC]">{feature.title}</h3>
+                    <h3 className="text-sm font-semibold text-[#FFFFFF]">{feature.title}</h3>
                   </div>
-                  <p className="text-xs text-[#9A9F87] leading-relaxed">{feature.desc}</p>
+                  <p className="text-xs text-[#C9E4C5] leading-relaxed">{feature.desc}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="how-it-works" className="py-20 bg-[#141A10]">
+        <section id="how-it-works" className="py-20 bg-[#0B3D20]">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">How It Works</h2>
-              <p className="mt-2 text-sm text-[#9A9F87]">A simple and secure visitor processing workflow.</p>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">How It Works</h2>
+              <p className="mt-2 text-sm text-[#C9E4C5]">A simple and secure visitor processing workflow.</p>
             </div>
 
             <div className="hidden md:block">
               <div className="relative">
-                <div className="absolute top-5 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.5)] to-transparent" />
+                <div className="absolute top-5 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.5)] to-transparent" />
                 <div className="grid grid-cols-4 gap-8">
                   {STEPS.map((step, i) => (
                     <div key={i} className="relative text-center">
-                      <div className="mx-auto w-10 h-10 rounded-full border-2 border-[#C8A646] bg-[#0B0F08] flex items-center justify-center mb-4 relative z-10">
-                        <span className="text-sm font-bold text-[#C8A646]">{step.number}</span>
+                      <div className="mx-auto w-10 h-10 rounded-full border-2 border-[#F59E0B] bg-[#0B3D20] flex items-center justify-center mb-4 relative z-10">
+                        <span className="text-sm font-bold text-[#F59E0B]">{step.number}</span>
                       </div>
-                      <h3 className="text-sm font-semibold text-[#F5F5DC]">{step.title}</h3>
-                      <p className="mt-2 text-xs text-[#9A9F87] leading-relaxed">{step.desc}</p>
+                      <h3 className="text-sm font-semibold text-[#FFFFFF]">{step.title}</h3>
+                      <p className="mt-2 text-xs text-[#C9E4C5] leading-relaxed">{step.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -303,14 +297,14 @@ Nigerian Army Aviation Command
               {STEPS.map((step, i) => (
                 <div key={i} className="flex gap-4">
                   <div className="flex flex-col items-center">
-                    <div className="w-10 h-10 rounded-full border-2 border-[#C8A646] bg-[#0B0F08] flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-bold text-[#C8A646]">{step.number}</span>
+                    <div className="w-10 h-10 rounded-full border-2 border-[#F59E0B] bg-[#0B3D20] flex items-center justify-center flex-shrink-0">
+                      <span className="text-xs font-bold text-[#F59E0B]">{step.number}</span>
                     </div>
-                    {i < STEPS.length - 1 && <div className="w-px flex-1 bg-[rgba(85,107,47,0.5)] mt-2" />}
+                    {i < STEPS.length - 1 && <div className="w-px flex-1 bg-[rgba(23,107,53,0.5)] mt-2" />}
                   </div>
                   <div className="pb-6">
-                    <h3 className="text-sm font-semibold text-[#F5F5DC]">{step.title}</h3>
-                    <p className="mt-1 text-xs text-[#9A9F87] leading-relaxed">{step.desc}</p>
+                    <h3 className="text-sm font-semibold text-[#FFFFFF]">{step.title}</h3>
+                    <p className="mt-1 text-xs text-[#C9E4C5] leading-relaxed">{step.desc}</p>
                   </div>
                 </div>
               ))}
@@ -318,31 +312,22 @@ Nigerian Army Aviation Command
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="security" className="relative py-20 overflow-hidden">
-          <div className="absolute inset-0" aria-hidden="true">
-            <img
-              src="/images/home/command.jpg"
-              alt=""
-              className="w-full h-full object-cover opacity-10"
-            />
-            <div className="absolute inset-0 bg-[#0B0F08]/90" />
-          </div>
-
+        <section id="security" className="relative py-20 overflow-hidden bg-[#0B3D20]">
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-[rgba(200,166,70,0.3)] bg-[rgba(200,166,70,0.05)] mb-6">
-                <ShieldCheck className="h-4 w-4 text-[#C8A646]" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-[#C8A646]">
+                <ShieldCheck className="h-4 w-4 text-[#F59E0B]" />
+                <span className="text-[10px] font-bold uppercase tracking-widest text-[#F59E0B]">
                   Security Through Accountability
                 </span>
               </div>
 
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">
                 Maintaining Institutional Security
               </h2>
-              <p className="mt-4 text-sm sm:text-base text-[#9A9F87] leading-relaxed">
+              <p className="mt-4 text-sm sm:text-base text-[#C9E4C5] leading-relaxed">
                 The VMS helps maintain accurate visitor records, controlled approval workflows and reliable access information. Every visit is verified, approved and recorded for institutional accountability and security.
               </p>
 
@@ -353,9 +338,9 @@ Nigerian Army Aviation Command
                   { label: 'Real-Time Monitoring', Icon: CheckCircle },
                   { label: 'Role-Based Access', Icon: CheckCircle },
                 ].map(item => (
-                  <div key={item.label} className="text-center p-4 rounded border border-[rgba(85,107,47,0.25)] bg-[#0B0F08]/60">
-                    <item.Icon className="h-5 w-5 text-[#C8A646] mx-auto mb-2" />
-                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#9A9F87]">{item.label}</div>
+                  <div key={item.label} className="text-center p-4 rounded border border-[rgba(23,107,53,0.25)] bg-[#0B3D20]/60">
+                    <item.Icon className="h-5 w-5 text-[#F59E0B] mx-auto mb-2" />
+                    <div className="text-[10px] font-semibold uppercase tracking-wider text-[#C9E4C5]">{item.label}</div>
                   </div>
                 ))}
               </div>
@@ -363,23 +348,28 @@ Nigerian Army Aviation Command
           </div>
         </section>
 
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(85,107,47,0.3)] to-transparent" aria-hidden="true" />
+        <div className="h-px w-full bg-gradient-to-r from-transparent via-[rgba(23,107,53,0.3)] to-transparent" aria-hidden="true" />
 
-        <section id="contact" className="py-20 bg-[#141A10] relative overflow-hidden">
-          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#C8A646]/40 to-transparent" />
+        <section id="contact" className="py-20 bg-[#0B3D20] relative overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[#F59E0B]/40 to-transparent" />
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mx-auto text-center">
-              <h2 className="text-xl sm:text-2xl font-bold text-[#F5F5DC] tracking-tight">Ready to Register Your Visit?</h2>
-              <p className="mt-3 text-sm sm:text-base text-[#9A9F87]">
-                Complete the visitor registration process quickly and securely.
+              <h2 className="text-xl sm:text-2xl font-bold text-[#FFFFFF] tracking-tight">Secure Access Starts Here</h2>
+              <p className="mt-3 text-sm sm:text-base text-[#C9E4C5]">
+                Authorised personnel can sign in to manage visitors, approvals and security.
               </p>
               <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
                 <Link
-                  href="/visitors/new"
-                  className="inline-flex items-center gap-2 rounded-lg border border-[#C8A646] bg-[#C8A646] px-8 py-3.5 text-sm font-bold text-[#0B0F08] hover:bg-[#B89635] transition-colors min-h-[48px]"
+                  href="/login"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B] bg-[#F59E0B] px-8 py-3.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#D97706] transition-colors min-h-[48px]"
                 >
-                  <UserCheck className="h-4 w-4" />
-                  Register Visitor
+                  Login
+                </Link>
+                <Link
+                  href="/login"
+                  className="inline-flex items-center gap-2 rounded-lg border border-[#F59E0B] bg-transparent px-8 py-3.5 text-sm font-bold text-[#FFFFFF] hover:bg-[#F59E0B]/10 transition-colors min-h-[48px]"
+                >
+                  Staff Portal
                 </Link>
               </div>
             </div>
@@ -387,44 +377,58 @@ Nigerian Army Aviation Command
         </section>
       </main>
 
-      <footer className="bg-[#0B0F08] border-t border-[rgba(85,107,47,0.2)]">
+      <footer className="bg-[#0B3D20] border-t border-[rgba(23,107,53,0.2)]">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
           <div className="flex flex-col items-center text-center gap-6">
             <div className="flex items-center gap-4">
               <ImageWithFallback
                 src={institutionLogo}
-                alt="Nigerian Army Aviation Command Logo"
+                alt="NA AVN VMS Logo"
                 className="h-10 w-10 sm:h-12 sm:w-12 object-contain"
               />
             </div>
 
             <div className="space-y-1">
-              <p className="text-sm font-bold text-[#F5F5DC] uppercase tracking-wider">Nigerian Army Aviation Command</p>
-              <p className="text-xs text-[#9A9F87]">Nigerian Army Aviation Command</p>
-              <p className="text-xs text-[#9A9F87]">Nigerian Army Aviation Command</p>
+              <p className="text-sm font-bold text-[#FFFFFF] uppercase tracking-wider">NA AVN VMS</p>
+              <p className="text-xs text-[#C9E4C5]">Nigerian Army Aviation Command</p>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <div className="flex items-center gap-2 text-xs text-[#C9E4C5]">
+                <ShieldCheck className="h-4 w-4 text-[#F59E0B]" />
+                <span>Secure Platform</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[#C9E4C5]">
+                <CheckCircle className="h-4 w-4 text-[#F59E0B]" />
+                <span>NA Military Standard</span>
+              </div>
+              <div className="flex items-center gap-2 text-xs text-[#C9E4C5]">
+                <Activity className="h-4 w-4 text-[#F59E0B]" />
+                <span>24/7 Support</span>
+              </div>
             </div>
 
             <div className="flex items-center gap-6">
-              <Link href="#home" className="text-xs text-[#9A9F87] hover:text-[#C8A646] transition-colors">
+              <Link href="#home" className="text-xs text-[#C9E4C5] hover:text-[#F59E0B] transition-colors">
                 Home
               </Link>
-              <Link href="#features" className="text-xs text-[#9A9F87] hover:text-[#C8A646] transition-colors">
+              <Link href="#about" className="text-xs text-[#C9E4C5] hover:text-[#F59E0B] transition-colors">
+                About Us
+              </Link>
+              <Link href="#features" className="text-xs text-[#C9E4C5] hover:text-[#F59E0B] transition-colors">
                 Features
               </Link>
-              <Link href="#how-it-works" className="text-xs text-[#9A9F87] hover:text-[#C8A646] transition-colors">
+              <Link href="#how-it-works" className="text-xs text-[#C9E4C5] hover:text-[#F59E0B] transition-colors">
                 How It Works
               </Link>
-              <Link href="#security" className="text-xs text-[#9A9F87] hover:text-[#C8A646] transition-colors">
-                Security
-              </Link>
-              <Link href="/visitors/new" className="text-xs text-[#9A9F87] hover:text-[#C8A646] transition-colors">
-                Register Visitor
+              <Link href="#contact" className="text-xs text-[#C9E4C5] hover:text-[#F59E0B] transition-colors">
+                Contact
               </Link>
             </div>
 
-            <div className="pt-6 border-t border-[rgba(85,107,47,0.2)] w-full">
-              <p className="text-[10px] text-[#9A9F87]">&copy; {year} Nigerian Army Aviation Command. All Rights Reserved.</p>
-              <p className="text-[10px] font-semibold text-[#C8A646] uppercase tracking-wider mt-1">Authorized Access Only</p>
+            <div className="pt-6 border-t border-[rgba(23,107,53,0.2)] w-full">
+              <p className="text-[10px] text-[#C9E4C5]">&copy; {year} NA AVN VMS. All Rights Reserved.</p>
+              <p className="text-[10px] font-semibold text-[#F59E0B] uppercase tracking-wider mt-1">Authorized Access Only</p>
             </div>
           </div>
         </div>

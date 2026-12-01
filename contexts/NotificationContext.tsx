@@ -96,6 +96,15 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     fetchNotifications()
   })
 
+  // Poll for new notifications as a fallback so the bell updates even when
+  // realtime events are not delivered (e.g. Supabase Realtime not enabled on
+  // the notifications table). Poll every 30 seconds.
+  useEffect(() => {
+    if (isDemoMode()) return
+    const interval = setInterval(fetchNotifications, 30000)
+    return () => clearInterval(interval)
+  }, [fetchNotifications])
+
   useEffect(() => {
     let cancelled = false
 

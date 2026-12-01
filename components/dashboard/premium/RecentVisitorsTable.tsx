@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion'
 import { useState, useRef } from 'react'
 import { Users, Clock, UserCheck, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText } from 'lucide-react'
+import { NaacStatusButton } from '@/components/ui/naac-status-button'
 import { fadeIn, staggerContainer } from '@/lib/animations/variants'
 
 interface RecentVisitor {
@@ -82,8 +83,8 @@ export default function RecentVisitorsTable({
         </div>
         <div className="p-8 text-center">
           <Users className="h-12 w-12 mx-auto mb-3 text-[#9A9F87]" />
-          <p className="text-sm text-[#F5F5DC]">No recent visitors</p>
-          <p className="text-xs text-[#9A9F87] mt-1">Visitor activity will appear here</p>
+          <p className="text-sm text-gray-600">No recent visitors</p>
+          <p className="text-xs text-gray-400 mt-1">Visitor activity will appear here</p>
         </div>
       </motion.div>
     )
@@ -229,28 +230,26 @@ export default function RecentVisitorsTable({
                         </motion.button>
                       )}
                       {visitor.status === 'pending' && onApprove && (
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
+                        <NaacStatusButton
+                          variant="accept"
                           onClick={() => onApprove(visitor.id, commanderMessages?.get(visitor.id))}
                           disabled={submitting === visitor.id}
                           aria-label={`Approve ${visitor.full_name}`}
-                          className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-lg"
                         >
                           <FileText className="h-4 w-4" />
-                        </motion.button>
+                        </NaacStatusButton>
                       )}
                       {visitor.status === 'pending' && onReject && (
-                        <motion.button
-                          whileHover={{ scale: 1.1 }}
-                          whileTap={{ scale: 0.9 }}
+                        <NaacStatusButton
+                          variant="decline"
                           onClick={() => onReject(visitor.id, commanderMessages?.get(visitor.id))}
                           disabled={submitting === visitor.id}
                           aria-label={`Reject ${visitor.full_name}`}
-                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
+                          className="p-1.5 rounded-lg"
                         >
                           <XCircle className="h-4 w-4" />
-                        </motion.button>
+                        </NaacStatusButton>
                       )}
                     </div>
                   </td>

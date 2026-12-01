@@ -48,19 +48,19 @@ export default function VisitorTrendChart({ data, title = 'Visitor Trends', subt
             <AreaChart data={displayData} margin={{ top: 5, right: 0, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="visitorTrendGradient" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#0B3D91" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#0B3D91" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#176B35" stopOpacity={0.35} />
+                  <stop offset="95%" stopColor="#176B35" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="hsl(220 20% 90%)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="#E6E8DE" />
               <XAxis
                 dataKey="name"
-                tick={{ fontSize: 11, fill: 'hsl(220 10% 60%)' }}
+                tick={{ fontSize: 11, fill: '#6B705A' }}
                 axisLine={false}
                 tickLine={false}
               />
               <YAxis
-                tick={{ fontSize: 11, fill: 'hsl(220 10% 60%)' }}
+                tick={{ fontSize: 11, fill: '#6B705A' }}
                 axisLine={false}
                 tickLine={false}
                 tickCount={5}
@@ -70,11 +70,11 @@ export default function VisitorTrendChart({ data, title = 'Visitor Trends', subt
                 type="monotone"
                 dataKey="value"
                 strokeWidth={2}
-                stroke="#0B3D91"
+                stroke="#176B35"
                 fillOpacity={1}
                 fill="url(#visitorTrendGradient)"
-                dot={{ r: 4, fill: '#0B3D91' }}
-                activeDot={{ r: 6, fill: '#1F6FEB' }}
+                dot={{ r: 4, fill: '#176B35' }}
+                activeDot={{ r: 6, fill: '#F59E0B' }}
               />
             </AreaChart>
           </ResponsiveContainer>

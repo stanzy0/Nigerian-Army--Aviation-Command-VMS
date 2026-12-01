@@ -82,11 +82,11 @@ const statusBadgeMap: Record<VisitStatus, { text: string; border: string; bg: st
   rejected: { text: 'Rejected', border: 'border-red-200', bg: 'bg-red-50', textColor: 'text-red-700', icon: XCircle },
 }
 
-function StatusBadge({ status }: { status: VisitStatus }) {
+function StatusBadge({ status, isPaDirector }: { status: VisitStatus; isPaDirector?: boolean }) {
   const c = statusBadgeMap[status] || statusBadgeMap.pending
   const Icon = c.icon
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border ${c.border} ${c.bg} ${c.textColor}`}>
+    <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium border ${c.border} ${c.bg} ${c.textColor} ${isPaDirector ? 'shadow-[0_0_15px_rgba(23,107,53,0.3)] ring-2 ring-[#0B3D20]/30' : ''}`}>
       <Icon className="h-3 w-3" />
       {c.text}
     </span>
@@ -99,8 +99,10 @@ const btnGreen = `${btnBase} bg-green-50 text-green-700 border-green-200 hover:b
 const btnRed = `${btnBase} bg-red-50 text-red-700 border-red-200 hover:bg-red-100`
 const btnBlue = `${btnBase} bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100`
 const btnPurple = `${btnBase} bg-purple-50 text-purple-700 border-purple-200 hover:bg-purple-100`
+const btnGreenDirector = `${btnBase} bg-gradient-to-r from-[#0B3D20] to-[#176B35] text-white border-transparent hover:from-[#176B35] hover:to-[#0B3D20] shadow-[0_0_20px_rgba(23,107,53,0.4)]`
+const btnRedDirector = `${btnBase} bg-gradient-to-r from-[#B91C1C] to-[#DC2626] text-white border-transparent hover:from-[#DC2626] hover:to-[#B91C1C] shadow-[0_0_20px_rgba(220,38,38,0.4)]`
 
-function VisitorAvatar({ visit }: { visit: Visit }) {
+function VisitorAvatar({ visit, isPaDirector }: { visit: Visit; isPaDirector?: boolean }) {
   const initials = (visit.visitor?.full_name || '')
     .split(' ')
     .map((n) => (n || '?').charAt(0))
@@ -108,11 +110,17 @@ function VisitorAvatar({ visit }: { visit: Visit }) {
     .toUpperCase()
     .slice(0, 2)
   if (visit.visitor?.photo_url) {
-    return <img src={visit.visitor.photo_url} alt={visit.visitor.full_name} className="h-9 w-9 rounded-full object-cover flex-shrink-0" />
+    return (
+      <img
+        src={visit.visitor.photo_url}
+        alt={visit.visitor.full_name}
+        className={`h-10 w-10 rounded-full object-cover flex-shrink-0 ${isPaDirector ? 'ring-3 ring-[#F59E0B]/50 shadow-[0_0_20px_rgba(245,158,11,0.4)]' : ''}`}
+      />
+    )
   }
   return (
-    <div className="h-9 w-9 rounded-full bg-gradient-to-br from-primary/10 to-primary/20 flex items-center justify-center flex-shrink-0">
-      <span className="text-xs font-bold text-primary">{initials || '?'}</span>
+    <div className={`h-10 w-10 rounded-full flex items-center justify-center flex-shrink-0 ${isPaDirector ? 'bg-gradient-to-br from-[#0B3D20] to-[#176B35] shadow-[0_0_20px_rgba(23,107,53,0.4)]' : 'bg-gradient-to-br from-primary/10 to-primary/20'}`}>
+      <span className={`text-xs font-bold ${isPaDirector ? 'text-white' : 'text-primary'}`}>{initials || '?'}</span>
     </div>
   )
 }
@@ -146,9 +154,11 @@ interface VisitorsTableProps {
   actionLoading: string | null
   emptyLabel: string
   emptyIcon?: ReactNode
+  paRole?: 'PA_TO_CI' | 'PA_TO_DIRECTOR'
 }
 
-function VisitorsTable({ visits, variant, onReview, onApprove, onReject, onCheckIn, onCheckOut, actionLoading, emptyLabel, emptyIcon }: VisitorsTableProps) {
+function VisitorsTable({ visits, variant, onReview, onApprove, onReject, onCheckIn, onCheckOut, actionLoading, emptyLabel, emptyIcon, paRole }: VisitorsTableProps) {
+  const isPaDirector = paRole === 'PA_TO_DIRECTOR'
   const headers =
     variant === 'pending'
       ? ['Visitor', 'Organization', 'Host', 'Department', 'Office Location', 'Purpose', 'Registration Time', 'Status', 'Actions']
@@ -166,40 +176,43 @@ function VisitorsTable({ visits, variant, onReview, onApprove, onReject, onCheck
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm">
+    <div className={`overflow-x-auto ${isPaDirector ? 'relative group' : ''}`}>
+      {isPaDirector && (
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B3D20]/10 to-[#176B35]/10 blur-2xl -z-10 rounded-2xl" />
+      )}
+      <table className={`w-full text-left ${isPaDirector ? 'text-base' : 'text-sm'} ${isPaDirector ? 'rounded-[32px] border-2 border-[#0B3D20]/50 bg-white/90 backdrop-blur-md shadow-[0_0_60px_rgba(23,107,53,0.3)]' : ''}`}>
         <thead>
-          <tr className="border-b border-gray-100 bg-gray-50/50">
+          <tr className={`border-b border-[#0B3D20]/50 bg-gradient-to-r from-[#0B3D20]/40 to-[#176B35]/20 ${isPaDirector ? 'border-b-[#0B3D20]' : ''}`}>
             {headers.map((h) => (
-              <th key={h} className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider whitespace-nowrap">
+              <th key={h} className={`px-6 py-6 font-bold text-xs uppercase tracking-wider whitespace-nowrap pa-director-header ${isPaDirector ? 'text-[#0B3D20] font-black' : 'text-gray-500'}`}>
                 {h}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-gray-50">
+        <tbody className="divide-y divide-[#0B3D20]/20">
           {visits.map((visit) => {
             const busy = actionLoading === visit.id
             const office = visit.office_location || visit.employee?.office_location || '—'
             return (
-              <tr key={visit.id} className="hover:bg-gray-50/80 transition-colors">
-                <td className="px-5 py-3">
-                  <div className="flex items-center gap-3">
-                    <VisitorAvatar visit={visit} />
+              <tr key={visit.id} className={`transition-all duration-500 hover:shadow-[0_0_50px_rgba(23,107,53,0.4)] ${isPaDirector ? 'border-l-8 border-[#0B3D20] bg-gradient-to-r from-[#0B3D20]/20 to-[#176B35]/15 group relative animate-pulse-gradient' : ''}`}>
+                <td className="px-6 py-6">
+                  <div className="flex items-center gap-4">
+                    <VisitorAvatar visit={visit} isPaDirector={isPaDirector} />
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 truncate">{visit.visitor?.full_name || 'Unknown Visitor'}</p>
+                      <p className={`font-bold truncate ${isPaDirector ? 'text-[#0B3D20]' : 'text-gray-900'}`}>{visit.visitor?.full_name || 'Unknown Visitor'}</p>
                       {variant !== 'pending' && visit.visitor?.phone && <p className="text-xs text-gray-500 truncate">{visit.visitor.phone}</p>}
                     </div>
                   </div>
                 </td>
                 {variant === 'pending' ? (
-                  <td className="px-5 py-3 text-gray-600">{visit.visitor?.visitor_organization || 'N/A'}</td>
+                  <td className="px-6 py-5 text-gray-600">{visit.visitor?.visitor_organization || 'N/A'}</td>
                 ) : (
-                  <td className="px-5 py-3 text-gray-600">{visit.employee?.full_name || '—'}</td>
+                  <td className="px-6 py-5 text-gray-600">{visit.employee?.full_name || '—'}</td>
                 )}
-                <td className="px-5 py-3 text-gray-600">{visit.employee?.department || '—'}</td>
-                <td className="px-5 py-3 text-gray-600 whitespace-nowrap">{office}</td>
-                <td className="px-5 py-3 text-gray-600 whitespace-nowrap">
+                <td className="px-6 py-5 text-gray-600">{visit.employee?.department || '—'}</td>
+                <td className="px-6 py-5 text-gray-600 whitespace-nowrap">{office}</td>
+                <td className="px-6 py-5 text-gray-600 whitespace-nowrap font-mono">
                   {variant === 'completed'
                     ? visit.check_out_time
                       ? new Date(visit.check_out_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
@@ -208,56 +221,56 @@ function VisitorsTable({ visits, variant, onReview, onApprove, onReject, onCheck
                       ? new Date(visit.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
                       : '—'}
                 </td>
-                <td className="px-5 py-3 text-gray-600 max-w-[200px] truncate">{visit.purpose || '—'}</td>
-                <td className="px-5 py-3">
-                  <StatusBadge status={visit.status} />
+                <td className="px-6 py-5 text-gray-600 max-w-[200px] truncate">{visit.purpose || '—'}</td>
+                <td className="px-6 py-5">
+                  <StatusBadge status={visit.status} isPaDirector={isPaDirector} />
                 </td>
-                <td className="px-5 py-3">
-                  <div className="flex flex-wrap items-center gap-1.5 justify-end">
+                <td className="px-6 py-5">
+                  <div className="flex flex-wrap items-center gap-2 justify-end">
                     {variant === 'pending' ? (
                       <>
-                        <button onClick={() => onReview(visit)} disabled={busy} className={btnGray} aria-label="Review">
-                          <Eye className="h-3 w-3" /> Review
+                        <button onClick={() => onReview(visit)} disabled={busy} className={`p-3 rounded-xl ${btnGray} ${isPaDirector ? 'border-[#0B3D20]/50 text-[#0B3D20] hover:bg-[#0B3D20]/10 hover:text-[#0B3D20]' : ''}`} aria-label="Review">
+                          <Eye className="h-5 w-5" /> Review
                         </button>
-                        <button onClick={() => onApprove(visit)} disabled={busy} className={btnGreen} aria-label="Accept">
-                          <Check className="h-3 w-3" /> Accept
+                        <button onClick={() => onApprove(visit)} disabled={busy} className={isPaDirector ? btnGreenDirector : btnGreen} aria-label="Accept">
+                          <Check className="h-5 w-5" /> Accept
                         </button>
-                        <button onClick={() => onReject(visit)} disabled={busy} className={btnRed} aria-label="Reject">
-                          <X className="h-3 w-3" /> Reject
+                        <button onClick={() => onReject(visit)} disabled={busy} className={isPaDirector ? btnRedDirector : btnRed} aria-label="Reject">
+                          <X className="h-5 w-5" /> Reject
                         </button>
                       </>
                     ) : variant === 'completed' ? (
                       <button onClick={() => onReview(visit)} disabled={busy} className={btnGray} aria-label="View details">
-                        <Eye className="h-3 w-3" /> View Details
+                        <Eye className="h-5 w-5" /> View Details
                       </button>
                     ) : (
                       <>
                         {visit.status === 'pending' && (
                           <>
                             <button onClick={() => onReview(visit)} disabled={busy} className={btnGray}>
-                              <Eye className="h-3 w-3" /> Review
+                              <Eye className="h-5 w-5" /> Review
                             </button>
-                            <button onClick={() => onApprove(visit)} disabled={busy} className={btnGreen}>
-                              <Check className="h-3 w-3" /> Accept
+                            <button onClick={() => onApprove(visit)} disabled={busy} className={isPaDirector ? btnGreenDirector : btnGreen} aria-label="Accept">
+                              <Check className="h-5 w-5" /> Accept
                             </button>
-                            <button onClick={() => onReject(visit)} disabled={busy} className={btnRed}>
-                              <X className="h-3 w-3" /> Reject
+                            <button onClick={() => onReject(visit)} disabled={busy} className={isPaDirector ? btnRedDirector : btnRed} aria-label="Reject">
+                              <X className="h-5 w-5" /> Reject
                             </button>
                           </>
                         )}
                         {visit.status === 'approved' && (
                           <button onClick={() => onCheckIn(visit)} disabled={busy} className={btnBlue}>
-                            <UserCheck className="h-3 w-3" /> Check In
+                            <UserCheck className="h-5 w-5" /> Check In
                           </button>
                         )}
                         {visit.status === 'checked_in' && (
                           <button onClick={() => onCheckOut(visit)} disabled={busy} className={btnPurple}>
-                            <LogOut className="h-3 w-3" /> Check Out
+                            <LogOut className="h-5 w-5" /> Check Out
                           </button>
                         )}
                         {(visit.status === 'checked_out' || visit.status === 'rejected' || visit.status === 'approved' || visit.status === 'checked_in') && (
                           <button onClick={() => onReview(visit)} disabled={busy} className={btnGray}>
-                            <Eye className="h-3 w-3" /> View Details
+                            <Eye className="h-5 w-5" /> View Details
                           </button>
                         )}
                       </>
@@ -654,33 +667,68 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
               </SectionCard>
             )}
 
-            <SectionCard id="today-visitors" title={rangeLabel(dateRange)} icon={CalendarDays} count={visitsToday.length}>
-              <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <p className="text-sm text-gray-500">{dateRange === 'today' ? 'Visitor schedule for today' : `Showing results for "${rangeLabel(dateRange)}"`}</p>
-                <div className="relative">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                  <input
-                    type="text"
-                    placeholder="Search visitors..."
-                    value={tableQuery}
-                    onChange={(e) => setTableQuery(e.target.value)}
-                    className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+            {paRole === 'PA_TO_DIRECTOR' ? (
+              <div className="relative overflow-hidden">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#0B3D20]/20 to-[#176B35]/20 blur-lg -z-10" />
+                <SectionCard id="today-visitors" title={rangeLabel(dateRange)} icon={CalendarDays} count={visitsToday.length}>
+                  <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <p className="text-sm text-gray-500">{dateRange === 'today' ? 'Visitor schedule for today' : `Showing results for "${rangeLabel(dateRange)}"`}</p>
+                    <div className="relative">
+                      <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                      <input
+                        type="text"
+                        placeholder="Search visitors..."
+                        value={tableQuery}
+                        onChange={(e) => setTableQuery(e.target.value)}
+                        className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                      />
+                    </div>
+                  </div>
+                  <VisitorsTable
+                    visits={filteredVisitsToday}
+                    variant="full"
+                    onReview={(v) => setReviewVisitId(v.id)}
+                    onApprove={handleApprove}
+                    onReject={handleReject}
+                    onCheckIn={handleCheckIn}
+                    onCheckOut={handleCheckOut}
+                    actionLoading={actionLoading}
+                    emptyLabel="No visitors scheduled for today"
+                    emptyIcon={<CalendarDays className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
+                    paRole={paRole}
                   />
-                </div>
+                </SectionCard>
               </div>
-              <VisitorsTable
-                visits={filteredVisitsToday}
-                variant="full"
-                onReview={(v) => setReviewVisitId(v.id)}
-                onApprove={handleApprove}
-                onReject={handleReject}
-                onCheckIn={handleCheckIn}
-                onCheckOut={handleCheckOut}
-                actionLoading={actionLoading}
-                emptyLabel="No visitors scheduled for today"
-                emptyIcon={<CalendarDays className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
-              />
-            </SectionCard>
+            ) : (
+              <SectionCard id="today-visitors" title={rangeLabel(dateRange)} icon={CalendarDays} count={visitsToday.length}>
+                <div className="p-4 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <p className="text-sm text-gray-500">{dateRange === 'today' ? 'Visitor schedule for today' : `Showing results for "${rangeLabel(dateRange)}"`}</p>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+                    <input
+                      type="text"
+                      placeholder="Search visitors..."
+                      value={tableQuery}
+                      onChange={(e) => setTableQuery(e.target.value)}
+                      className="pl-9 pr-4 py-2 border border-gray-200 rounded-xl text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
+                    />
+                  </div>
+                </div>
+                <VisitorsTable
+                  visits={filteredVisitsToday}
+                  variant="full"
+                  onReview={(v) => setReviewVisitId(v.id)}
+                  onApprove={handleApprove}
+                  onReject={handleReject}
+                  onCheckIn={handleCheckIn}
+                  onCheckOut={handleCheckOut}
+                  actionLoading={actionLoading}
+                  emptyLabel="No visitors scheduled for today"
+                  emptyIcon={<CalendarDays className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
+                  paRole={paRole}
+                />
+              </SectionCard>
+            )}
 
             <SectionCard id="pending-approvals" title="Pending Approvals" icon={Clock} count={pendingVisits.length}>
               <VisitorsTable
@@ -694,6 +742,7 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
                 actionLoading={actionLoading}
                 emptyLabel="No pending approvals"
                 emptyIcon={<Clock className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
+                paRole={paRole}
               />
             </SectionCard>
 
@@ -761,6 +810,7 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
                 actionLoading={actionLoading}
                 emptyLabel="No completed visits"
                 emptyIcon={<CheckCircle2 className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
+                paRole={paRole}
               />
             </SectionCard>
 
@@ -788,6 +838,7 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
                 actionLoading={actionLoading}
                 emptyLabel={searchQuery.length >= 2 ? 'No matching visitors found' : 'Type at least 2 characters to search'}
                 emptyIcon={<Search className="h-12 w-12 mx-auto mb-3 text-gray-300" />}
+                paRole={paRole}
               />
             </SectionCard>
 

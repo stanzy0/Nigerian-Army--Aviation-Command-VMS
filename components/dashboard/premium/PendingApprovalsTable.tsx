@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { Clock, FileText, Eye, Calendar, XCircle } from 'lucide-react'
+import { NaacStatusButton } from '@/components/ui/naac-status-button'
 import { fadeIn, staggerContainer } from '@/lib/animations/variants'
 
 interface PendingApproval {
@@ -135,24 +136,22 @@ export default function PendingApprovalsTable({
                        >
                          <Eye className="h-4 w-4" />
                        </motion.button>
-                       <motion.button
-                         whileHover={{ scale: 1.05 }}
-                         whileTap={{ scale: 0.95 }}
-                         onClick={() => onApprove(approval.id)}
-                          aria-label={`Approve ${approval.full_name || 'Unknown Visitor'}`}
-                          className="p-1.5 rounded-lg text-green-600 hover:bg-green-50 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500/50"
-                       >
-                         <FileText className="h-4 w-4" />
-                       </motion.button>
-                       <motion.button
-                         whileHover={{ scale: 1.05 }}
-                         whileTap={{ scale: 0.95 }}
-                         onClick={() => onReject(approval.id)}
-                          aria-label={`Reject ${approval.full_name || 'Unknown Visitor'}`}
-                          className="p-1.5 rounded-lg text-red-600 hover:bg-red-50 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/50"
-                       >
-                         <XCircle className="h-4 w-4" />
-                       </motion.button>
+                        <NaacStatusButton
+                          variant="accept"
+                          onClick={() => onApprove(approval.id)}
+                           aria-label={`Approve ${approval.full_name || 'Unknown Visitor'}`}
+                          className="p-1.5 rounded-lg"
+                        >
+                          <FileText className="h-4 w-4" />
+                        </NaacStatusButton>
+                        <NaacStatusButton
+                          variant="decline"
+                          onClick={() => onReject(approval.id)}
+                           aria-label={`Reject ${approval.full_name || 'Unknown Visitor'}`}
+                          className="p-1.5 rounded-lg"
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </NaacStatusButton>
                     </div>
                   </td>
                 </motion.tr>

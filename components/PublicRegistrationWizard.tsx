@@ -6,6 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Upload, Camera, AlertCircle } from 'lucide-react'
 import PhotoCapture from '@/components/PhotoCapture'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
+import { NaacProgressBar } from '@/components/ui/naac-progress-bar'
 import { validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, hasValidationErrors } from '@/lib/validation/visitor'
 
 export type RegistrationVariant = 'default' | 'director'
@@ -867,12 +868,19 @@ const isStepInvalid = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
             <div className="rounded-2xl border border-gray-200 bg-white shadow-sm p-6 md:p-8">
-              {error && (
-                <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 flex items-start gap-3">
-                  <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
-                  <p className="text-sm text-red-700">{error}</p>
-                </div>
-              )}
+          {error && (
+            <div className="mb-6 rounded-xl border border-red-200 bg-red-50 p-4 flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-red-600 mt-0.5" />
+              <p className="text-sm text-red-700">{error}</p>
+            </div>
+          )}
+
+          {submitting && (
+            <div className="mb-6 flex flex-col items-center gap-2">
+              <NaacProgressBar className="w-full max-w-[200px]" />
+              <p className="text-sm text-[#6B705A] font-medium">Submitting your registration…</p>
+            </div>
+          )}
 
           {step === 1 && (
             <div className="space-y-6">

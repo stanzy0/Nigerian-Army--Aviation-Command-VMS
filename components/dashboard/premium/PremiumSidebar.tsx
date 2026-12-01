@@ -160,9 +160,9 @@ export default function PremiumSidebar({
           width: isCollapsed ? 80 : 280,
         }}
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-        className="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#10150D] border-r border-[rgba(85,107,47,0.35)] shadow-2xl lg:relative lg:translate-x-0 lg:w-[280px]"
+        className="fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#E6E8DE] shadow-2xl lg:relative lg:translate-x-0 lg:w-[280px]"
       >
-        <div className="flex items-center justify-between p-4 border-b border-[rgba(85,107,47,0.35)] flex-shrink-0">
+        <div className="flex items-center justify-between p-4 border-b border-[#E6E8DE] flex-shrink-0">
           <Link
             href="/"
             className="flex items-center justify-center w-full transition-opacity duration-200 hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-slate-900 rounded"
@@ -180,7 +180,7 @@ export default function PremiumSidebar({
               />
               {!isCollapsed && (
                 <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="flex-1 text-center">
-                  <span className="text-xs font-bold text-[#9A9F87] block leading-tight">Nigerian Army Aviation Command</span>
+                  <span className="text-xs font-bold text-[#0B3D20] block leading-tight">Nigerian Army Aviation Command</span>
                 </motion.div>
               )}
             </motion.div>
@@ -191,7 +191,7 @@ export default function PremiumSidebar({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-lg text-[#9A9F87] hover:text-white hover:bg-[#4B5320]/10 transition-colors"
+              className="p-1.5 rounded-lg text-[#4B5320] hover:text-[#0B3D20] hover:bg-[#0B3D20]/5 transition-colors"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -203,7 +203,7 @@ export default function PremiumSidebar({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onClose}
-              className="lg:hidden p-1.5 rounded-lg text-[#9A9F87] hover:text-white hover:bg-[#4B5320]/10 transition-colors"
+              className="lg:hidden p-1.5 rounded-lg text-[#4B5320] hover:text-[#0B3D20] hover:bg-[#0B3D20]/5 transition-colors"
               aria-label="Close sidebar"
             >
               <ChevronLeft className="h-5 w-5" />
@@ -217,18 +217,18 @@ export default function PremiumSidebar({
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.2 }}
-            className="p-4 border-b border-[rgba(85,107,47,0.35)] bg-gradient-to-br from-[#10150D] to-[#0B0F08]"
+            className="p-4 border-b border-[#E6E8DE] bg-[#F7F9F4]"
           >
-          <p className="text-sm font-medium text-[#F5F5DC]">
+          <p className="text-sm font-medium text-[#0B3D20]">
              {getGreeting()}, {displayName}
           </p>
             <div className="flex items-center gap-2 mt-1">
-              <div className="h-2 w-2 rounded-full bg-[#6B8E23] animate-pulse" />
-              <p className="text-xs text-[#9A9F87] font-mono">
+              <div className="h-2 w-2 rounded-full bg-[#176B35] animate-pulse" />
+              <p className="text-xs text-[#6B705A] font-mono">
                 {liveTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
               </p>
             </div>
-            <p className="text-xs text-[#9A9F87] mt-1 capitalize">{userRole}</p>
+            <p className="text-xs text-[#6B705A] mt-1 capitalize">{userRole}</p>
           </motion.div>
         )}
 
@@ -240,7 +240,7 @@ export default function PremiumSidebar({
               return (
                 <div key={section.title}>
                   {!isCollapsed && (
-                    <h3 className="px-3 mb-2 text-[10px] font-bold text-[#9A9F87] uppercase tracking-widest">
+                    <h3 className="px-3 mb-2 text-[10px] font-bold text-[#6B705A] uppercase tracking-widest">
                       {section.title}
                     </h3>
                   )}
@@ -252,26 +252,26 @@ export default function PremiumSidebar({
                            <a
                              href={item.href}
                              onClick={() => { if (!isDesktop) onClose() }}
-                             className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
-                               isActive
-                                 ? 'bg-primary text-white shadow-lg shadow-primary/20'
-                                 : 'text-[#9A9F87] hover:bg-[#4B5320]/10 hover:text-white'
-                             } ${isCollapsed ? 'justify-center' : ''}`}
-                             aria-label={item.label}
-                             title={isCollapsed ? item.label : undefined}
-                           >
-                             <div className={`p-1.5 rounded-lg transition-colors flex-shrink-0 ${
-                               isActive ? 'bg-primary/20 text-white' : 'text-[#9A9F87] group-hover:text-[#F5F5DC]'
-                             }`}>
-                              <item.icon className="h-4 w-4" />
-                            </div>
-                            {!isCollapsed && <span>{item.label}</span>}
-                            {isActive && !isCollapsed && (
-                              <motion.div
-                                layoutId="sidebar-active-indicator"
-                                className="ml-auto h-1.5 w-1.5 rounded-full bg-primary"
-                                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-                              />
+                              className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
+                                isActive
+                                  ? 'bg-[#0B3D20] text-white shadow-lg shadow-[#0B3D20]/20'
+                                  : 'text-[#4B5320] hover:bg-[#0B3D20]/5 hover:text-[#0B3D20]'
+                              } ${isCollapsed ? 'justify-center' : ''}`}
+                              aria-label={item.label}
+                              title={isCollapsed ? item.label : undefined}
+                            >
+                              <div className={`p-1.5 rounded-lg transition-colors flex-shrink-0 ${
+                                isActive ? 'bg-white/15 text-white' : 'text-[#4B5320] group-hover:text-[#0B3D20]'
+                              }`}>
+                               <item.icon className="h-4 w-4" />
+                             </div>
+                             {!isCollapsed && <span>{item.label}</span>}
+                             {isActive && !isCollapsed && (
+                               <motion.div
+                                 layoutId="sidebar-active-indicator"
+                                 className="ml-auto h-1.5 w-1.5 rounded-full bg-[#F59E0B]"
+                                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+                               />
                             )}
                           </a>
                         </motion.li>
@@ -284,7 +284,7 @@ export default function PremiumSidebar({
           </motion.div>
         </nav>
 
-        <div className="flex-shrink-0 p-4 border-t border-[rgba(85,107,47,0.35)]">
+        <div className="flex-shrink-0 p-4 border-t border-[#E6E8DE]">
           <motion.button
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}

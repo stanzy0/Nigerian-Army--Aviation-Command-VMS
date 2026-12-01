@@ -557,7 +557,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
       await res.json()
       commanderMessages.delete(id)
       refetch()
-      refreshNotifications()
+      await refreshNotifications()
     } catch (err) {
       commanderMessages.set(id, commanderMessages.get(id) || '')
       console.error('Failed to approve visit:', err)
@@ -594,7 +594,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
       await res.json()
       commanderMessages.delete(id)
       refetch()
-      refreshNotifications()
+      await refreshNotifications()
     } catch (err) {
       console.error('Failed to reject visit:', err)
     } finally {
@@ -691,8 +691,30 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
           onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
         />
 
-        <main className="flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6">
-          <div className="mx-auto max-w-7xl space-y-4 sm:space-y-6">
+        <main
+          className="relative flex-1 overflow-y-auto p-3 sm:p-4 lg:p-6"
+          style={{ background: 'linear-gradient(135deg, #0B3D20 0%, #176B35 55%, #124526 100%)' }}
+        >
+          {/* Subtle abstract green curves */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div className="absolute -top-24 -right-24 h-96 w-96 rounded-full bg-[#176B35]/40 blur-3xl" />
+            <div className="absolute top-1/3 -left-32 h-96 w-96 rounded-full bg-[#0B3D20]/50 blur-3xl" />
+          </div>
+
+          <div className="relative mx-auto max-w-7xl space-y-4 sm:space-y-6">
+            {!loading && !dashboardError && (
+              <div className="animate-vms-fade-in-up">
+                <p className="text-sm font-semibold uppercase tracking-widest text-[#F59E0B]">
+                  Welcome back, {userName || 'User'}
+                </p>
+                <h1 className="mt-1 text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#F5F5DC]">
+                  Manage. Monitor. <span className="text-[#F59E0B]">Secure.</span>
+                </h1>
+                <p className="mt-2 text-sm text-[#C9CDB4] max-w-2xl">
+                  Efficiently manage visitors, monitor activities, and ensure the security of Nigerian Army Aviation Command.
+                </p>
+              </div>
+            )}
             {loading && (
               <motion.div
                 initial={{ opacity: 0 }}

@@ -227,6 +227,21 @@ select:-webkit-autofill:focus {
   animation: vms-scan-line 2.2s linear infinite;
 }
 
+.animate-pulse-gradient {
+  animation: pulse-gradient 3s ease-in-out infinite;
+}
+
+@keyframes pulse-gradient {
+  0%, 100% {
+    background: linear-gradient(to right, #0B3D20/10, #176B35/5);
+    box-shadow: 0 0 20px rgba(23, 107, 53, 0.05);
+  }
+  50% {
+    background: linear-gradient(to right, #0B3D20/20, #176B35/15);
+    box-shadow: 0 0 40px rgba(23, 107, 53, 0.15);
+  }
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .animate-vms-fade-in-up,
@@ -234,7 +249,37 @@ select:-webkit-autofill:focus {
   .animate-vms-fade-in-right,
   .animate-vms-accent-line,
   .animate-vms-subtle-pulse,
-  .animate-vms-scan-line {
+  .animate-vms-scan-line,
+  .animate-pulse-gradient {
     animation: none !important;
   }
+}
+
+.pa-director-table {
+  @apply rounded-[32px] border-2 border-[#0B3D20]/60 bg-white/95 backdrop-blur-md;
+  box-shadow: 0 0 80px rgba(23, 107, 53, 0.4), 0 0 100px rgba(245, 158, 11, 0.15);
+}
+
+.pa-director-table th {
+  @apply text-[#0B3D20] font-black uppercase tracking-wider px-6 py-5;
+  border-b: 2px solid #0B3D20;
+  background: linear-gradient(to right, #0B3D20/50, #176B35/30);
+}
+
+.pa-director-table tr {
+  @apply border-l-8 border-[#0B3D20] bg-gradient-to-r from-[#0B3D20]/25 to-[#176B35]/20;
+  box-shadow: 0 0 60px rgba(23, 107, 53, 0.5), 0 0 80px rgba(245, 158, 11, 0.2);
+  animation: pulse-gradient 5s ease-in-out infinite;
+}
+
+.pa-director-table td {
+  @apply px-6 py-6 text-base;
+}
+
+.pa-director-table td:first-child {
+  @apply font-bold text-[#0B3D20];
+}
+
+.pa-director-header {
+  @apply font-bold text-[#0B3D20] text-xs uppercase tracking-wider px-6 py-5;
 }
