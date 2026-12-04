@@ -155,8 +155,9 @@ const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 async function goToStep(targetStep: number) {
   for (let attempt = 0; attempt < 20; attempt++) {
-    const stepHeader = screen.queryByText(/Step \d+ of 7/)
-    if (stepHeader?.textContent === `Step ${targetStep} of 7`) return
+    const stepHeader = screen.queryByText(/Step \d+ of 5/)
+    const currentStep = stepHeader?.textContent?.replace(/\s+/g, ' ').trim()
+    if (currentStep === `Step ${targetStep} of 5`) return
     const nextBtn = screen.queryByRole('button', { name: /next|submit registration/i })
     if (!nextBtn) break
     await act(async () => { fireEvent.click(nextBtn) })
@@ -341,17 +342,17 @@ describe('Step3Identification', () => {
 })
 
 describe('Step7Review', () => {
-  it('shows Not provided when identification is skipped', () => {
-    render(
-      <Step7Review
-        id_verification={true}
-        doc_type=""
-        doc_number=""
-        expiry_date=""
-      />
-    )
+  it('omits document and vehicle details', () => {
+    render(<Step7Review />)
 
-    expect(screen.getByText('Not provided')).toBeInTheDocument()
+    expect(screen.queryByText('Document:')).not.toBeInTheDocument()
+    expect(screen.queryByText('Vehicle:')).not.toBeInTheDocument()
+  })
+
+  it('formats expected duration in hours and minutes', () => {
+    render(<Step7Review expected_duration={90} />)
+
+    expect(screen.getByText('1 hr 30 mins')).toBeInTheDocument()
   })
 
   it('displays visitor photo when supplied', () => {
@@ -436,11 +437,6 @@ describe('VisitorRegistrationWizard submission', () => {
     await fillStep2()
     await goToStep(3)
 
-    const noIdCheckbox = screen.getByRole('checkbox')
-    await act(async () => { fireEvent.click(noIdCheckbox) })
-
-    await goToStep(4)
-
     const hostSelect = screen.getAllByRole('combobox')[0]
     fireEvent.focus(hostSelect)
     fireEvent.keyDown(hostSelect, { key: 'ArrowDown' })
@@ -458,12 +454,14 @@ describe('VisitorRegistrationWizard submission', () => {
     const timeInput = document.querySelector('input[type="time"]') as HTMLInputElement
     fireEvent.change(timeInput, { target: { value: '10:00' } })
 
-    const durationInput = document.querySelector('input[type="number"]') as HTMLInputElement
-    fireEvent.change(durationInput, { target: { value: '60' } })
+    const durationSelect = screen.getByLabelText('Expected Duration *')
+    expect(screen.getByRole('option', { name: '30 mins' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '1 hr' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '1 hr 30 mins' })).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: '2 hrs' })).toBeInTheDocument()
+    fireEvent.change(durationSelect, { target: { value: '90' } })
 
-    await goToStep(5)
-
-    await goToStep(6)
+    await goToStep(4)
 
     const emergencyNameInput = screen.getByLabelText('Emergency Contact Name *')
     fireEvent.change(emergencyNameInput, { target: { value: 'Jane Doe' } })
@@ -474,7 +472,7 @@ describe('VisitorRegistrationWizard submission', () => {
     const emergencyPhoneInput = screen.getByLabelText('Phone Number *')
     fireEvent.change(emergencyPhoneInput, { target: { value: '+1234567890' } })
 
-    await goToStep(7)
+    await goToStep(5)
 
     const submitBtn = screen.getByRole('button', { name: /submit registration/i })
     await act(async () => { fireEvent.click(submitBtn) })
@@ -487,6 +485,13 @@ describe('VisitorRegistrationWizard submission', () => {
     expect(capturedRegisterPayload.employee_id).toBe('emp-1')
     expect(capturedRegisterPayload.full_name).toBe('Test Visitor')
     expect(capturedRegisterPayload.photo_url).toBeTruthy()
+    expect(capturedRegisterPayload.expected_duration).toBe(90)
+    expect(capturedRegisterPayload).not.toHaveProperty('doc_type')
+    expect(capturedRegisterPayload).not.toHaveProperty('doc_number')
+    expect(capturedRegisterPayload).not.toHaveProperty('doc_front_url')
+    expect(capturedRegisterPayload).not.toHaveProperty('has_vehicle')
+    expect(capturedRegisterPayload).not.toHaveProperty('registration_number')
+    expect(capturedRegisterPayload).not.toHaveProperty('vehicle_type')
     expect(capturedRegisterPayload).not.toHaveProperty('visitor_id')
     expect(capturedRegisterPayload).not.toHaveProperty('status')
     expect(capturedRegisterPayload).not.toHaveProperty('source')
@@ -501,11 +506,6 @@ describe('VisitorRegistrationWizard submission', () => {
     await fillStep2()
     await goToStep(3)
 
-    const noIdCheckbox = screen.getByRole('checkbox')
-    await act(async () => { fireEvent.click(noIdCheckbox) })
-
-    await goToStep(4)
-
     const hostSelect = screen.getAllByRole('combobox')[0]
     fireEvent.focus(hostSelect)
     fireEvent.keyDown(hostSelect, { key: 'ArrowDown' })
@@ -523,12 +523,10 @@ describe('VisitorRegistrationWizard submission', () => {
     const timeInput = document.querySelector('input[type="time"]') as HTMLInputElement
     fireEvent.change(timeInput, { target: { value: '10:00' } })
 
-    const durationInput = document.querySelector('input[type="number"]') as HTMLInputElement
-    fireEvent.change(durationInput, { target: { value: '60' } })
+    const durationSelect = screen.getByLabelText('Expected Duration *')
+    fireEvent.change(durationSelect, { target: { value: '60' } })
 
-    await goToStep(5)
-
-    await goToStep(6)
+    await goToStep(4)
 
     const emergencyNameInput = screen.getByLabelText('Emergency Contact Name *')
     fireEvent.change(emergencyNameInput, { target: { value: 'Jane Doe' } })
@@ -539,7 +537,7 @@ describe('VisitorRegistrationWizard submission', () => {
     const emergencyPhoneInput = screen.getByLabelText('Phone Number *')
     fireEvent.change(emergencyPhoneInput, { target: { value: '+1234567890' } })
 
-    await goToStep(7)
+    await goToStep(5)
 
     const submitBtn = screen.getByRole('button', { name: /submit registration/i })
     await act(async () => { fireEvent.click(submitBtn) })

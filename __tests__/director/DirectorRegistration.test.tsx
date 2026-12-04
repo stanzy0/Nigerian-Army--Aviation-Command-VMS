@@ -62,6 +62,7 @@ describe('PublicRegistrationWizard - Director Variant', () => {
     await waitFor(() => {
       expect(screen.getByText('DIRECTOR')).toBeInTheDocument()
       expect(screen.getByText(/DEPARTMENT OF LAND WARFARE/)).toBeInTheDocument()
+      expect(screen.getByText('Step 1 of 5')).toBeInTheDocument()
     })
   })
 })

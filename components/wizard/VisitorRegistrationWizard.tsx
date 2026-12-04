@@ -6,13 +6,11 @@ import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'l
 import { useRouter } from 'next/navigation'
 import Step1VisitorType from '@/components/wizard/Step1VisitorType'
 import Step2PersonalInfo from '@/components/wizard/Step2PersonalInfo'
-import Step3Identification from '@/components/wizard/Step3Identification'
 import Step4VisitInfo from '@/components/wizard/Step4VisitInfo'
-import Step5VehicleInfo from '@/components/wizard/Step5VehicleInfo'
 import Step6EmergencyContact from '@/components/wizard/Step6EmergencyContact'
 import Step7Review from '@/components/wizard/Step7Review'
 import type { VisitorFormData } from '@/lib/types/visitor'
-import { validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, hasValidationErrors } from '@/lib/validation/visitor'
+import { validateStep1, validateStep2, validateStep4, validateStep6, hasValidationErrors } from '@/lib/validation/visitor'
 
 export type VisitorType = 'Visitor' | 'Contractor' | 'Vendor' | 'Guest Lecturer' | 'VIP' | 'Delivery Personnel'
 
@@ -37,26 +35,8 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
     office_location: '',
     purpose: '',
     custom_purpose: '',
-    has_vehicle: false,
-    registration_number: '',
-    vehicle_make: '',
-    vehicle_model: '',
-    vehicle_color: '',
-    driver_name: '',
-    driver_phone: '',
-    parking_slot: '',
+    expected_duration: 60,
     notes: '',
-    id_number: '',
-    id_verification: false,
-    doc_type: 'National ID',
-    doc_number: '',
-    issuing_country: '',
-    expiry_date: '',
-    doc_front_image: null,
-    doc_back_image: null,
-    doc_front_url: '',
-    doc_back_url: '',
-    doc_notes: '',
     photo_url: '',
   })
   const [error, setError] = useState<string | null>(null)
@@ -64,7 +44,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
   const [touched, setTouched] = useState<Set<string>>(new Set())
   const firstInvalidRef = useRef<HTMLInputElement | null>(null)
 
-  const totalSteps = 7
+  const totalSteps = 5
 
   const updateField = (field: keyof VisitorFormData, value: string | boolean | number | File | null) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -105,8 +85,6 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
         errors.is_pre_arranged = 'Please select whether this visit is pre-arranged.'
       }
     } else if (step === 3) {
-      errors = validateStep3(formData)
-    } else if (step === 4) {
       errors = validateStep4({
         host_employee_id: formData.host_employee_id,
         purpose: formData.purpose,
@@ -115,14 +93,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
         arrival_time: formData.arrival_time,
         expected_duration: formData.expected_duration,
       })
-    } else if (step === 5) {
-      errors = validateStep5({
-        has_vehicle: formData.has_vehicle,
-        registration_number: formData.registration_number,
-        vehicle_type: formData.vehicle_type,
-        vehicle_make: formData.vehicle_make,
-      })
-    } else if (step === 6) {
+    } else if (step === 4) {
       errors = validateStep6({
         emergency_contact: formData.emergency_contact,
         emergency_relationship: formData.emergency_relationship,
@@ -165,7 +136,6 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
     const allErrors: Record<string, string | null> = {
       ...validateStep1(visitorType),
       ...validateStep2(formData),
-      ...validateStep3(formData),
       ...validateStep4({
         host_employee_id: formData.host_employee_id,
         purpose: formData.purpose,
@@ -173,12 +143,6 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
         visit_date: formData.visit_date,
         arrival_time: formData.arrival_time,
         expected_duration: formData.expected_duration,
-      }),
-      ...validateStep5({
-        has_vehicle: formData.has_vehicle,
-        registration_number: formData.registration_number,
-        vehicle_type: formData.vehicle_type,
-        vehicle_make: formData.vehicle_make,
       }),
       ...validateStep6({
         emergency_contact: formData.emergency_contact,
@@ -218,32 +182,6 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
         return
       }
 
-      let docFrontUrl = formData.doc_front_url
-      let docBackUrl = formData.doc_back_url
-
-      // Upload identification documents through the server so the private
-      // storage bucket is never written to directly from the browser.
-      const uploadDoc = async (file: File, prefix: string): Promise<string> => {
-        const fd = new FormData()
-        fd.append('file', file)
-        fd.append('prefix', prefix)
-        const res = await fetch('/api/documents/upload', { method: 'POST', body: fd })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          throw new Error(err.message || err.error || 'Failed to upload document')
-        }
-        const json = await res.json()
-        return json.data.path as string
-      }
-
-      if (formData.doc_front_image) {
-        docFrontUrl = await uploadDoc(formData.doc_front_image, 'staff-reg')
-      }
-
-      if (formData.doc_back_image) {
-        docBackUrl = await uploadDoc(formData.doc_back_image, 'staff-reg')
-      }
-
       const res = await fetch('/api/public/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -256,25 +194,15 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
           visitor_address: formData.visitor_address,
           gender: formData.gender,
           photo_url: formData.photo_url || null,
-          doc_type: formData.doc_type,
-          doc_number: formData.doc_number,
-          issuing_country: formData.issuing_country || null,
-          expiry_date: formData.expiry_date || null,
-          doc_front_url: docFrontUrl,
-          doc_back_url: docBackUrl || null,
           employee_id: formData.host_employee_id,
           purpose: formData.purpose === 'Other' ? formData.custom_purpose : formData.purpose,
           visit_date: formData.visit_date,
           arrival_time: formData.arrival_time || null,
           expected_duration: formData.expected_duration || 0,
-          has_vehicle: !!formData.registration_number,
-          registration_number: formData.registration_number || null,
-          vehicle_type: formData.vehicle_type || null,
-          vehicle_color: formData.vehicle_color || null,
           emergency_name: formData.emergency_contact,
           emergency_relationship: formData.emergency_relationship || null,
           emergency_phone: formData.emergency_phone || null,
-          notes: formData.doc_notes || formData.notes || null,
+          notes: formData.notes || null,
           visitor_type: visitorType,
         }),
       })
@@ -299,8 +227,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
   const isStepInvalid = () => {
     if (step === 1) return hasValidationErrors(validateStep1(visitorType))
     if (step === 2) return hasValidationErrors(validateStep2(formData))
-    if (step === 3) return hasValidationErrors(validateStep3(formData))
-    if (step === 4) return hasValidationErrors(validateStep4({
+    if (step === 3) return hasValidationErrors(validateStep4({
       host_employee_id: formData.host_employee_id,
       purpose: formData.purpose,
       custom_purpose: formData.custom_purpose,
@@ -308,13 +235,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
       arrival_time: formData.arrival_time,
       expected_duration: formData.expected_duration,
     }))
-    if (step === 5) return hasValidationErrors(validateStep5({
-      has_vehicle: formData.has_vehicle,
-      registration_number: formData.registration_number,
-      vehicle_type: formData.vehicle_type,
-      vehicle_make: formData.vehicle_make,
-    }))
-    if (step === 6) return hasValidationErrors(validateStep6({
+    if (step === 4) return hasValidationErrors(validateStep6({
       emergency_contact: formData.emergency_contact,
       emergency_relationship: formData.emergency_relationship,
       emergency_phone: formData.emergency_phone,
@@ -335,11 +256,9 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
       <div className="p-6 space-y-6">
         {step === 1 && <Step1VisitorType visitorType={visitorType} onSelect={setVisitorType} error={validationErrors.visitor_type} touched={touched.has('visitor_type')} />}
         {step === 2 && <Step2PersonalInfo {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
-        {step === 3 && <Step3Identification data={formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
-        {step === 4 && <Step4VisitInfo {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
-        {step === 5 && <Step5VehicleInfo {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
-        {step === 6 && <Step6EmergencyContact {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
-        {step === 7 && (
+        {step === 3 && <Step4VisitInfo {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
+        {step === 4 && <Step6EmergencyContact {...formData} onChange={updateField} errors={validationErrors} touched={touched} onBlur={markTouched} />}
+        {step === 5 && (
           <Step7Review
             visitorType={visitorType}
             full_name={formData.full_name}
@@ -348,16 +267,8 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
             visitor_address={formData.visitor_address}
             nationality={formData.nationality}
             gender={formData.gender}
-            has_vehicle={formData.has_vehicle}
-            vehicle_make={formData.vehicle_make}
-            vehicle_model={formData.vehicle_model}
-            vehicle_color={formData.vehicle_color}
-            registration_number={formData.registration_number}
             emergency_contact={formData.emergency_contact}
             emergency_relationship={formData.emergency_relationship}
-            doc_type={formData.doc_type}
-            doc_number={formData.doc_number}
-            expiry_date={formData.expiry_date}
             host_employee_id={formData.host_employee_id}
             host_department={formData.host_department}
             office_location={formData.office_location}
@@ -365,7 +276,6 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
             purpose={formData.purpose}
             custom_purpose={formData.custom_purpose}
             expected_duration={formData.expected_duration || 0}
-            id_verification={formData.id_verification}
             photo_url={formData.photo_url || null}
           />
         )}

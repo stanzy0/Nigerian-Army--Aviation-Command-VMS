@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { getCurrentUser, type UserRole } from '@/lib/auth-client'
 import type { VisitorFormData } from '@/lib/types/visitor'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
+import ExpectedDurationSelect from '@/components/wizard/ExpectedDurationSelect'
 
 interface Employee {
   id: string
@@ -50,7 +51,7 @@ interface Step4Props {
   onBlur?: (field: string) => void
 }
 
-export default function Step4VisitInfo({ host_employee_id = '', purpose = '', custom_purpose = '', expected_duration = 0, visit_date = '', arrival_time = '', onChange, errors = {}, touched = new Set(), onBlur }: Step4Props) {
+export default function Step4VisitInfo({ host_employee_id = '', purpose = '', custom_purpose = '', expected_duration = 60, visit_date = '', arrival_time = '', onChange, errors = {}, touched = new Set(), onBlur }: Step4Props) {
   const [employees, setEmployees] = useState<Employee[]>([])
   const [loadingEmployees, setLoadingEmployees] = useState(true)
   const [userRole, setUserRole] = useState<UserRole | null>(null)
@@ -212,11 +213,13 @@ export default function Step4VisitInfo({ host_employee_id = '', purpose = '', cu
           <input type="time" value={arrival_time} onChange={(e) => onChange('arrival_time', e.target.value)} onBlur={() => onBlur?.('arrival_time')} className={`${touched.has('arrival_time') && errors.arrival_time ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`} />
           {touched.has('arrival_time') && errors.arrival_time && <p className="text-sm text-red-600 mt-1">{errors.arrival_time}</p>}
         </div>
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Expected Duration (minutes) *</label>
-          <input type="number" value={expected_duration || ''} onChange={(e) => onChange('expected_duration', Number(e.target.value))} onBlur={() => onBlur?.('expected_duration')} className={`${touched.has('expected_duration') && errors.expected_duration ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`} />
-          {touched.has('expected_duration') && errors.expected_duration && <p className="text-sm text-red-600 mt-1">{errors.expected_duration}</p>}
-        </div>
+        <ExpectedDurationSelect
+          value={expected_duration}
+          onChange={(minutes) => onChange('expected_duration', minutes)}
+          error={errors.expected_duration}
+          touched={touched.has('expected_duration')}
+          onBlur={() => onBlur?.('expected_duration')}
+        />
       </div>
     </div>
   )

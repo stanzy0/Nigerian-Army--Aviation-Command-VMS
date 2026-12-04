@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, Upload, Camera, AlertCircle } from 'lucide-react'
+import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
 import PhotoCapture from '@/components/PhotoCapture'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
+import ExpectedDurationSelect from '@/components/wizard/ExpectedDurationSelect'
 import { NaacProgressBar } from '@/components/ui/naac-progress-bar'
-import { validateStep1, validateStep2, validateStep3, validateStep4, validateStep5, validateStep6, hasValidationErrors } from '@/lib/validation/visitor'
+import { validateStep1, validateStep2, validateStep4, validateStep6, hasValidationErrors } from '@/lib/validation/visitor'
 
 export type RegistrationVariant = 'default' | 'director'
 
@@ -64,59 +65,6 @@ const PURPOSE_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'Other', label: 'Other' },
 ]
 
-const VEHICLE_TYPE_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: 'Sedan', label: 'Sedan' },
-  { value: 'Saloon', label: 'Saloon' },
-  { value: 'Hatchback', label: 'Hatchback' },
-  { value: 'SUV', label: 'SUV' },
-  { value: 'Pickup Truck', label: 'Pickup Truck' },
-  { value: 'Van', label: 'Van' },
-  { value: 'Minibus', label: 'Minibus' },
-  { value: 'Bus', label: 'Bus' },
-  { value: 'Motorcycle', label: 'Motorcycle' },
-  { value: 'Tricycle (Keke)', label: 'Tricycle (Keke)' },
-  { value: 'Truck', label: 'Truck' },
-  { value: 'Lorry', label: 'Lorry' },
-  { value: 'Trailer', label: 'Trailer' },
-  { value: 'Staff Vehicle', label: 'Staff Vehicle' },
-  { value: 'Military Vehicle', label: 'Military Vehicle' },
-  { value: 'Government Vehicle', label: 'Government Vehicle' },
-  { value: 'Official Convoy Vehicle', label: 'Official Convoy Vehicle' },
-  { value: 'Ambulance', label: 'Ambulance' },
-  { value: 'Fire Service Vehicle', label: 'Fire Service Vehicle' },
-  { value: 'Taxi', label: 'Taxi' },
-  { value: 'Ride-Hailing Vehicle (Uber/Bolt)', label: 'Ride-Hailing Vehicle (Uber/Bolt)' },
-  { value: 'Other', label: 'Other' },
-]
-
-const VEHICLE_COLOR_OPTIONS: Array<{ value: string; label: string }> = [
-  { value: 'White', label: 'White' },
-  { value: 'Black', label: 'Black' },
-  { value: 'Silver', label: 'Silver' },
-  { value: 'Gray', label: 'Gray' },
-  { value: 'Blue', label: 'Blue' },
-  { value: 'Navy Blue', label: 'Navy Blue' },
-  { value: 'Red', label: 'Red' },
-  { value: 'Maroon', label: 'Maroon' },
-  { value: 'Green', label: 'Green' },
-  { value: 'Dark Green', label: 'Dark Green' },
-  { value: 'Yellow', label: 'Yellow' },
-  { value: 'Gold', label: 'Gold' },
-  { value: 'Brown', label: 'Brown' },
-  { value: 'Beige', label: 'Beige' },
-  { value: 'Orange', label: 'Orange' },
-  { value: 'Purple', label: 'Purple' },
-  { value: 'Pink', label: 'Pink' },
-  { value: 'Cream', label: 'Cream' },
-  { value: 'Ivory', label: 'Ivory' },
-  { value: 'Burgundy', label: 'Burgundy' },
-  { value: 'Sky Blue', label: 'Sky Blue' },
-  { value: 'Dark Blue', label: 'Dark Blue' },
-  { value: 'Champagne', label: 'Champagne' },
-  { value: 'Multi-colour', label: 'Multi-colour' },
-  { value: 'Other', label: 'Other' },
-]
-
 const RELATIONSHIP_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'Father', label: 'Father' },
   { value: 'Mother', label: 'Mother' },
@@ -141,8 +89,6 @@ const RELATIONSHIP_OPTIONS: Array<{ value: string; label: string }> = [
   { value: 'Next of Kin', label: 'Next of Kin' },
   { value: 'Other', label: 'Other' },
 ]
-
-const REQUIRED_DOCUMENT_TYPES = ['National ID', 'Passport', 'Driver License']
 
 const NATIONALITIES = [
   'Afghan',
@@ -348,7 +294,6 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
   const [registrationNumber, setRegistrationNumber] = useState<string | null>(null)
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [docUploadError, setDocUploadError] = useState<string | null>(null)
    const [visitorType, setVisitorType] = useState<VisitorType>('Visitor')
    const [employees, setEmployees] = useState<Employee[]>([])
    const [loadingEmployees, setLoadingEmployees] = useState(true)
@@ -387,23 +332,12 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
     visitor_address: '',
     gender: '',
     photo_url: null as string | null,
-    doc_type: 'National ID',
-    doc_number: '',
-    issuing_country: '',
-    expiry_date: '',
-    doc_front_url: null as string | null,
-    doc_back_url: null as string | null,
     employee_id: '',
     purpose: '',
     visit_date: '',
     arrival_time: '',
     expected_duration: 60,
     office_location: '',
-    has_vehicle: false,
-    registration_number: '',
-    vehicle_type: '',
-    vehicle_make: '',
-    vehicle_color: '',
     emergency_name: '',
     emergency_relationship: '',
     emergency_phone: '',
@@ -485,7 +419,7 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
     }
   }, [formData.employee_id, formData.visit_date])
 
-  const totalSteps = 7
+  const totalSteps = 5
 
   const updateField = (field: string, value: string | boolean | number | null) => {
     setFormData((prev) => ({ ...prev, [field]: value }))
@@ -512,15 +446,6 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
         errors.is_pre_arranged = 'Please select whether this visit is pre-arranged.'
       }
     } else if (step === 3) {
-      errors = validateStep3({
-        doc_type: formData.doc_type,
-        doc_number: formData.doc_number,
-        issuing_country: formData.issuing_country,
-        expiry_date: formData.expiry_date,
-        doc_front_url: formData.doc_front_url,
-        doc_back_url: formData.doc_back_url,
-      })
-    } else if (step === 4) {
       const purposeValue = isDirector ? manualPurpose : (formData.purpose === 'Other' ? customPurpose : formData.purpose)
       errors = validateStep4({
         host_employee_id: formData.employee_id,
@@ -541,14 +466,7 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
       if (availabilityStatus && availabilityStatus !== 'Available') {
         errors.availability = availabilityMessage || 'Host is not available for the selected time.'
       }
-    } else if (step === 5) {
-      errors = validateStep5({
-        has_vehicle: formData.has_vehicle,
-        registration_number: formData.registration_number,
-        vehicle_type: formData.vehicle_type,
-        vehicle_make: formData.vehicle_make,
-      })
-    } else if (step === 6) {
+    } else if (step === 4) {
       errors = validateStep6({
         emergency_contact: formData.emergency_name,
         emergency_relationship: formData.emergency_relationship,
@@ -574,42 +492,6 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
   }
   const back = () => setStep((s) => Math.max(s - 1, 1))
 
-   const handleDocUpload = async (file: File, side: 'front' | 'back') => {
-      setDocUploadError(null)
-
-      if (file.size > 5 * 1024 * 1024) {
-        setDocUploadError('File is too large. Please upload an image or PDF under 5 MB.')
-        return
-      }
-
-      // Upload through the server so the private bucket is never written to
-      // directly from the browser. The server returns an opaque object path.
-      try {
-        const fd = new FormData()
-        fd.append('file', file)
-        fd.append('prefix', 'public-reg')
-        const res = await fetch('/api/documents/upload', { method: 'POST', body: fd })
-        if (!res.ok) {
-          const err = await res.json().catch(() => ({}))
-          setDocUploadError(err.message || err.error || 'Upload failed')
-          return
-        }
-        const json = await res.json()
-        const path = json.data.path as string
-
-        if (side === 'front') {
-          updateField('doc_front_url', path)
-          updateField('front_image_url', path)
-        } else {
-          updateField('doc_back_url', path)
-          updateField('back_image_url', path)
-        }
-      } catch (uploadErr) {
-        console.error('[handleDocUpload] Upload failed:', uploadErr)
-        setDocUploadError(uploadErr instanceof Error ? uploadErr.message : 'Upload failed')
-      }
-    }
-
   const handleSubmit = async () => {
     const allErrors: Record<string, string | null> = {
       ...validateStep1(visitorType),
@@ -622,14 +504,6 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
       }),
       ...(!formData.photo_url ? { photo_url: 'Visitor photograph is required.' } : {}),
       ...(formData.is_pre_arranged === null || formData.is_pre_arranged === undefined ? { is_pre_arranged: 'Please select whether this visit is pre-arranged.' } : {}),
-      ...validateStep3({
-        doc_type: formData.doc_type,
-        doc_number: formData.doc_number,
-        issuing_country: formData.issuing_country,
-        expiry_date: formData.expiry_date,
-        doc_front_url: formData.doc_front_url,
-        doc_back_url: formData.doc_back_url,
-      }),
       ...validateStep4({
         host_employee_id: formData.employee_id,
         purpose: isDirector ? manualPurpose : (formData.purpose === 'Other' ? customPurpose : formData.purpose),
@@ -637,13 +511,6 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
         visit_date: formData.visit_date,
         arrival_time: formData.arrival_time,
         expected_duration: formData.expected_duration,
-      }),
-      ...validateStep5({
-        has_vehicle: formData.has_vehicle,
-        registration_number: formData.registration_number,
-        vehicle_type: formData.vehicle_type,
-        vehicle_color: formData.vehicle_color,
-        vehicle_make: formData.vehicle_make,
       }),
       ...validateStep6({
         emergency_contact: formData.emergency_name,
@@ -691,22 +558,13 @@ export default function PublicRegistrationWizard({ variant = 'default' }: Public
             gender: formData.gender,
             photo_url: formData.photo_url,
             emergency_phone: formData.emergency_phone,
-            registration_number: formData.registration_number,
-            vehicle_type: formData.vehicle_type,
             employee_id: formData.employee_id,
             purpose: isDirector ? manualPurpose : (formData.purpose === 'Other' ? customPurpose : formData.purpose),
             visit_date: formData.visit_date,
             arrival_time: formData.arrival_time,
             expected_duration: formData.expected_duration,
-            has_vehicle: formData.has_vehicle,
             visitor_type: visitorType,
             notes: formData.notes,
-            doc_type: formData.doc_type,
-            doc_number: formData.doc_number,
-            issuing_country: formData.issuing_country,
-            expiry_date: formData.expiry_date,
-            doc_front_url: formData.doc_front_url,
-            doc_back_url: formData.doc_back_url || null,
           }),
         })
 
@@ -753,19 +611,7 @@ const isStepInvalid = () => {
         }
         return hasValidationErrors(errors)
       }
-      if (step === 3) {
-       const errors = validateStep3({
-         doc_type: formData.doc_type,
-         doc_number: formData.doc_number,
-         issuing_country: formData.issuing_country,
-         expiry_date: formData.expiry_date,
-         doc_front_url: formData.doc_front_url,
-         doc_back_url: formData.doc_back_url,
-       })
-       if (docUploadError) errors.doc_front_url = docUploadError
-       return hasValidationErrors(errors)
-     }
-     if (step === 4) return hasValidationErrors(validateStep4({
+      if (step === 3) return hasValidationErrors(validateStep4({
        host_employee_id: formData.employee_id,
        purpose: isDirector ? manualPurpose : (formData.purpose === 'Other' ? customPurpose : formData.purpose),
        custom_purpose: customPurpose,
@@ -773,14 +619,7 @@ const isStepInvalid = () => {
        arrival_time: formData.arrival_time,
        expected_duration: formData.expected_duration,
      }))
-      if (step === 5) return hasValidationErrors(validateStep5({
-        has_vehicle: formData.has_vehicle,
-        registration_number: formData.registration_number,
-        vehicle_type: formData.vehicle_type,
-        vehicle_color: formData.vehicle_color,
-        vehicle_make: formData.vehicle_make,
-      }))
-     if (step === 6) return hasValidationErrors(validateStep6({
+     if (step === 4) return hasValidationErrors(validateStep6({
       emergency_contact: formData.emergency_name,
       emergency_relationship: formData.emergency_relationship,
       emergency_phone: formData.emergency_phone,
@@ -1040,117 +879,6 @@ const isStepInvalid = () => {
           {step === 3 && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-xl font-semibold text-gray-900">Identification</h2>
-                <p className="text-sm text-gray-500 mt-1">Upload your identification documents</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">ID Type *</label>
-                  <select
-                    value={formData.doc_type}
-                    onChange={(e) => updateField('doc_type', e.target.value)}
-                    onBlur={() => markTouched('doc_type')}
-                    className={`${touched.has('doc_type') && validationErrors.doc_type ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`}
-                  >
-                    {REQUIRED_DOCUMENT_TYPES.map((t) => (
-                      <option key={t} value={t}>{t}</option>
-                    ))}
-                  </select>
-                  {touched.has('doc_type') && validationErrors.doc_type && <p className="text-sm text-red-600 mt-1">{validationErrors.doc_type}</p>}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">ID Number *</label>
-                  <input
-                    type="text"
-                    value={formData.doc_number}
-                    onChange={(e) => updateField('doc_number', e.target.value)}
-                    onBlur={() => markTouched('doc_number')}
-                    className={`${touched.has('doc_number') && validationErrors.doc_number ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`}
-                  />
-                  {touched.has('doc_number') && validationErrors.doc_number && <p className="text-sm text-red-600 mt-1">{validationErrors.doc_number}</p>}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Issuing Country *</label>
-                  <select
-                    value={formData.issuing_country}
-                    onChange={(e) => updateField('issuing_country', e.target.value)}
-                    onBlur={() => markTouched('issuing_country')}
-                    className={`${touched.has('issuing_country') && validationErrors.issuing_country ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`}
-                  >
-                    <option value="">Select country</option>
-                    {NATIONALITIES.map((n) => (
-                      <option key={n} value={n}>{n}</option>
-                    ))}
-                  </select>
-                  {touched.has('issuing_country') && validationErrors.issuing_country && <p className="text-sm text-red-600 mt-1">{validationErrors.issuing_country}</p>}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Expiry Date *</label>
-                  <input
-                    type="date"
-                    value={formData.expiry_date}
-                    onChange={(e) => updateField('expiry_date', e.target.value)}
-                    onBlur={() => markTouched('expiry_date')}
-                    className={`${touched.has('expiry_date') && validationErrors.expiry_date ? 'border-red-500 text-red-600' : 'border-gray-300'} w-full rounded-lg border px-3 py-2`}
-                  />
-                  {touched.has('expiry_date') && validationErrors.expiry_date && <p className="text-sm text-red-600 mt-1">{validationErrors.expiry_date}</p>}
-                </div>
-                <div className="md:col-span-2">
-                  <p className="text-sm text-gray-500 mb-2">Upload scanned documents.</p>
-                  <div className="grid grid-cols-2 gap-4">
-                    <label
-                      htmlFor="doc-front-upload"
-                      className={`rounded-lg border-2 border-dashed p-4 text-center text-sm cursor-pointer transition-colors ${
-                        touched.has('doc_front_url') && validationErrors.doc_front_url ? 'border-red-500 text-red-600' : 'border-gray-300 text-gray-500 hover:border-blue-400'
-                      }`}
-                    >
-                      <input
-                        id="doc-front-upload"
-                        type="file"
-                        accept="image/jpeg,image/jpg,image/png,image/webp,application/pdf"
-                        onChange={(e) => e.target.files?.[0] && handleDocUpload(e.target.files[0], 'front')}
-                        className="hidden"
-                      />
-                      {formData.doc_front_url ? (
-                        <img src={formData.doc_front_url} alt="Front" className="mx-auto h-32 object-cover rounded" />
-                      ) : (
-                        <div className="space-y-2">
-                          <Upload className="h-8 w-8 mx-auto" />
-                          <p className="text-xs">Click to upload Front</p>
-                        </div>
-                      )}
-                    </label>
-                    <label
-                      htmlFor="doc-back-upload"
-                      className={`rounded-lg border-2 border-dashed p-4 text-center text-sm cursor-pointer transition-colors ${(formData.doc_type === 'National ID' || formData.doc_type === 'Driver License') && touched.has('doc_back_url') && validationErrors.doc_back_url ? 'border-red-500 text-red-600' : 'border-gray-300 text-gray-500 hover:border-blue-400'}`}
-                    >
-                      <input
-                        id="doc-back-upload"
-                        type="file"
-                        accept="image/jpeg,image/jpg,image/png,image/webp,application/pdf"
-                        onChange={(e) => e.target.files?.[0] && handleDocUpload(e.target.files[0], 'back')}
-                        className="hidden"
-                      />
-                      {formData.doc_back_url ? (
-                        <img src={formData.doc_back_url} alt="Back" className="mx-auto h-32 object-cover rounded" />
-                      ) : (
-                        <div className="space-y-2">
-                          <Upload className="h-8 w-8 mx-auto" />
-                          <p className="text-xs">Click to upload Back</p>
-                        </div>
-                      )}
-                    </label>
-                  </div>
-                  {touched.has('doc_front_url') && validationErrors.doc_front_url && <p className="text-sm text-red-600 mt-1">{validationErrors.doc_front_url}</p>}
-                  {(formData.doc_type === 'National ID' || formData.doc_type === 'Driver License') && touched.has('doc_back_url') && validationErrors.doc_back_url && <p className="text-sm text-red-600 mt-1">{validationErrors.doc_back_url}</p>}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 4 && (
-            <div className="space-y-6">
-              <div>
                 <h2 className="text-xl font-semibold text-gray-900">Visit Details</h2>
                 <p className="text-sm text-gray-500 mt-1">Provide information about your visit</p>
               </div>
@@ -1371,64 +1099,15 @@ const isStepInvalid = () => {
                   <label className="block text-sm font-medium text-gray-700 mb-1">Arrival Time *</label>
                   <input type="time" value={formData.arrival_time} onChange={(e) => updateField('arrival_time', e.target.value)} required className="w-full rounded-lg border border-gray-300 px-3 py-2" />
                 </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Expected Duration (minutes)</label>
-                  <input type="number" value={formData.expected_duration} onChange={(e) => updateField('expected_duration', parseInt(e.target.value) || 60)} min="15" step="15" className="w-full rounded-lg border border-gray-300 px-3 py-2" />
-                </div>
+                <ExpectedDurationSelect
+                  value={formData.expected_duration}
+                  onChange={(minutes) => updateField('expected_duration', minutes)}
+                />
               </div>
             </div>
           )}
 
-          {step === 5 && (
-            <div className="space-y-6">
-              <div>
-                <h2 className="text-xl font-semibold text-gray-900">Vehicle Information</h2>
-                <p className="text-sm text-gray-500 mt-1">Optional vehicle details for gate access</p>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="md:col-span-2 flex items-center gap-2">
-                  <input type="checkbox" id="has_vehicle" checked={formData.has_vehicle} onChange={(e) => updateField('has_vehicle', e.target.checked)} className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500" />
-                  <label htmlFor="has_vehicle" className="text-sm font-medium text-gray-700">I will be bringing a vehicle</label>
-                </div>
-                {formData.has_vehicle && (
-                  <>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
-                      <input type="text" value={formData.registration_number} onChange={(e) => updateField('registration_number', e.target.value)} className="w-full rounded-lg border border-gray-300 px-3 py-2" />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Vehicle Type *</label>
-                      <SearchableCombobox
-                        options={VEHICLE_TYPE_OPTIONS}
-                        value={formData.vehicle_type}
-                        onChange={(val) => updateField('vehicle_type', val)}
-                        placeholder="Select vehicle type..."
-                        searchPlaceholder="Search vehicle type..."
-                        noResultsText="No matching vehicle type"
-                        required
-                      />
-                      {touched.has('vehicle_type') && validationErrors.vehicle_type && <p className="text-sm text-red-600 mt-1">{validationErrors.vehicle_type}</p>}
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Colour *</label>
-                      <SearchableCombobox
-                        options={VEHICLE_COLOR_OPTIONS}
-                        value={formData.vehicle_color}
-                        onChange={(val) => updateField('vehicle_color', val)}
-                        placeholder="Select vehicle colour..."
-                        searchPlaceholder="Search colour..."
-                        noResultsText="No matching colour"
-                        required
-                      />
-                      {touched.has('vehicle_color') && validationErrors.vehicle_color && <p className="text-sm text-red-600 mt-1">{validationErrors.vehicle_color}</p>}
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          )}
-
-          {step === 6 && (
+          {step === 4 && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">Emergency Contact</h2>
@@ -1460,7 +1139,7 @@ const isStepInvalid = () => {
             </div>
           )}
 
-          {step === 7 && (
+          {step === 5 && (
             <div className="space-y-6">
               <div>
                 <h2 className="text-xl font-semibold text-gray-900">Review & Submit</h2>
@@ -1473,13 +1152,10 @@ const isStepInvalid = () => {
                 <ReviewRow label="Email" value={formData.email} />
                 <ReviewRow label="Pre-arranged Visit" value={formData.is_pre_arranged === true ? 'Yes' : formData.is_pre_arranged === false ? 'No' : '—'} />
                 <ReviewRow label="Nationality" value={formData.nationality} />
-                <ReviewRow label="ID Type" value={formData.doc_type} />
-                <ReviewRow label="ID Number" value={formData.doc_number} />
                 <ReviewRow label="Host" value={employees.find((e) => e.id === formData.employee_id)?.full_name || formData.employee_id} />
                  <ReviewRow label="Purpose" value={isDirector ? manualPurpose : formData.purpose} />
                 <ReviewRow label="Visit Date" value={formData.visit_date} />
                 <ReviewRow label="Arrival Time" value={formData.arrival_time} />
-                <ReviewRow label="Vehicle" value={formData.has_vehicle ? `${formData.registration_number} (${formData.vehicle_type})` : 'No'} />
                 <ReviewRow label="Emergency Contact" value={`${formData.emergency_name} (${formData.emergency_relationship}) - ${formData.emergency_phone}`} />
               </div>
               <div className="flex items-start gap-2">
