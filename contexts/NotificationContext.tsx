@@ -1,8 +1,8 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef, ReactNode } from 'react'
 import { useNotificationRealtime } from '@/hooks/useNotificationRealtime'
-import type { Notification, NotificationFilters } from '@/lib/types/notification'
+import type { Notification } from '@/lib/types/notification'
 import { getAuthHeaders } from '@/lib/client/api'
 import { isDemoMode } from '@/lib/demo'
 import { supabase } from '@/lib/supabase'
@@ -31,9 +31,12 @@ export function useNotifications() {
 export function NotificationProvider({ children }: { children: ReactNode }) {
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(() => !isDemoMode())
+  const [isAuthenticated, setIsAuthenticated] = useState(false)
+  const isAuthenticatedRef = useRef(false)
 
   const fetchNotifications = useCallback(async () => {
+    if (!isAuthenticatedRef.current) return
     try {
       setLoading(true)
       const res = await fetch('/api/notifications?limit=100', {
@@ -100,31 +103,43 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
   // realtime events are not delivered (e.g. Supabase Realtime not enabled on
   // the notifications table). Poll every 30 seconds.
   useEffect(() => {
-    if (isDemoMode()) return
+    if (isDemoMode() || !isAuthenticated) return
     const interval = setInterval(fetchNotifications, 30000)
     return () => clearInterval(interval)
-  }, [fetchNotifications])
+  }, [fetchNotifications, isAuthenticated])
 
   useEffect(() => {
-    let cancelled = false
+    if (isDemoMode()) return
 
-    const init = async () => {
-      if (isDemoMode()) {
-        setLoading(false)
-        return
-      }
-      const { data: { user } } = await supabase.auth.getUser()
-      if (!cancelled && user) {
-        await fetchNotifications()
-      } else if (!cancelled) {
-        setLoading(false)
-      }
-    }
+    let active = true
+    let scheduledFetch: ReturnType<typeof setTimeout> | null = null
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      const authenticated = Boolean(session?.user)
+      isAuthenticatedRef.current = authenticated
+      setIsAuthenticated(authenticated)
 
-    init()
+      if (scheduledFetch) {
+        clearTimeout(scheduledFetch)
+        scheduledFetch = null
+      }
+
+      if (authenticated) {
+        scheduledFetch = setTimeout(() => {
+          if (active && isAuthenticatedRef.current) {
+            void fetchNotifications()
+          }
+        }, 0)
+      } else {
+        setNotifications([])
+        setUnreadCount(0)
+        setLoading(false)
+      }
+    })
 
     return () => {
-      cancelled = true
+      active = false
+      if (scheduledFetch) clearTimeout(scheduledFetch)
+      subscription.unsubscribe()
     }
   }, [fetchNotifications])
 

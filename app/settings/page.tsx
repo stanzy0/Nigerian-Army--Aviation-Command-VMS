@@ -3,8 +3,10 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
+import type { UserRole } from '@/lib/auth-client'
 import { logAuditAction } from '@/lib/client/audit'
 import { getAuthHeaders } from '@/lib/client/api'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
 import {
   Save,
   Download,
@@ -89,6 +91,9 @@ export default function SettingsPage() {
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Admin')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [activeCategory, setActiveCategory] = useState('general')
   const [lastBackup, setLastBackup] = useState<string | null>(null)
   const [lastConfigChange, setLastConfigChange] = useState<string | null>(null)
@@ -294,6 +299,9 @@ export default function SettingsPage() {
         window.location.href = '/unauthorized'
         return
       }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       fetchSettings()
       fetchAuditInfo()
@@ -319,41 +327,32 @@ export default function SettingsPage() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-[#0B0F08] relative items-center justify-center">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/images/naac-login.jpg"
-            alt="Nigerian Army Aviation Command background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-        </div>
-        <Loader2 className="h-8 w-8 animate-spin text-[#C8A646]" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/settings"
+      title="System Settings"
+      subtitle="Manage organization-wide configuration"
+      showSearch={false}
+    >
+        <section className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
           <div>
-            <h1 className="text-2xl font-bold text-[#F5F5DC]">System Settings</h1>
-            <p className="text-sm text-[#9A9F87]">Admin configuration and preferences</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">System administration</p>
+            <h1 className="mt-2 text-2xl font-semibold text-white">System Settings</h1>
+            <p className="mt-2 text-sm text-[#D3E3D0]">Admin configuration and preferences</p>
           </div>
           <div className="flex items-center gap-3">
             <button
               onClick={fetchSettings}
-              className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10 transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-white/30 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
             >
               <RefreshCw className="h-4 w-4" />
               Refresh
@@ -361,23 +360,23 @@ export default function SettingsPage() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-sm font-semibold text-[#10150D] transition-colors hover:bg-[#F8C65A] disabled:opacity-50"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               <Save className="h-4 w-4" />
               Save Changes
             </button>
           </div>
-        </div>
+        </section>
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-[#0B3D20]" />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <div className="lg:col-span-1">
-              <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-4">
+              <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
                 <nav className="space-y-1">
                   {CATEGORIES.map((cat) => {
                     const Icon = cat.icon
@@ -387,8 +386,8 @@ export default function SettingsPage() {
                         onClick={() => setActiveCategory(cat.id)}
                         className={`w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                           activeCategory === cat.id
-                            ? 'bg-blue-50 text-blue-700'
-                            : 'text-[#9A9F87] hover:bg-gray-100'
+                            ? 'bg-[#0B3D20]/10 text-[#0B3D20]'
+                            : 'text-gray-600 hover:bg-gray-50'
                         }`}
                       >
                         <Icon className="h-4 w-4" />
@@ -398,9 +397,9 @@ export default function SettingsPage() {
                   })}
                 </nav>
 
-                <div className="mt-6 pt-4 border-t border-[rgba(85,107,47,0.35)]">
-                  <h4 className="text-xs font-semibold text-gray-400 uppercase mb-2">Audit Info</h4>
-                  <div className="space-y-1 text-xs text-[#9A9F87]">
+                <div className="mt-6 border-t border-gray-200 pt-4">
+                  <h4 className="mb-2 text-xs font-semibold uppercase text-gray-500">Audit Info</h4>
+                  <div className="space-y-1 text-xs text-gray-600">
                     <p>Last Backup: {lastBackup || 'Never'}</p>
                     <p>Last Change: {lastConfigChange || 'Never'}</p>
                     <p>Last Login: {lastLogin || 'Never'}</p>
@@ -411,41 +410,41 @@ export default function SettingsPage() {
 
             <div className="lg:col-span-3">
               {activeCategory === 'backup' ? (
-                <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-6">
-                  <h3 className="text-lg font-semibold text-[#F5F5DC] mb-4">Backup & Configuration</h3>
+                <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
+                  <h3 className="mb-4 text-lg font-semibold text-gray-900">Backup & Configuration</h3>
                   <div className="space-y-4">
-                    <div className="flex items-center justify-between p-4 border border-[rgba(85,107,47,0.35)] rounded-lg">
+                    <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                       <div>
-                        <h4 className="text-sm font-medium text-[#F5F5DC]">Export Configuration</h4>
-                        <p className="text-xs text-[#9A9F87]">Download all settings as JSON</p>
+                        <h4 className="text-sm font-medium text-gray-900">Export Configuration</h4>
+                        <p className="text-xs text-gray-600">Download all settings as JSON</p>
                       </div>
                       <button
                         onClick={handleExportConfig}
-                        className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526]"
                       >
                         <Download className="h-4 w-4" />
                         Export
                       </button>
                     </div>
-                    <div className="flex items-center justify-between p-4 border border-[rgba(85,107,47,0.35)] rounded-lg">
+                    <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                       <div>
-                        <h4 className="text-sm font-medium text-[#F5F5DC]">Import Configuration</h4>
-                        <p className="text-xs text-[#9A9F87]">Upload a previously exported JSON file</p>
+                        <h4 className="text-sm font-medium text-gray-900">Import Configuration</h4>
+                        <p className="text-xs text-gray-600">Upload a previously exported JSON file</p>
                       </div>
-                      <label className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 cursor-pointer">
+                      <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526]">
                         <Upload className="h-4 w-4" />
                         Import
                         <input type="file" accept=".json" onChange={handleImportConfig} className="hidden" />
                       </label>
                     </div>
-                    <div className="flex items-center justify-between p-4 border border-[rgba(85,107,47,0.35)] rounded-lg">
+                    <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
                       <div>
-                        <h4 className="text-sm font-medium text-[#F5F5DC]">Download Settings JSON</h4>
-                        <p className="text-xs text-[#9A9F87]">Save a copy of current configuration</p>
+                        <h4 className="text-sm font-medium text-gray-900">Download Settings JSON</h4>
+                        <p className="text-xs text-gray-600">Save a copy of current configuration</p>
                       </div>
                       <button
                         onClick={handleExportConfig}
-                        className="inline-flex items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10"
+                        className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
                       >
                         <Download className="h-4 w-4" />
                         Download
@@ -454,16 +453,16 @@ export default function SettingsPage() {
                   </div>
                 </div>
               ) : (
-                <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
-                  <div className="p-4 border-b border-[rgba(85,107,47,0.35)]">
-                    <h3 className="text-lg font-semibold text-[#F5F5DC] capitalize">{activeCategory.replace('_', ' ')} Settings</h3>
+                <div className="rounded-xl border border-gray-200 bg-white shadow-sm">
+                  <div className="border-b border-gray-100 p-4">
+                    <h3 className="text-lg font-semibold capitalize text-gray-900">{activeCategory.replace('_', ' ')} Settings</h3>
                   </div>
                   <div className="p-4 space-y-4">
                     {getSettingsByCategory(activeCategory).map((setting) => (
                       <div key={setting.key} className="flex items-center justify-between">
                         <div className="flex-1">
-                          <label className="text-sm font-medium text-[#F5F5DC]">{setting.key.replace(/_/g, ' ')}</label>
-                          {setting.description && <p className="text-xs text-[#9A9F87]">{setting.description}</p>}
+                          <label className="text-sm font-medium capitalize text-gray-800">{setting.key.replace(/_/g, ' ')}</label>
+                          {setting.description && <p className="text-xs text-gray-500">{setting.description}</p>}
                         </div>
                         <div className="ml-4 w-64">
                           {typeof setting.value === 'boolean' ? (
@@ -474,14 +473,14 @@ export default function SettingsPage() {
                                 onChange={(e) => updateSetting(setting.key, e.target.checked)}
                                 className="sr-only peer"
                               />
-                              <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#10150D] after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                              <div className="relative h-6 w-11 rounded-full bg-gray-200 transition-colors after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-gray-300 after:bg-white after:transition-all after:content-[''] peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-[#176B35]/20 peer-checked:bg-[#176B35] peer-checked:after:translate-x-full peer-checked:after:border-white"></div>
                             </label>
                           ) : typeof setting.value === 'number' ? (
                             <input
                               type="number"
                               value={setting.value as number}
                               onChange={(e) => updateSetting(setting.key, parseInt(e.target.value) || 0)}
-                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
                             />
                           ) : setting.key === 'resend_api_status' ? (
                             <span className={`text-sm font-medium ${
@@ -492,11 +491,11 @@ export default function SettingsPage() {
                               type={setting.key.includes('email') ? 'email' : setting.key.includes('url') || setting.key.includes('website') ? 'url' : 'text'}
                               value={setting.value as string}
                               onChange={(e) => updateSetting(setting.key, e.target.value)}
-                              className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+                              className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
                             />
                           )}
-                        </div>
                       </div>
+                        </div>
                     ))}
                   </div>
                 </div>
@@ -505,14 +504,14 @@ export default function SettingsPage() {
           </div>
         )}
 
-        <div className="rounded-xl border border-red-500/30 bg-[#10150D] shadow-sm p-6">
+        <div className="rounded-xl border border-red-200 bg-white p-6 shadow-sm">
           <div className="flex items-start gap-4">
             <div className="p-2 rounded-xl bg-red-500/10 flex-shrink-0">
               <AlertTriangle className="h-5 w-5 text-red-500" />
             </div>
             <div className="flex-1">
-              <h3 className="text-lg font-semibold text-[#F5F5DC]">Clear Visitor &amp; Operational Data</h3>
-              <p className="text-sm text-[#9A9F87] mt-1">
+              <h3 className="text-lg font-semibold text-gray-900">Clear Visitor &amp; Operational Data</h3>
+              <p className="mt-1 text-sm text-gray-600">
                 Permanently delete all visitor and visitor-related operational/testing data (visitors, visits, badges,
                 documents, notifications). Staff accounts, employees, departments, office locations, roles, permissions
                 and branding are NOT affected.
@@ -537,32 +536,32 @@ export default function SettingsPage() {
 
         {showClearModal && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
-            <div className="w-full max-w-lg rounded-2xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-xl p-6">
+            <div className="w-full max-w-lg rounded-2xl border border-gray-200 bg-white p-6 shadow-2xl">
               <div className="flex items-center gap-3 mb-4">
                 <AlertTriangle className="h-6 w-6 text-red-500" />
-                <h2 className="text-xl font-bold text-[#F5F5DC]">Clear Visitor &amp; Operational Data</h2>
+                <h2 className="text-xl font-bold text-gray-900">Clear Visitor &amp; Operational Data</h2>
               </div>
-              <p className="text-sm text-[#9A9F87] mb-2">
+              <p className="mb-2 text-sm text-gray-600">
                 This permanently deletes all visitor and visitor-related operational/testing data.
               </p>
-              <p className="text-sm text-[#9A9F87] mb-4">
+              <p className="mb-4 text-sm text-gray-600">
                 Staff accounts, Admin accounts, Receptionist accounts, PA to CI accounts, PA to Director accounts,
                 employees, departments, office locations, roles, permissions, branding and system configuration will
                 NOT be deleted.
               </p>
-              <label className="block text-sm font-medium text-[#F5F5DC] mb-1">
+              <label className="mb-1 block text-sm font-medium text-gray-700">
                 Type <span className="font-mono font-bold">CLEAR VISITOR DATA</span> to confirm:
               </label>
               <input
                 value={clearConfirmText}
                 onChange={(e) => setClearConfirmText(e.target.value)}
                 placeholder="CLEAR VISITOR DATA"
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm mb-4"
+                className="mb-4 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
               />
               <div className="flex justify-end gap-3">
                 <button
                   onClick={() => setShowClearModal(false)}
-                  className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10 transition-colors"
+                  className="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50"
                 >
                   Cancel
                 </button>
@@ -578,8 +577,7 @@ export default function SettingsPage() {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </PremiumPageShell>
   )
 }
 

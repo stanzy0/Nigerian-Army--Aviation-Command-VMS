@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { Loader2, BarChart3, TrendingUp, Users, Calendar, Clock, CheckCircle2, XCircle, AlertTriangle, Printer, LogOut } from 'lucide-react'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { logAuditAction } from '@/lib/client/audit'
 import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, AreaChart, Area,
@@ -13,6 +13,7 @@ import ReportFilters from '@/components/reports/ReportFilters'
 import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
 
 interface Stats {
   totalVisitors: number
@@ -33,10 +34,13 @@ interface Stats {
   avgReviewTime: string
 }
 
-const COLORS = ['#0B3D91', '#1F6FEB', '#D4AF37', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
+const COLORS = ['#0B3D20', '#176B35', '#D4AF37', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
 export default function ReportsDashboardPage() {
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [loading, setLoading] = useState(true)
   const [dateRange, setDateRange] = useState('today')
   const [customDateFrom, setCustomDateFrom] = useState('')
@@ -66,6 +70,9 @@ export default function ReportsDashboardPage() {
       if (!user) { window.location.href = '/login'; return }
       if (!user.role) { window.location.href = '/unauthorized'; return }
       if (!PERMISSIONS[user.role]?.includes('reports')) { window.location.href = '/unauthorized'; return }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       logAuditAction('Analytics Viewed', 'report', null, 'User viewed analytics dashboard')
     }
@@ -288,42 +295,32 @@ export default function ReportsDashboardPage() {
     }
   }
 
-  const statusColors: Record<string, string> = { pending: '#f59e0b', approved: '#0B3D91', rejected: '#ef4444', checked_in: '#10b981', checked_out: '#6b7280' }
+  const statusColors: Record<string, string> = { pending: '#f59e0b', approved: '#0B3D20', rejected: '#ef4444', checked_in: '#10b981', checked_out: '#6b7280' }
 
-if (authChecking) {
+  if (authChecking) {
     return (
-      <div className="flex h-screen bg-[#0B0F08] relative items-center justify-center">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/images/naac-login.jpg"
-            alt="Nigerian Army Aviation Command background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-        </div>
-        <Loader2 className="h-8 w-8 animate-spin text-[#C8A646]" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
-return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-bold text-[#F5F5DC]">Reports & Analytics</h1>
-            <p className="text-sm text-[#9A9F87]">Real-time operational insights and reporting</p>
-          </div>
-        </div>
+  return (
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/reports"
+      title="Reports & Analytics"
+      subtitle="Real-time operational insights and reporting"
+      showSearch={false}
+    >
+        <section className="relative overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:p-7">
+          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Operational intelligence</p>
+          <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Reports &amp; Analytics</h2>
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D3E3D0]">Monitor visitor activity, visits, approvals and security trends across your organization.</p>
+        </section>
 
         <ReportFilters
           searchTerm={searchTerm}
@@ -344,14 +341,14 @@ return (
         />
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          <ReportKPICard title="Total Visitors" value={stats.totalVisitors} icon={Users} color="blue" loading={loading} index={0} />
-          <ReportKPICard title="Total Visits" value={stats.totalVisits} icon={Calendar} color="purple" loading={loading} index={1} />
+          <ReportKPICard title="Total Visitors" value={stats.totalVisitors} icon={Users} color="green" loading={loading} index={0} />
+          <ReportKPICard title="Total Visits" value={stats.totalVisits} icon={Calendar} color="amber" loading={loading} index={1} />
           <ReportKPICard title="Visitors Today" value={stats.totalVisitors} icon={TrendingUp} color="green" loading={loading} index={2} />
           <ReportKPICard title="Badges Printed" value={0} icon={Printer} color="emerald" loading={loading} index={3} />
           <ReportKPICard title="Avg Duration" value={stats.avgVisitDuration} icon={Clock} color="gray" loading={loading} index={5} />
           <ReportKPICard title="Pending" value={stats.pendingVisits} icon={AlertTriangle} color="orange" loading={loading} index={6} />
           <ReportKPICard title="Approved" value={stats.approvedVisits} icon={CheckCircle2} color="green" loading={loading} index={7} />
-          <ReportKPICard title="Active" value={stats.activeVisitors} icon={Users} color="blue" loading={loading} index={8} />
+          <ReportKPICard title="Active" value={stats.activeVisitors} icon={Users} color="emerald" loading={loading} index={8} />
           <ReportKPICard title="Checked Out" value={stats.checkedOutVisits} icon={LogOut} color="gray" loading={loading} index={9} />
           <ReportKPICard title="Rejected" value={stats.rejectedVisits} icon={XCircle} color="red" loading={loading} index={10} />
         </div>
@@ -364,7 +361,7 @@ return (
                 <XAxis dataKey="date" />
                 <YAxis />
                 <Tooltip />
-                <Area type="monotone" dataKey="count" stroke="#0B3D91" fill="#0B3D91" fillOpacity={0.1} />
+                <Area type="monotone" dataKey="count" stroke="#0B3D20" fill="#0B3D20" fillOpacity={0.1} />
               </AreaChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -391,7 +388,7 @@ return (
                 <XAxis dataKey="name" />
                 <YAxis />
                 <Tooltip />
-                <Bar dataKey="count" fill="#0B3D91" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="count" fill="#176B35" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </ChartCard>
@@ -452,17 +449,16 @@ return (
         />
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Link href="/reports/visitors" className="rounded-[20px] border border-[rgba(85,107,47,0.35)]/60 bg-[#10150D] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_40px_rgba(0,0,0,0.1)] transition-shadow">
-            <h3 className="text-sm font-semibold text-[#F5F5DC] mb-1">Visitor Reports</h3>
-            <p className="text-xs text-[#9A9F87]">Detailed visitor analytics and history</p>
+          <Link href="/reports/visitors" className="rounded-[20px] border border-gray-200/70 bg-white p-6 shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_10px_40px_rgba(0,0,0,0.12)]">
+            <h3 className="mb-1 text-sm font-semibold text-gray-900">Visitor Reports</h3>
+            <p className="text-xs text-gray-600">Detailed visitor analytics and history</p>
           </Link>
-          <Link href="/reports/security" className="rounded-[20px] border border-[rgba(85,107,47,0.35)]/60 bg-[#10150D] p-6 shadow-[0_10px_30px_rgba(0,0,0,0.35)] hover:shadow-[0_10px_40px_rgba(0,0,0,0.1)] transition-shadow">
-            <h3 className="text-sm font-semibold text-[#F5F5DC] mb-1">Security Reports</h3>
-            <p className="text-xs text-[#9A9F87]">Security incidents and alerts</p>
+          <Link href="/reports/security" className="rounded-[20px] border border-gray-200/70 bg-white p-6 shadow-[0_10px_30px_rgba(0,0,0,0.08)] transition-shadow hover:shadow-[0_10px_40px_rgba(0,0,0,0.12)]">
+            <h3 className="mb-1 text-sm font-semibold text-gray-900">Security Reports</h3>
+            <p className="text-xs text-gray-600">Security incidents and alerts</p>
           </Link>
         </div>
-      </div>
-    </div>
+    </PremiumPageShell>
   )
 }
 

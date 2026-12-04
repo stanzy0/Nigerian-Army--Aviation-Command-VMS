@@ -2,9 +2,12 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
-import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { getAuthHeaders } from '@/lib/client/api'
-import { Search, Plus, Loader2, Trash2 } from 'lucide-react'
+import { Search, Plus, Loader2, Trash2, Users, Building2 } from 'lucide-react'
+import Link from 'next/link'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
+import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
 
 interface Visitor {
   id: string
@@ -31,9 +34,6 @@ function getVisitStartDate(filter: 'today' | 'week' | 'month'): string {
   return new Date(now - 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
 }
 
-const inputClasses = "w-full rounded-lg border border-gray-300 bg-[#10150D] px-3 py-2 text-black placeholder:text-[#9A9F87] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-const searchInputClasses = "pl-9 pr-4 py-2 border border-gray-300 rounded-lg bg-[#10150D] text-black placeholder:text-[#9A9F87] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64"
-
 export default function VisitorsPage() {
   const [visitors, setVisitors] = useState<Visitor[]>([])
   const [employees, setEmployees] = useState<Employee[]>([])
@@ -44,6 +44,8 @@ export default function VisitorsPage() {
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const realtimeChannel = useRef<ReturnType<typeof supabase.channel> | null>(null)
   const [dateFilter] = useState<string>(() => {
     if (typeof window !== 'undefined') {
@@ -78,6 +80,8 @@ export default function VisitorsPage() {
         return
       }
       setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       fetchVisitors()
       fetchEmployees()
@@ -218,52 +222,46 @@ export default function VisitorsPage() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+          <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
-return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
+    const organizationCount = new Set(visitors.map((visitor) => visitor.visitor_organization).filter(Boolean)).size
 
-      <div className="relative z-10 max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
-        <div className="mb-6">
-          <a href="/dashboard" className="text-sm text-blue-600 hover:underline">
-            ← Back to Dashboard
-          </a>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-2xl font-bold text-[#F5F5DC]">Visitors</h1>
-          <div className="flex items-center gap-3">
+    return (
+      <PremiumPageShell
+        userRole={userRole}
+        userEmail={userEmail}
+        userName={userName}
+        currentPath="/visitors"
+        title="Visitor Management"
+        subtitle="Manage visitor profiles and registration history"
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search visitors..."
+      >
+          <section className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+            <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search visitors..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className={searchInputClasses}
-              />
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Visitor operations</p>
+              <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Visitor directory</h2>
+              <p className="mt-2 text-sm text-[#D3E3D0]">Find visitor profiles and review their registration details.</p>
             </div>
-            <a
+            <Link
               href="/visitors/new"
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+              className="relative inline-flex min-h-11 items-center gap-2 self-start rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-semibold text-[#10150D] transition-colors hover:bg-[#F8C65A] focus:outline-none focus:ring-2 focus:ring-white/70"
             >
               <Plus className="h-4 w-4" />
               Register Visitor
-            </a>
-          </div>
-        </div>
+            </Link>
+          </section>
+
+          <section aria-label="Visitor statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <PremiumStatCard title="Visitors" value={visitors.length} icon={Users} color="army" index={0} />
+            <PremiumStatCard title="Organizations" value={organizationCount} icon={Building2} color="gold" index={1} />
+          </section>
 
         {notification && (
           <div
@@ -279,7 +277,7 @@ return (
             <p className="text-xs text-red-600 mt-1">{error}</p>
             <button
               onClick={fetchVisitors}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-[#10150D] px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
             >
               <Loader2 className="h-4 w-4" />
               Try Again
@@ -288,20 +286,31 @@ return (
         )}
 
         {!error && (
-          <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
+          <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+            <div className="border-b border-gray-100 p-4 sm:p-5">
+              <h2 className="text-lg font-semibold text-gray-900">Visitor records</h2>
+              <p className="mt-1 text-sm text-gray-500">Showing {filteredVisitors.length} of {visitors.length} visitors</p>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Name</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Visitor Organization</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Created</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-24">Actions</th>
+                  <tr className="border-b border-gray-100 bg-gray-50/80">
+                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Name</th>
+                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Visitor Organization</th>
+                    <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Created</th>
+                    <th className="w-24 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
-                  {filteredVisitors.map((visitor) => (
-                    <tr key={visitor.id} className="hover:bg-[#4B5320]/10 transition-colors">
+                <tbody className="divide-y divide-gray-100">
+                  {loading ? (
+                    <tr>
+                      <td colSpan={4} className="py-12 text-center">
+                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0B3D20]" />
+                        <span className="sr-only">Loading visitors</span>
+                      </td>
+                    </tr>
+                  ) : filteredVisitors.map((visitor) => (
+                    <tr key={visitor.id} className="transition-colors hover:bg-[#F4F7F1]">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {visitor.photo_url ? (
@@ -312,31 +321,31 @@ return (
                             />
                           ) : (
                             <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center">
-                              <span className="text-xs text-[#9A9F87]">
+                              <span className="text-xs text-gray-500">
                                 {visitor.full_name.charAt(0).toUpperCase()}
                               </span>
                             </div>
                           )}
-                          <span className="font-medium text-[#F5F5DC]">
-                             <a href={`/visitors/${visitor.id}`} className="hover:text-blue-600 hover:underline">
+                          <span className="font-medium text-gray-900">
+                             <a href={`/visitors/${visitor.id}`} className="transition-colors hover:text-[#0B3D20] hover:underline">
                                 {visitor.full_name}
                               </a>
                            </span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{visitor.visitor_organization || '—'}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">
+                      <td className="px-4 py-3 text-gray-600">{visitor.visitor_organization || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600">
                         {visitor.created_at ? new Date(visitor.created_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
-                          <a href={`/visitors/${visitor.id}`} className="p-1 rounded-md hover:bg-gray-100 transition-colors" title="View">
-                            <Search className="h-4 w-4 text-[#9A9F87]" />
+                          <a href={`/visitors/${visitor.id}`} className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#0B3D20]/10 hover:text-[#0B3D20]" title="View" aria-label="View visitor">
+                            <Search className="h-4 w-4" />
                           </a>
                           <button
                             onClick={() => handleDelete(visitor.id, visitor.full_name)}
                             disabled={deletingId === visitor.id}
-                            className="p-1 rounded-md hover:bg-red-50 transition-colors"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-300"
                             title="Delete"
                           >
                             {deletingId === visitor.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4 text-red-600" />}
@@ -345,13 +354,17 @@ return (
                       </td>
                     </tr>
                   ))}
+                  {!loading && filteredVisitors.length === 0 && (
+                    <tr>
+                      <td colSpan={4} className="py-12 text-center text-sm text-gray-500">No visitors found</td>
+                    </tr>
+                  )}
                 </tbody>
               </table>
             </div>
-          </div>
+          </section>
         )}
-      </div>
-    </div>
+    </PremiumPageShell>
   )
 }
 

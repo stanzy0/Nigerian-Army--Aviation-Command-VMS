@@ -37,6 +37,7 @@ export async function getCurrentUser(): Promise<UserWithRole | null> {
       full_name: data.full_name,
       role: data.role as UserRole,
       created_at: data.created_at,
+      photo_url: data.photo_url ?? null,
       must_change_password: data.must_change_password ?? false,
       missingRole: data.missingRole ?? false,
     }

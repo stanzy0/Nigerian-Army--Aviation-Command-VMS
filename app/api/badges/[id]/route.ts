@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { requireAdmin, requireRole } from '@/lib/auth-helpers';
+import { requireRole } from '@/lib/auth-helpers';
 import { isDemoMode } from '@/lib/demo';
 
 function logError(context: string, err: unknown) {
@@ -26,7 +26,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const authResult = await requireAdmin();
+    const authResult = await requireRole(['Admin', 'Receptionist']);
     if (!authResult.authorized) {
       return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status });
     }

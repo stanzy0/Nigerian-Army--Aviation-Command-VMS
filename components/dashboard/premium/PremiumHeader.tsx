@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useRouter } from 'next/navigation'
+import Image from 'next/image'
 import { Search, Settings, Download, RefreshCw, Filter, CalendarIcon } from 'lucide-react'
 import NotificationBell from '@/components/NotificationBell'
 import type { DashboardFilters } from '@/hooks/useDashboardData'
@@ -11,6 +12,7 @@ import { getGreeting } from '@/lib/utils/greeting'
 
 interface PremiumHeaderProps {
   userName?: string
+  userPhotoUrl?: string | null
   userRole: string
   filters: DashboardFilters
   onFilterChange: (filters: DashboardFilters) => void
@@ -22,7 +24,10 @@ interface PremiumHeaderProps {
   showExport?: boolean
   showSettings?: boolean
   showFilter?: boolean
+  showSearch?: boolean
+  showSearchOnMobile?: boolean
   searchValue?: string
+  searchPlaceholder?: string
   onSearchChange?: (value: string) => void
   assignedHostLabel?: string
   assignedHostName?: string
@@ -31,6 +36,7 @@ interface PremiumHeaderProps {
 
 export default function PremiumHeader({
   userName,
+  userPhotoUrl,
   userRole,
   filters,
   onFilterChange,
@@ -42,8 +48,11 @@ export default function PremiumHeader({
   showExport = true,
   showSettings = true,
   showFilter = true,
+  showSearch = true,
+  showSearchOnMobile = false,
   searchValue,
   onSearchChange,
+  searchPlaceholder = 'Search visitors...',
   assignedHostLabel,
   assignedHostName,
   roleLabel,
@@ -51,6 +60,7 @@ export default function PremiumHeader({
   const router = useRouter()
   const [liveTime, setLiveTime] = useState(new Date())
   const [showExportMenu, setShowExportMenu] = useState(false)
+  const [failedPhotoUrl, setFailedPhotoUrl] = useState<string | null>(null)
 
   useEffect(() => {
     const timer = setInterval(() => setLiveTime(new Date()), 1000)
@@ -133,17 +143,17 @@ export default function PremiumHeader({
 
           <div className="h-5 w-px bg-[rgba(85,107,47,0.35)] hidden sm:block" />
 
-          <div className="relative hidden sm:block">
+          {showSearch && <div className={`relative ${showSearchOnMobile ? 'block' : 'hidden sm:block'}`}>
             <input
               type="text"
-              placeholder="Search visitors..."
-              aria-label="Search visitors"
+              placeholder={searchPlaceholder}
+              aria-label={searchPlaceholder.replace('...', '')}
               value={onSearchChange ? searchValue ?? '' : undefined}
               onChange={onSearchChange ? (e) => onSearchChange(e.target.value) : undefined}
-              className="w-56 rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#0B0F08] pl-10 pr-4 py-2 text-sm text-[#F5F5DC] placeholder-[#6B705A] focus:border-[#C8A646] focus:outline-none focus:ring-2 focus:ring-[#C8A646]/20 transition-all duration-200"
+              className={`${showSearchOnMobile ? 'w-28 sm:w-56' : 'w-56'} rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#0B0F08] pl-10 pr-4 py-2 text-sm text-[#F5F5DC] placeholder-[#6B705A] focus:border-[#C8A646] focus:outline-none focus:ring-2 focus:ring-[#C8A646]/20 transition-all duration-200`}
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9A9F87]" />
-          </div>
+          </div>}
 
           <motion.div
             variants={fadeUp}
@@ -271,8 +281,21 @@ export default function PremiumHeader({
                 <p className="text-xs text-[#6B705A] mt-0.5">{assignedHostLabel}: {assignedHostName}</p>
               )}
             </div>
-            <div className="h-10 w-10 rounded-full bg-gradient-to-br from-[#4B5320] to-[#556B2F] flex items-center justify-center text-[#F5F5DC] shadow-lg ring-2 ring-[#C8A646]/40">
-              <span className="text-sm font-bold">{(userName || userRole || 'U').charAt(0).toUpperCase()}</span>
+            <div className="h-10 w-10 overflow-hidden rounded-full bg-gradient-to-br from-[#4B5320] to-[#556B2F] flex items-center justify-center text-[#F5F5DC] shadow-lg ring-2 ring-[#C8A646]/40">
+              {userPhotoUrl && failedPhotoUrl !== userPhotoUrl ? (
+                <Image
+                  src={userPhotoUrl}
+                  alt=""
+                  width={40}
+                  height={40}
+                  sizes="40px"
+                  unoptimized
+                  onError={() => setFailedPhotoUrl(userPhotoUrl)}
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <span className="text-sm font-bold">{(userName || userRole || 'U').charAt(0).toUpperCase()}</span>
+              )}
             </div>
           </motion.div>
         </div>

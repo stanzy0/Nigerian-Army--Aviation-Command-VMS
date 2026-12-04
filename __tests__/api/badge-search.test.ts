@@ -8,7 +8,7 @@ const mockSupabase = vi.hoisted(() => ({
   from: vi.fn(),
 }))
 
-const mockRequireAdmin = vi.hoisted(() => vi.fn())
+const mockRequireRole = vi.hoisted(() => vi.fn())
 const mockIsDemoMode = vi.hoisted(() => vi.fn().mockReturnValue(false))
 
 vi.mock('@/lib/supabase-admin', () => ({
@@ -16,17 +16,25 @@ vi.mock('@/lib/supabase-admin', () => ({
 }))
 
 vi.mock('@/lib/auth-helpers', () => ({
-  requireAdmin: mockRequireAdmin,
+  requireRole: mockRequireRole,
 }))
 
 vi.mock('@/lib/demo', () => ({
   isDemoMode: mockIsDemoMode,
 }))
 
-import { GET as getBadges } from '@/app/api/badges/route'
+import { GET as getBadges, POST as createBadge } from '@/app/api/badges/route'
 
 function createRequest(path: string, headers?: Record<string, string>): NextRequest {
   return new NextRequest(new URL(path, BASE_URL), { headers })
+}
+
+function createBadgeRequest(): NextRequest {
+  return new NextRequest(new URL('/api/badges', BASE_URL), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visit_id: 'visit-123' }),
+  })
 }
 
 function resetMocks() {
@@ -36,7 +44,7 @@ function resetMocks() {
   mockSupabase.from.mockReset()
 
   mockIsDemoMode.mockReturnValue(false)
-  mockRequireAdmin.mockResolvedValue({ authorized: true, error: null, status: 200 })
+  mockRequireRole.mockResolvedValue({ authorized: true, error: null, status: 200 })
 }
 
 describe('Badge API Search (RPC)', () => {
@@ -46,6 +54,31 @@ describe('Badge API Search (RPC)', () => {
 
   afterEach(() => {
     vi.resetAllMocks()
+  })
+
+  it('rejects unauthorized badge creation before demo-mode handling', async () => {
+    mockIsDemoMode.mockReturnValue(true)
+    mockRequireRole.mockResolvedValueOnce({
+      authorized: false,
+      error: 'Access denied',
+      status: 403,
+    })
+
+    const response = await createBadge(createBadgeRequest())
+
+    expect(response.status).toBe(403)
+    expect(mockRequireRole).toHaveBeenCalledWith(['Admin', 'Receptionist'])
+  })
+
+  it('allows authorized badge creation in demo mode', async () => {
+    mockIsDemoMode.mockReturnValue(true)
+
+    const response = await createBadge(createBadgeRequest())
+    const data = await response.json()
+
+    expect(response.status).toBe(201)
+    expect(data.success).toBe(true)
+    expect(mockRequireRole).toHaveBeenCalledWith(['Admin', 'Receptionist'])
   })
 
   const createMockBadge = (overrides: Record<string, unknown> = {}) => ({
@@ -412,7 +445,7 @@ describe('Badge API Search (RPC)', () => {
   })
 
   it('returns 401 when not authorized', async () => {
-    mockRequireAdmin.mockResolvedValueOnce({
+    mockRequireRole.mockResolvedValueOnce({
       authorized: false,
       error: 'Unauthorized',
       status: 401,
@@ -429,7 +462,7 @@ describe('Badge API Search (RPC)', () => {
     vi.doMock('@/lib/supabase-admin', () => ({
       supabaseAdmin: null,
     }))
-    vi.doMock('@/lib/auth-helpers', () => ({ requireAdmin: vi.fn().mockResolvedValue({ authorized: true }) }))
+    vi.doMock('@/lib/auth-helpers', () => ({ requireRole: vi.fn().mockResolvedValue({ authorized: true }) }))
     vi.doMock('@/lib/demo', () => ({ isDemoMode: () => false }))
 
     const { GET } = await import('@/app/api/badges/route')

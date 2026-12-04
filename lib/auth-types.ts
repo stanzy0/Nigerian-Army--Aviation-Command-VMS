@@ -6,6 +6,7 @@ export interface UserWithRole {
   full_name: string | null
   role: UserRole | null
   created_at: string | null
+  photo_url?: string | null
   must_change_password?: boolean
   missingRole?: boolean
 }
@@ -41,7 +42,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
     'audit-logs',
     'visitors',
     'visits',
-    'badges',
     'documents',
     'security',
     'host',
@@ -55,7 +55,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
     'audit-logs',
     'visitors',
     'visits',
-    'badges',
     'documents',
     'security',
     'host',
@@ -82,7 +81,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
     'documents',
     'analytics',
     'host',
-    'badges',
     'invitations',
     'operations',
   ],
@@ -91,7 +89,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
     'view-visitors',
     'view-visits',
     'host',
-    'badges',
     'view-today-visits',
     'view-visit-history',
     'invitations',
@@ -99,7 +96,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
   PA_TO_DIRECTOR: [
     'dashboard',
     'visits',
-    'badges',
     'check-in',
     'check-out',
     'documents',
@@ -109,7 +105,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
     'dashboard',
     'visitors',
     'visits',
-    'badges',
     'check-in',
     'check-out',
     'documents',
@@ -118,7 +113,6 @@ export const PERMISSIONS: Record<UserRole, string[]> = {
   PA_TO_COMMANDER: [
     'dashboard',
     'visits',
-    'badges',
     'check-in',
     'check-out',
     'documents',

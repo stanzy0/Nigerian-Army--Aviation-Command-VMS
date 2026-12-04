@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import {
   LayoutDashboard,
   Users,
@@ -64,7 +64,6 @@ interface SidebarProps {
 }
 
 export default function Sidebar({ open, onClose, userRole, userEmail, onLogout, currentPath }: SidebarProps) {
-  const router = useRouter()
   const [mounted, setMounted] = useState(false)
   const [liveTime, setLiveTime] = useState(new Date())
   const [isDesktop, setIsDesktop] = useState(true)
@@ -155,7 +154,7 @@ export default function Sidebar({ open, onClose, userRole, userEmail, onLogout, 
                       const isActive = currentPath === item.href || (item.href !== '/dashboard' && currentPath?.startsWith(item.href))
                       return (
                         <motion.li key={item.label} variants={fadeUp} custom={0}>
-                          <a
+                          <Link
                             href={item.href}
                             className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
                               isActive
@@ -174,7 +173,7 @@ export default function Sidebar({ open, onClose, userRole, userEmail, onLogout, 
                                 transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                               />
                             )}
-                          </a>
+                          </Link>
                         </motion.li>
                       )
                     })}

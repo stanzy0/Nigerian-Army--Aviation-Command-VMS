@@ -52,7 +52,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: false, message: 'Invalid status', error: 'invalid_status' }, { status: 400 })
     }
 
-    if (userRole.role === 'PA_TO_DIRECTOR' || userRole.role === 'PA_TO_CI' || userRole.role === 'PA_TO_COMMANDER') {
+    const paRole =
+      userRole.role === 'PA_TO_DIRECTOR' ? 'PA_TO_DIRECTOR'
+        : userRole.role === 'PA_TO_CI' ? 'PA_TO_CI'
+          : userRole.role === 'PA_TO_COMMANDER' ? 'PA_TO_COMMANDER'
+            : null
+
+    if (paRole) {
       const { data: visit, error: visitError } = await supabaseAdmin
         .from('visits')
         .select('employee_id')
@@ -63,7 +69,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ success: false, message: 'Visit not found', error: '' }, { status: 404 })
       }
 
-      const hostEmployeeId = await getHostEmployeeIdForPA(user.id, userRole.role)
+      const hostEmployeeId = await getHostEmployeeIdForPA(user.id, paRole)
       if (!hostEmployeeId || visit.employee_id !== hostEmployeeId) {
         return NextResponse.json(
           { success: false, message: 'You are not authorized to manage this visitor.', error: 'forbidden' },
@@ -78,7 +84,7 @@ export async function POST(request: NextRequest) {
       approvedBy: user.id,
       paComment: body.paComment ?? null,
       paCommanderComment: body.paCommanderComment ?? null,
-      paRole: userRole.role,
+      paRole,
     })
 
     switch (result.outcome) {

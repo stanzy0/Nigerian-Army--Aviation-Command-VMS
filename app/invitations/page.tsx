@@ -278,7 +278,7 @@ export default function InvitationsPage() {
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          {inv.status === 'Completed' && userRole === 'Host Employee' && (
+                          {inv.status === 'Completed' && (userRole === 'Admin' || userRole === 'Receptionist') && (
                             <>
                               <button
                                 onClick={() => handleApprove(inv.invitation_token)}

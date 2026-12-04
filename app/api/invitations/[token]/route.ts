@@ -1,4 +1,5 @@
 import { NextResponse, NextRequest } from 'next/server'
+import { requireRole } from '@/lib/auth-helpers'
 import { supabase } from '@/lib/supabase'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { getInvitationByToken, updateInvitationStatus, approveInvitation, rejectInvitation, cancelInvitation } from '@/lib/server/invitations'
@@ -137,6 +138,11 @@ export async function POST(
       }
 
       case 'approve': {
+        const authResult = await requireRole(['Admin', 'Receptionist'])
+        if (!authResult.authorized) {
+          return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
+        }
+
         if (!supabaseAdmin) {
           return NextResponse.json({ success: false, message: 'Server configuration error', error: 'Service role key not configured' }, { status: 500 })
         }

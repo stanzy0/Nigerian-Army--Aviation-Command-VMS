@@ -1,0 +1,3 @@
+@echo off
+cd /d "C:\Users\HP USER\Documents\vms-cyber-warfare"
+node -e "const fs=require('fs');const c=fs.readFileSync('app/host/page.tsx','utf8');let inTemplate=0;let startLine=0;const lines=c.split('\n');for(let i=0;i<lines.length;i++){const line=lines[i];for(let j=0;j<line.length;j++){if(line[j]==='`'){if(inTemplate===0){inTemplate=1;startLine=i+1}else{inTemplate=0}}}if(inTemplate===1){console.log('Unclosed template at end, started line',startLine)}else{console.log('All closed')}"

@@ -1,0 +1,2 @@
+﻿app/host/page.tsx(544,103): error TS1005: '}' expected.
+app/host/page.tsx(544,128): error TS1381: Unexpected token. Did you mean `{'}'}` or `&rbrace;`?

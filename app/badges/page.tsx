@@ -5,14 +5,15 @@ import { createRoot } from 'react-dom/client'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
 import {
-  Search,
   Loader2,
   Printer,
   Eye,
   RefreshCw,
   QrCode,
+  ShieldCheck,
+  Clock3,
 } from 'lucide-react'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { getBadges, getBadgeById, reprintBadge, cancelBadge } from '@/lib/client/badges'
 import { printBadgeWindow } from '@/lib/badge/badge-print'
 import { buildBadgePdfFilename, getBadgeWatermark } from '@/lib/badge/badge-utils'
@@ -22,6 +23,8 @@ import html2canvas from 'html2canvas'
 import BadgeLayout from '@/components/BadgeLayout'
 import VisitorBadge from '@/components/VisitorBadge'
 import type { VisitorBadge as VisitorBadgeType } from '@/lib/badge/badge-types'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
+import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
 
 interface Visit {
   id: string
@@ -35,14 +38,16 @@ interface Visit {
   badge?: VisitorBadgeType | null
 }
 
-const searchInputClasses = "pl-9 pr-4 py-2 border border-gray-300 rounded-lg bg-[#10150D] text-black placeholder:text-[#9A9F87] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64"
-const selectClasses = "rounded-lg border border-gray-300 bg-[#10150D] px-3 py-2 text-black focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+const selectClasses = 'min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20'
 
 export default function BadgesPage() {
   const [badges, setBadges] = useState<VisitorBadgeType[]>([])
   const [visits, setVisits] = useState<Visit[]>([])
   const [loading, setLoading] = useState(true)
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [debouncedSearchTerm, setDebouncedSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState(() => {
@@ -148,6 +153,9 @@ export default function BadgesPage() {
           window.location.href = '/unauthorized'
           return
         }
+        setUserRole(user.role)
+        setUserEmail(user.email)
+        setUserName(user.full_name || user.email.split('@')[0])
         setAuthChecking(false)
         fetchVisits()
         setupRealtime()
@@ -175,6 +183,11 @@ export default function BadgesPage() {
   }, [fetchBadges, authChecking])
 
   const handleGenerateBadge = async (visitId: string) => {
+    if (userRole !== 'Admin' && userRole !== 'Receptionist') {
+      showNotification('error', 'Only Admin and Receptionist users can generate badges.')
+      return
+    }
+
     try {
       const { createBadge } = await import('@/lib/client/badges')
       const badge = await createBadge(visitId, 24)
@@ -282,42 +295,32 @@ export default function BadgesPage() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+          <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
-        <div className="mb-4 sm:mb-6">
-          <a href="/dashboard" className="text-sm text-blue-600 hover:underline">← Back to Dashboard</a>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#F5F5DC]">Badge Management</h1>
-            <div className="flex items-center gap-2">
-              <div className="relative flex-1 sm:flex-none">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search badge number, visitor, host, QR token..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className={searchInputClasses}
-                />
-              </div>
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/badges"
+      title="Badge Management"
+      subtitle="Issue, review and reprint visitor badges"
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      searchPlaceholder="Search badges..."
+    >
+        <section className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+          <div className="relative">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Visitor credentials</p>
+            <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Badge management</h2>
+            <p className="mt-2 text-sm text-[#D3E3D0]">Manage active, expired and reprinted visitor badges.</p>
+          </div>
+          <div className="relative flex flex-wrap items-center gap-2">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -331,14 +334,13 @@ export default function BadgesPage() {
               </select>
               <button
                 onClick={fetchBadges}
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-gray-300 px-3 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10 min-h-[44px]"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/30 px-3 py-2 text-sm font-medium text-white transition-colors hover:bg-white/10"
               >
                 <RefreshCw className="h-4 w-4" />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
-            </div>
           </div>
-        </div>
+        </section>
 
         {notification && (
           <div className={`rounded-lg p-4 text-sm ${notification.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
@@ -346,49 +348,41 @@ export default function BadgesPage() {
           </div>
         )}
 
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-4">
-            <p className="text-sm text-[#9A9F87]">Active Badges</p>
-            <p className="text-2xl font-bold text-green-600">{badges.filter(b => b.badge_status === 'Active').length}</p>
-          </div>
-          <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-4">
-            <p className="text-sm text-[#9A9F87]">Expired Badges</p>
-            <p className="text-2xl font-bold text-red-600">{badges.filter(b => b.badge_status === 'Expired').length}</p>
-          </div>
-          <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-4">
-            <p className="text-sm text-[#9A9F87]">Checked Out</p>
-            <p className="text-2xl font-bold text-[#9A9F87]">{badges.filter(b => b.badge_status === 'Checked Out').length}</p>
-          </div>
-          <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-4">
-            <p className="text-sm text-[#9A9F87]">Reprints</p>
-            <p className="text-2xl font-bold text-blue-600">{badges.reduce((sum, b) => sum + (b.reprint_count || 0), 0)}</p>
-          </div>
-        </div>
+        <section aria-label="Badge statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <PremiumStatCard title="Active Badges" value={badges.filter(b => b.badge_status === 'Active').length} icon={QrCode} color="army" index={0} />
+          <PremiumStatCard title="Expired Badges" value={badges.filter(b => b.badge_status === 'Expired').length} icon={Clock3} color="gray" index={1} />
+          <PremiumStatCard title="Checked Out" value={badges.filter(b => b.badge_status === 'Checked Out').length} icon={ShieldCheck} color="olive" index={2} />
+          <PremiumStatCard title="Reprints" value={badges.reduce((sum, b) => sum + (b.reprint_count || 0), 0)} icon={RefreshCw} color="gold" index={3} />
+        </section>
 
-        <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
+        <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+          <div className="border-b border-gray-100 p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-gray-900">Badge records</h2>
+            <p className="mt-1 text-sm text-gray-500">Review badge status and issue history</p>
+          </div>
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Badge #</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Visitor</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Host</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Status</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Issued</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Expires</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-32">Actions</th>
+                  <tr className="border-b border-gray-100 bg-gray-50/80">
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Badge #</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Visitor</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Host</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Issued</th>
+                  <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Expires</th>
+                  <th className="w-32 whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
+                <tbody className="divide-y divide-gray-100">
                   {badges.map((badge) => (
-                    <tr key={badge.id} className="hover:bg-[#4B5320]/10 transition-colors">
+                    <tr key={badge.id} className="transition-colors hover:bg-[#F4F7F1]">
                       <td className="px-4 py-3">
-                        <span className="font-mono font-medium text-[#F5F5DC]">{badge.badge_number}</span>
+                        <span className="font-mono font-medium text-gray-900">{badge.badge_number}</span>
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-2">
@@ -400,22 +394,22 @@ export default function BadgesPage() {
                             />
                           ) : (
                             <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
-                              <span className="text-xs text-[#9A9F87]">
+                              <span className="text-xs text-gray-500">
                                 {(badge.visit?.visitor?.full_name || 'V').charAt(0).toUpperCase()}
                               </span>
                             </div>
                           )}
                           <div>
-                            <p className="font-medium text-[#F5F5DC] text-xs">
+                            <p className="text-xs font-medium text-gray-900">
                               {badge.visit?.visitor?.full_name || '—'}
                             </p>
-                            <p className="text-xs text-[#9A9F87]">
+                            <p className="text-xs text-gray-500">
                               {badge.visit?.visitor?.visitor_organization || '—'}
                             </p>
                           </div>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87] text-xs">
+                      <td className="px-4 py-3 text-xs text-gray-600">
                         {badge.visit?.employee?.full_name || '—'}
                         {badge.visit?.employee?.department && <span className="block text-gray-400">{badge.visit.employee.department}</span>}
                       </td>
@@ -423,16 +417,16 @@ export default function BadgesPage() {
                         <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
                           badge.badge_status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' :
                           badge.badge_status === 'Expired' ? 'bg-red-50 text-red-700 border-red-200' :
-                          badge.badge_status === 'Checked Out' ? 'bg-gray-50 text-[#9A9F87] border-[rgba(85,107,47,0.35)]' :
+                          badge.badge_status === 'Checked Out' ? 'bg-gray-50 text-gray-700 border-gray-200' :
                           'bg-red-50 text-red-700 border-red-200'
                         }`}>
                           {badge.badge_status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87] text-xs whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-600">
                         {badge.issued_at ? new Date(badge.issued_at).toLocaleDateString() : '—'}
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87] text-xs whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-600">
                         {badge.expires_at ? new Date(badge.expires_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-4 py-3">
@@ -440,7 +434,7 @@ export default function BadgesPage() {
                           <button
                             onClick={() => setSelectedBadge(badge)}
                             disabled={!badge.visit}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1.5 text-xs font-medium hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20]/10 px-3 py-1.5 text-xs font-medium text-[#0B3D20] transition-colors hover:bg-[#0B3D20]/15 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             View
@@ -482,26 +476,29 @@ export default function BadgesPage() {
 
           {!loading && badges.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-[#9A9F87]">No badges found</p>
+              <p className="text-gray-500">No badges found</p>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm p-6">
-          <h3 className="text-lg font-semibold text-[#F5F5DC] mb-4">Generate Badge for Visit</h3>
+        <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+          <div className="border-b border-gray-100 p-4 sm:p-5">
+            <h3 className="text-lg font-semibold text-gray-900">Generate badge for visit</h3>
+            <p className="mt-1 text-sm text-gray-500">Issue credentials for approved or completed visits</p>
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                  <th className="px-4 py-3 font-semibold text-[#9A9F87]">Visitor</th>
-                  <th className="px-4 py-3 font-semibold text-[#9A9F87]">Host</th>
-                  <th className="px-4 py-3 font-semibold text-[#9A9F87]">Status</th>
-                  <th className="px-4 py-3 font-semibold text-[#9A9F87] w-40">Actions</th>
+                <tr className="border-b border-gray-100 bg-gray-50/80">
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Visitor</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Host</th>
+                  <th className="px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+                  <th className="w-40 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
+              <tbody className="divide-y divide-gray-100">
                 {visits.map((visit) => (
-                  <tr key={visit.id} className="hover:bg-[#4B5320]/10 transition-colors">
+                  <tr key={visit.id} className="transition-colors hover:bg-[#F4F7F1]">
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-2">
                         {visit.visitor?.photo_url ? (
@@ -512,23 +509,23 @@ export default function BadgesPage() {
                           />
                         ) : (
                           <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
-                            <span className="text-xs text-[#9A9F87]">
+                            <span className="text-xs text-gray-500">
                               {(visit.visitor?.full_name || 'V').charAt(0).toUpperCase()}
                             </span>
                           </div>
                         )}
                         <div>
-                          <p className="font-medium text-[#F5F5DC] text-xs">{visit.visitor?.full_name || '—'}</p>
-                          <p className="text-xs text-[#9A9F87]">{visit.visitor?.visitor_organization || '—'}</p>
+                          <p className="text-xs font-medium text-gray-900">{visit.visitor?.full_name || '—'}</p>
+                          <p className="text-xs text-gray-500">{visit.visitor?.visitor_organization || '—'}</p>
                         </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[#9A9F87] text-xs">{visit.employee?.full_name || '—'}</td>
+                    <td className="px-4 py-3 text-xs text-gray-600">{visit.employee?.full_name || '—'}</td>
                     <td className="px-4 py-3">
                       <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium ${
-                        visit.status === 'approved' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                        visit.status === 'approved' ? 'bg-[#0B3D20]/10 text-[#0B3D20] border-[#0B3D20]/20' :
                         visit.status === 'checked_in' ? 'bg-green-50 text-green-700 border-green-200' :
-                        visit.status === 'checked_out' ? 'bg-gray-50 text-[#9A9F87] border-[rgba(85,107,47,0.35)]' :
+                        visit.status === 'checked_out' ? 'bg-gray-50 text-gray-700 border-gray-200' :
                         'bg-amber-50 text-amber-700 border-amber-200'
                       }`}>
                          {(visit.status || 'unknown').replace('_', ' ')}
@@ -540,7 +537,7 @@ export default function BadgesPage() {
                           <button
                             onClick={() => setSelectedBadge(visit.badge!)}
                             disabled={!visit.badge}
-                            className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1.5 text-xs font-medium hover:bg-blue-100 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20]/10 px-3 py-1.5 text-xs font-medium text-[#0B3D20] transition-colors hover:bg-[#0B3D20]/15 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             <Eye className="h-3.5 w-3.5" />
                             View
@@ -568,10 +565,10 @@ export default function BadgesPage() {
                             Cancel
                           </button>
                         </div>
-                      ) : ['approved', 'checked_in', 'checked_out'].includes(visit.status) ? (
+                      ) : ['approved', 'checked_in', 'checked_out'].includes(visit.status) && (userRole === 'Admin' || userRole === 'Receptionist') ? (
                         <button
                           onClick={() => handleGenerateBadge(visit.id)}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 hover:scale-105 active:scale-95 transition-all duration-200"
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#124526]"
                         >
                           <QrCode className="h-3.5 w-3.5" />
                           Generate Badge
@@ -583,7 +580,7 @@ export default function BadgesPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
         {selectedBadge && (
           <VisitorBadge
@@ -597,8 +594,7 @@ export default function BadgesPage() {
             onReprint={() => handleReprint(selectedBadge.id)}
           />
         )}
-      </div>
-    </div>
+    </PremiumPageShell>
   )
 }
 

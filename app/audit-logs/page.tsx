@@ -2,9 +2,10 @@
 
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Search, Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { detailsToText, detailsToRole, formatDetailsDisplay } from '@/lib/audit/details'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
 
 interface AuditLog {
   id: string
@@ -31,6 +32,9 @@ export default function AuditLogsPage() {
   const [logs, setLogs] = useState<AuditLog[]>([])
   const [loading, setLoading] = useState(true)
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
   const [dateFilter, setDateFilter] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -121,6 +125,9 @@ export default function AuditLogsPage() {
         window.location.href = '/unauthorized'
         return
       }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       fetchLogs()
       setupRealtime()
@@ -142,16 +149,8 @@ export default function AuditLogsPage() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-[#0B0F08] relative items-center justify-center">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/images/naac-login.jpg"
-            alt="Nigerian Army Aviation Command background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-        </div>
-        <Loader2 className="h-8 w-8 animate-spin text-[#C8A646]" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
@@ -172,41 +171,30 @@ export default function AuditLogsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/audit-logs"
+      title="Audit Logs"
+      subtitle="Review account and system activity"
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      searchPlaceholder="Search audit logs..."
+    >
+        <section className="relative overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:p-7">
+          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">System oversight</p>
+          <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Audit activity</h2>
+          <p className="mt-2 text-sm text-[#D3E3D0]">Search and filter the recorded actions across your system.</p>
+        </section>
 
-      <div className="relative z-10 max-w-7xl mx-auto p-4 lg:p-6 space-y-6">
-        <div className="mb-6">
-          <a href="/dashboard" className="text-sm text-blue-600 hover:underline">
-            ← Back to Dashboard
-          </a>
-        </div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h1 className="text-2xl font-bold text-[#F5F5DC]">Audit Logs</h1>
-          <div className="flex items-center gap-3">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-              <input
-                type="text"
-                placeholder="Search logs..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64"
-              />
-            </div>
-            <div className="flex gap-2">
+        <section className="rounded-[20px] border border-gray-200/70 bg-white p-4 shadow-[0_10px_30px_rgba(0,0,0,0.12)] sm:p-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <select
                 value={eventTypeFilter}
                 onChange={(e) => setEventTypeFilter(e.target.value)}
-                className="rounded-lg border border-gray-300 px-3 py-2"
+                className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
               >
                 <option value="">All Event Types</option>
                 {EVENT_TYPES.map((type) => (
@@ -218,7 +206,7 @@ export default function AuditLogsPage() {
               <select
                 value={userRoleFilter}
                 onChange={(e) => setUserRoleFilter(e.target.value)}
-                className="rounded-lg border border-gray-300 px-3 py-2"
+                className="min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
               >
                 <option value="">All Roles</option>
                 {USER_ROLES.map((role) => (
@@ -227,63 +215,66 @@ export default function AuditLogsPage() {
                   </option>
                 ))}
               </select>
-              <div className="flex gap-2">
+              <div className="flex items-center gap-2">
                 <input
                   type="date"
                   value={dateFrom}
                   onChange={(e) => setDateFrom(e.target.value)}
-                  className="rounded-lg border border-gray-300 px-3 py-2"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
                   placeholder="From"
                 />
-                <span className="text-gray-400 self-center">to</span>
+                <span className="text-sm text-gray-500">to</span>
                 <input
                   type="date"
                   value={dateTo}
                   onChange={(e) => setDateTo(e.target.value)}
-                  className="rounded-lg border border-gray-300 px-3 py-2"
+                  className="min-h-11 min-w-0 flex-1 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20"
                   placeholder="To"
                 />
               </div>
-            </div>
           </div>
-        </div>
+        </section>
 
-        <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
+        <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+          <div className="border-b border-gray-100 p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-gray-900">Audit records</h2>
+            <p className="mt-1 text-sm text-gray-500">{totalRecords.toLocaleString()} total records</p>
+          </div>
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
               </div>
             ) : (
               <div>
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Action</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Entity Type</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Entity ID</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Staff</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Role</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Date/Time</th>
-                      <th className="px-4 py-3 font-semibold text-[#9A9F87]">Details</th>
+                    <tr className="border-b border-gray-100 bg-gray-50/80">
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Action</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Entity Type</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Entity ID</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Staff</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Role</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Date/Time</th>
+                      <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
+                  <tbody className="divide-y divide-gray-100">
                     {filteredLogs.map((log) => (
-                      <tr key={log.id} className="hover:bg-[#4B5320]/10 transition-colors">
-                        <td className="px-4 py-3 font-medium text-[#F5F5DC]">{log.action}</td>
-                        <td className="px-4 py-3 text-[#9A9F87]">{log.entity_type || '—'}</td>
-                        <td className="px-4 py-3 text-[#9A9F87]">{log.entity_id || '—'}</td>
-                        <td className="px-4 py-3 text-[#9A9F87]">{log.performed_by}</td>
-                        <td className="px-4 py-3 text-[#9A9F87]">
-                          <span className="text-xs bg-[#4B5320]/20 px-2 py-1 rounded">
+                      <tr key={log.id} className="transition-colors hover:bg-[#F4F7F1]">
+                        <td className="px-4 py-3 font-medium text-gray-900">{log.action}</td>
+                        <td className="px-4 py-3 text-gray-600">{log.entity_type || '—'}</td>
+                        <td className="px-4 py-3 text-gray-600">{log.entity_id || '—'}</td>
+                        <td className="px-4 py-3 text-gray-600">{log.performed_by}</td>
+                        <td className="px-4 py-3 text-gray-600">
+                          <span className="rounded-full bg-[#0B3D20]/10 px-2 py-1 text-xs font-medium text-[#0B3D20]">
                             {detailsToRole(log.details)}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-[#9A9F87] whitespace-nowrap">
+                        <td className="whitespace-nowrap px-4 py-3 text-gray-600">
                           {log.created_at ? new Date(log.created_at).toLocaleString() : '—'}
                         </td>
-                        <td className="px-4 py-3 text-[#9A9F87]">{formatDetailsDisplay(log.details)}</td>
+                        <td className="px-4 py-3 text-gray-600">{formatDetailsDisplay(log.details)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -294,24 +285,24 @@ export default function AuditLogsPage() {
 
           {totalPages > 1 && (
             <div className="flex items-center justify-between py-4">
-              <p className="text-[#9A9F87] text-sm">
+              <p className="text-sm text-gray-600">
                 Showing {((page - 1) * 50) + 1} to {Math.min(page * 50, totalRecords)} of {totalRecords} records
               </p>
               <div className="flex gap-2">
                 <button
                   onClick={() => handlePageChange(page - 1)}
                   disabled={page === 1}
-                  className="px-3 py-1 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ChevronLeft className="h-4 w-4" />
                 </button>
-                <span className="px-3 py-1 text-sm text-[#9A9F87]">
+                <span className="px-3 py-1 text-sm text-gray-600">
                   Page {page} of {totalPages}
                 </span>
                 <button
                   onClick={() => handlePageChange(page + 1)}
                   disabled={page === totalPages}
-                  className="px-3 py-1 rounded-lg border border-gray-300 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-100"
+                  className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-300 text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <ChevronRight className="h-4 w-4" />
                 </button>
@@ -321,11 +312,10 @@ export default function AuditLogsPage() {
 
           {!loading && filteredLogs.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-[#9A9F87]">No audit logs found</p>
+              <p className="text-gray-500">No audit logs found</p>
             </div>
           )}
-        </div>
-      </div>
-    </div>
+        </section>
+    </PremiumPageShell>
   )
 }

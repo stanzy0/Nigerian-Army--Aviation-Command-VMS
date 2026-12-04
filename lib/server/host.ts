@@ -2,8 +2,75 @@ import { supabaseAdmin } from '@/lib/supabase-admin'
 import { logAuditAction } from '@/lib/server/audit'
 import { createHostNotification } from '@/lib/server/notification-service'
 import { sendEmail } from '@/lib/server/email'
-import { applyVisitStatusChange } from '@/lib/server/visit-status'
+import { applyVisitStatusChange, type VisitStatusOutcome } from '@/lib/server/visit-status'
 import type { HostDashboardStats, HostReport, EmployeeProfile } from '@/lib/types/host'
+
+export class HostVisitActionError extends Error {
+  constructor(
+    message: string,
+    readonly statusCode: number,
+    readonly code: 'forbidden' | 'not_found' | 'invalid_transition'
+  ) {
+    super(message)
+    this.name = 'HostVisitActionError'
+  }
+}
+
+function throwForHostVisitStatusOutcome(result: VisitStatusOutcome, action: string): never {
+  if (result.outcome === 'not_found') {
+    throw new HostVisitActionError('Visit not found or access denied.', 404, 'not_found')
+  }
+
+  if (result.outcome === 'invalid_transition') {
+    throw new HostVisitActionError('This visit is no longer waiting for approval.', 409, 'invalid_transition')
+  }
+
+  if (
+    result.outcome === 'authorization' &&
+    ['Role not authorized to approve or reject', 'Not authorized to manage this visitor', 'Actor not found or has no role']
+      .includes(result.message)
+  ) {
+    throw new HostVisitActionError('You are not authorized to manage this visit.', 403, 'forbidden')
+  }
+
+  throw new Error(`Failed to ${action}: ${result.message || 'Unknown status-change error'}`)
+}
+
+async function sendHostVisitEmail(
+  visitId: string,
+  status: 'approved' | 'rejected',
+  payload: Parameters<typeof sendEmail>[0]
+): Promise<void> {
+  try {
+    const result = await sendEmail(payload)
+    if (!result.success) {
+      console.error(`Visit ${status}, but visitor email delivery failed:`, { visitId, error: result.error })
+    }
+  } catch (error) {
+    console.error(`Visit ${status}, but visitor email processing failed:`, { visitId, error })
+  }
+}
+
+async function getUpdatedHostVisit(
+  visitId: string,
+  fallback: Record<string, unknown>
+): Promise<Record<string, unknown>> {
+  try {
+    if (!supabaseAdmin) throw new Error('Service role key not configured')
+
+    const { data, error } = await supabaseAdmin
+      .from('visits')
+      .select('*, visitor:visitors(*), employee:employees(*)')
+      .eq('id', visitId)
+      .single()
+
+    if (error) throw error
+    return data || fallback
+  } catch (error) {
+    console.error('Host visit status changed, but refreshing the visit response failed:', { visitId, error })
+    return fallback
+  }
+}
 
 export async function getHostDashboardStats(employeeId: string): Promise<HostDashboardStats> {
   if (!supabaseAdmin) throw new Error('Service role key not configured')
@@ -83,17 +150,11 @@ export async function approveVisitor(visitId: string, employeeId: string): Promi
   })
 
   if (result.outcome !== 'success') {
-    throw new Error(result.message || 'Failed to approve visitor')
+    throwForHostVisitStatusOutcome(result, 'approve visitor')
   }
 
   // Fetch the updated visit record for backward-compatible response shape.
-  const { data: updatedVisit } = await supabaseAdmin
-    .from('visits')
-    .select('*, visitor:visitors(*), employee:employees(*)')
-    .eq('id', visitId)
-    .single()
-
-  await sendEmail({
+  await sendHostVisitEmail(visitId, 'approved', {
     to: visitor?.email || '',
     recipientName: visitor?.full_name || 'Visitor',
     subject: `Registration Approved - ${visit.registration_number || visitId}`,
@@ -124,7 +185,7 @@ export async function approveVisitor(visitId: string, employeeId: string): Promi
 
   await logAuditAction('Visitor Approved by Host', 'visit', visitId, `Host approved visit ${visitId}`)
 
-  return (updatedVisit || result) as Record<string, unknown>
+  return getUpdatedHostVisit(visitId, { ...visit, status: result.status })
 }
 
 export async function rejectVisitor(visitId: string, employeeId: string, reason: string): Promise<Record<string, unknown>> {
@@ -157,10 +218,10 @@ export async function rejectVisitor(visitId: string, employeeId: string, reason:
   })
 
   if (result.outcome !== 'success') {
-    throw new Error(result.message || 'Failed to reject visitor')
+    throwForHostVisitStatusOutcome(result, 'reject visitor')
   }
 
-  await sendEmail({
+  await sendHostVisitEmail(visitId, 'rejected', {
     to: visitor?.email || '',
     recipientName: visitor?.full_name || 'Visitor',
     subject: `Registration Rejected - ${visit.registration_number || visitId}`,
@@ -189,13 +250,7 @@ export async function rejectVisitor(visitId: string, employeeId: string, reason:
 
   await logAuditAction('Visitor Rejected by Host', 'visit', visitId, `Host rejected visit ${visitId}. Reason: ${reason}`)
 
-  const { data: updatedVisit } = await supabaseAdmin
-    .from('visits')
-    .select('*, visitor:visitors(*), employee:employees(*)')
-    .eq('id', visitId)
-    .single()
-
-  return (updatedVisit || result) as Record<string, unknown>
+  return getUpdatedHostVisit(visitId, { ...visit, status: result.status })
 }
 
 export async function getHostInvitations(employeeId: string): Promise<Record<string, unknown>[]> {

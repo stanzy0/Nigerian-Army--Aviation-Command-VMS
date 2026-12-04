@@ -14,6 +14,11 @@ import QRCode from 'qrcode'
 import { applyVisitStatusChange, type VisitStatus } from '@/lib/server/visit-status'
 
 export async function POST(request: NextRequest) {
+  const authResult = await requireRole(['Admin', 'Receptionist'])
+  if (!authResult.authorized) {
+    return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
+  }
+
   if (isDemoMode()) {
     const body = await request.json().catch(() => ({}))
     const { visit_id, action } = body
@@ -23,11 +28,6 @@ export async function POST(request: NextRequest) {
     }
 
     return NextResponse.json({ success: true, demo: true, message: 'Demo mode: registration processed (not persisted)', data: { badge_number: 'DEMO-BADGE', qr_token: 'demo-token' } })
-  }
-
-  const authResult = await requireRole(['Admin', 'Receptionist'])
-  if (!authResult.authorized) {
-    return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
   }
 
   try {

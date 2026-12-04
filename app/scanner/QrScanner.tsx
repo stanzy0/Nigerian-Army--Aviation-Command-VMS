@@ -5,8 +5,9 @@ import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
 import { Loader2, Camera, StopCircle, RefreshCw, QrCode } from 'lucide-react'
 import { Html5Qrcode } from 'html5-qrcode'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { parseQrPayload } from '@/lib/qr-parser'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
 
 interface VisitData {
   id: string
@@ -43,6 +44,9 @@ interface VehicleData {
 
 export default function QrScanner() {
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [scanning, setScanning] = useState(false)
   const [scanResult, setScanResult] = useState<VisitData | null>(null)
   const [vehicleResult, setVehicleResult] = useState<VehicleData | null>(null)
@@ -299,6 +303,9 @@ export default function QrScanner() {
         window.location.href = '/unauthorized'
         return
       }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
     }
     checkAuth()
@@ -364,7 +371,8 @@ export default function QrScanner() {
       #qr-reader video.html5-qrcode-video {
         width: 100% !important;
         height: auto !important;
-        min-width: 500px;
+        min-width: 100%;
+        max-width: 100%;
       }
     `
     document.head.appendChild(style)
@@ -375,8 +383,8 @@ export default function QrScanner() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
@@ -399,18 +407,21 @@ export default function QrScanner() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="max-w-4xl mx-auto p-4 lg:p-6 space-y-6">
-        <div className="mb-6">
-          <a href="/dashboard" className="text-sm text-blue-600 hover:underline">
-            ? Back to Dashboard
-          </a>
-        </div>
-
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900">QR Scanner</h1>
-          <p className="text-gray-600">Scan a visitor badge to check visitors in.</p>
-        </div>
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/scanner"
+      title="QR Scanner"
+      subtitle="Scan visitor and vehicle credentials"
+      showSearch={false}
+    >
+        <section className="relative overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:p-7">
+          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Access control</p>
+          <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">QR Scanner</h2>
+          <p className="mt-2 text-sm leading-6 text-[#D3E3D0]">Scan a visitor badge or vehicle QR code to review access details and record entry or exit.</p>
+        </section>
 
         {notification && (
           <div className={`rounded-lg p-4 text-center text-sm ${notification.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>
@@ -426,7 +437,7 @@ export default function QrScanner() {
 
         {!scanned ? (
           <div className="flex justify-center gap-4">
-            <button onClick={startScanner} disabled={scanning} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50">
+            <button onClick={startScanner} disabled={scanning} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] disabled:cursor-not-allowed disabled:opacity-50">
               <Camera className="h-4 w-4" />
               Start Scanner
             </button>
@@ -444,7 +455,7 @@ export default function QrScanner() {
             )}
           </div>
         ) : (
-          <button onClick={() => { setScanned(false); setScanResult(null); setVehicleResult(null); }} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 mx-auto">
+          <button onClick={() => { setScanned(false); setScanResult(null); setVehicleResult(null); }} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526]">
             <QrCode className="h-4 w-4" />
             Scan Next
           </button>
@@ -452,7 +463,7 @@ export default function QrScanner() {
 
         {scanning && (
           <div className="flex justify-center">
-            <div id="qr-reader" className="w-full max-w-xl mx-auto rounded-lg overflow-hidden border" />
+            <div id="qr-reader" className="w-full max-w-xl overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm" />
           </div>
         )}
 
@@ -474,7 +485,7 @@ export default function QrScanner() {
               <div><span className="text-gray-500">Host:</span><span className="ml-2 text-gray-900">{scanResult.employee?.full_name || '—'}</span></div>
               <div><span className="text-gray-500">Department:</span><span className="ml-2 text-gray-900">{scanResult.employee?.department || '—'}</span></div>
               <div><span className="text-gray-500">Purpose:</span><span className="ml-2 text-gray-900">{scanResult.purpose || '—'}</span></div>
-              <div><span className="text-gray-500">Status:</span><span className="ml-2 inline-flex items-center rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700">{scanResult.status.replace('_', ' ')}</span></div>
+              <div><span className="text-gray-500">Status:</span><span className="ml-2 inline-flex items-center rounded-full bg-[#0B3D20]/10 px-2 py-0.5 text-xs font-medium capitalize text-[#0B3D20]">{scanResult.status.replace('_', ' ')}</span></div>
               {(scanResult.badge) && (
                 <>
                   <div><span className="text-gray-500">Badge Status:</span><span className={`ml-2 inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
@@ -512,7 +523,7 @@ export default function QrScanner() {
                     setScanResult({ ...scanResult, status: 'checked_in', check_in_time: new Date().toISOString() })
                     setNotification({ type: 'success', message: 'Visitor Checked In Successfully' })
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+                  className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526]"
                 >
                   Check In
                 </button>
@@ -536,7 +547,7 @@ export default function QrScanner() {
                     setScanResult({ ...scanResult, status: 'checked_out', check_out_time: new Date().toISOString() })
                     setNotification({ type: 'success', message: 'Visitor Checked Out Successfully' })
                   }}
-                  className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-purple-600 px-4 py-2 text-sm font-medium text-white hover:bg-purple-700"
+                  className="w-full inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526]"
                 >
                   Check Out
                 </button>
@@ -571,7 +582,6 @@ export default function QrScanner() {
             </div>
           </div>
         )}
-      </div>
-    </div>
+    </PremiumPageShell>
   )
 }

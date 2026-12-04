@@ -16,7 +16,6 @@ const mockSupabase = vi.hoisted(() => ({
   rpc: vi.fn(),
 }))
 
-const mockRequireAdmin = vi.hoisted(() => vi.fn())
 const mockRequireRole = vi.hoisted(() => vi.fn())
 const mockIsDemoMode = vi.hoisted(() => vi.fn().mockReturnValue(false))
 
@@ -25,7 +24,6 @@ vi.mock('@/lib/supabase-admin', () => ({
 }))
 
 vi.mock('@/lib/auth-helpers', () => ({
-  requireAdmin: mockRequireAdmin,
   requireRole: mockRequireRole,
 }))
 
@@ -54,7 +52,6 @@ function resetMocks() {
   vi.clearAllMocks()
 
   mockIsDemoMode.mockReturnValue(false)
-  mockRequireAdmin.mockResolvedValue({ authorized: true, error: null, status: 200 })
   mockRequireRole.mockResolvedValue({ authorized: true, error: null, status: 200 })
 
   const mockChain = {
@@ -121,12 +118,13 @@ describe('Badge Detail API (GET /api/badges/[id])', () => {
     const data = await response.json()
 
     expect(response.status).toBe(200)
+    expect(mockRequireRole).toHaveBeenCalledWith(['Admin', 'Receptionist'])
     expect(data.data).toEqual(mockBadge)
     expect(data.data).not.toHaveProperty('qr_token')
   })
 
-  it('returns 401 when not authorized (Admin required)', async () => {
-    mockRequireAdmin.mockResolvedValueOnce({
+  it('returns 401 when not authorized (Admin or Receptionist required)', async () => {
+    mockRequireRole.mockResolvedValueOnce({
       authorized: false,
       error: 'Unauthorized',
       status: 401,
@@ -143,7 +141,7 @@ describe('Badge Detail API (GET /api/badges/[id])', () => {
     vi.doMock('@/lib/supabase-admin', () => ({
       supabaseAdmin: null,
     }))
-    vi.doMock('@/lib/auth-helpers', () => ({ requireAdmin: vi.fn().mockResolvedValue({ authorized: true }) }))
+    vi.doMock('@/lib/auth-helpers', () => ({ requireRole: vi.fn().mockResolvedValue({ authorized: true }) }))
     vi.doMock('@/lib/demo', () => ({ isDemoMode: () => false }))
 
     const { GET } = await import('@/app/api/badges/[id]/route')

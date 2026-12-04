@@ -13,6 +13,7 @@ export async function GET(request: NextRequest) {
         full_name: 'Demo Admin (Sample)',
         role: 'Admin',
         created_at: new Date().toISOString(),
+        photo_url: null,
         must_change_password: false,
       }
     })
@@ -54,6 +55,16 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    const { data: employee, error: employeeError } = await supabaseAdmin
+      .from('employees')
+      .select('photo_url')
+      .eq('user_id', user.id)
+      .maybeSingle()
+
+    if (employeeError) {
+      console.error('[api/auth/me] employee photo lookup failed:', { error: employeeError, userId: user.id })
+    }
+
     if (!userRole) {
       return NextResponse.json({
         success: true,
@@ -63,6 +74,7 @@ export async function GET(request: NextRequest) {
           full_name: null,
           role: null,
           created_at: null,
+          photo_url: employee?.photo_url ?? null,
           missingRole: true,
         },
       })
@@ -76,6 +88,7 @@ export async function GET(request: NextRequest) {
         full_name: userRole.full_name,
         role: userRole.role,
         created_at: userRole.created_at,
+        photo_url: employee?.photo_url ?? null,
         must_change_password: userRole.must_change_password ?? false,
       }
     })

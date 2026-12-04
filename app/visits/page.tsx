@@ -6,13 +6,14 @@ import { isDemoMode } from '@/lib/demo'
 import { getVisits as getDemoVisits } from '@/lib/demo/mockData'
 import { logAuditAction } from '@/lib/client/audit'
 import { getAuthHeaders } from '@/lib/client/api'
-import { Search, Loader2, CheckCircle, XCircle, LogIn, LogOut, QrCode, Eye, Printer, RefreshCw, X } from 'lucide-react'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { Loader2, CheckCircle, XCircle, LogIn, LogOut, QrCode, Eye, Printer, RefreshCw, X, Clock3 } from 'lucide-react'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import VisitorBadge from '@/components/VisitorBadge'
 import { createBadge } from '@/lib/client/badges'
 import { printBadgeWindow } from '@/lib/badge/badge-print'
 import type { VisitorBadge as VisitorBadgeType } from '@/lib/badge/badge-types'
-import NotificationBell from '@/components/notifications/NotificationBell'
+import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
+import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
 
 type Badge = VisitorBadgeType
 
@@ -31,13 +32,15 @@ interface Visit {
   badge?: Badge | null
 }
 
-const searchInputClasses = "pl-9 pr-4 py-2 border border-gray-300 rounded-lg bg-[#10150D] text-black placeholder:text-[#9A9F87] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64"
-const selectClasses = "rounded-lg border border-gray-300 bg-[#10150D] px-3 py-2 text-black focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
+const selectClasses = 'min-h-11 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-800 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20'
 
 export default function VisitsPage() {
   const [visits, setVisits] = useState<Visit[]>([])
   const [loading, setLoading] = useState(true)
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
   const [statusFilter, setStatusFilter] = useState(() => {
@@ -54,6 +57,13 @@ export default function VisitsPage() {
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null)
   const [selectedBadge, setSelectedBadge] = useState<Badge | null>(null)
   const realtimeChannel = useRef<ReturnType<typeof supabase.channel> | null>(null)
+
+  const canManageBadges = userRole === 'Admin' || userRole === 'Receptionist'
+  const canApproveVisits =
+    userRole === 'Admin' ||
+    userRole === 'PA_TO_DIRECTOR' ||
+    userRole === 'PA_TO_CI' ||
+    userRole === 'PA_TO_COMMANDER'
 
   function showNotification(type: 'success' | 'error', message: string) {
     setNotification({ type, message })
@@ -126,6 +136,9 @@ export default function VisitsPage() {
         window.location.href = '/unauthorized'
         return
       }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       fetchVisits()
       setupRealtime()
@@ -156,7 +169,7 @@ export default function VisitsPage() {
         if (updatedVisit) {
           setVisits(prev => prev.map(v => v.id === visitId ? { ...updatedVisit, badge: prev.find(p => p.id === visitId)?.badge } : v))
         }
-        if (newStatus === 'approved') {
+        if (newStatus === 'approved' && canManageBadges) {
           await handleGenerateBadge(visitId)
         }
         fetchVisits()
@@ -168,6 +181,11 @@ export default function VisitsPage() {
   }
 
   const handleGenerateBadge = async (visitId: string) => {
+    if (!canManageBadges) {
+      showNotification('error', 'Only Admin and Receptionist users can generate badges.')
+      return
+    }
+
     try {
       const visit = visits.find(v => v.id === visitId)
       if (visit?.badge?.id) {
@@ -220,10 +238,10 @@ export default function VisitsPage() {
 
 const statusStyles: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700 border-amber-200',
-  approved: 'bg-blue-50 text-blue-700 border-blue-200',
+  approved: 'bg-[#0B3D20]/10 text-[#0B3D20] border-[#0B3D20]/20',
   rejected: 'bg-red-50 text-red-700 border-red-200',
   checked_in: 'bg-green-50 text-green-700 border-green-200',
-  checked_out: 'bg-gray-50 text-[#9A9F87] border-[rgba(85,107,47,0.35)]',
+  checked_out: 'bg-gray-50 text-gray-700 border-gray-200',
 }
 
   const filteredVisits = visits.filter((v) => {
@@ -237,43 +255,32 @@ const statusStyles: Record<string, string> = {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
-
-      <div className="relative z-10 max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
-        <div className="mb-4 sm:mb-6">
-          <a href="/dashboard" className="text-sm text-blue-600 hover:underline">← Back to Dashboard</a>
-        </div>
-
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#F5F5DC]">Visits</h1>
-            <div className="flex items-center gap-2">
-              <NotificationBell />
-              <div className="relative flex-1 sm:flex-none">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-                <input
-                  type="text"
-                  placeholder="Search visits..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className={searchInputClasses}
-                />
-              </div>
+    <PremiumPageShell
+      userRole={userRole}
+      userEmail={userEmail}
+      userName={userName}
+      currentPath="/visits"
+      title="Visit Management"
+      subtitle="Track approvals, check-ins and visitor activity"
+      searchValue={searchTerm}
+      onSearchChange={setSearchTerm}
+      searchPlaceholder="Search visits..."
+    >
+        <section className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:flex-row sm:items-center sm:justify-between sm:p-7">
+          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+          <div className="relative">
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Visitor operations</p>
+            <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Visit management</h2>
+            <p className="mt-2 text-sm text-[#D3E3D0]">Review requests and manage visitor movement through the facility.</p>
+          </div>
+          <div className="relative">
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
@@ -286,9 +293,15 @@ const statusStyles: Record<string, string> = {
                 <option value="checked_in">Checked In</option>
                 <option value="checked_out">Checked out</option>
               </select>
-            </div>
           </div>
-        </div>
+        </section>
+
+        <section aria-label="Visit statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <PremiumStatCard title="Pending" value={visits.filter(v => v.status === 'pending').length} icon={Clock3} color="gold" index={0} />
+          <PremiumStatCard title="Approved" value={visits.filter(v => v.status === 'approved').length} icon={CheckCircle} color="army" index={1} />
+          <PremiumStatCard title="Checked In" value={visits.filter(v => v.status === 'checked_in').length} icon={LogIn} color="olive" index={2} />
+          <PremiumStatCard title="Checked Out" value={visits.filter(v => v.status === 'checked_out').length} icon={LogOut} color="gray" index={3} />
+        </section>
 
         {notification && (
           <div className={`rounded-lg p-4 text-sm ${notification.type === 'success' ? 'bg-green-50 text-green-700' : 'bg-red-50 text-red-700'}`}>{notification.message}</div>
@@ -300,7 +313,7 @@ const statusStyles: Record<string, string> = {
             <p className="text-xs text-red-600 mt-1">{error}</p>
             <button
               onClick={fetchVisits}
-              className="mt-3 inline-flex items-center gap-2 rounded-lg border border-red-300 bg-[#10150D] px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
+              className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
             >
               <RefreshCw className="h-4 w-4" />
               Try Again
@@ -309,29 +322,33 @@ const statusStyles: Record<string, string> = {
         )}
 
         {!error && (
-        <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
+        <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+          <div className="border-b border-gray-100 p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-gray-900">Visit records</h2>
+            <p className="mt-1 text-sm text-gray-500">Showing {filteredVisits.length} of {visits.length} visits</p>
+          </div>
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Visitor Name</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Visitor Organization</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Host Employee</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Purpose</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Status</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Created</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-64">Commander's Message</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-40">Actions</th>
+                  <tr className="border-b border-gray-100 bg-gray-50/80">
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Visitor Name</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Visitor Organization</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Host Employee</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Purpose</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Status</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Created</th>
+                    <th className="w-64 whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500">Commander&apos;s Message</th>
+                    <th className="w-40 whitespace-nowrap px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
+                <tbody className="divide-y divide-gray-100">
                   {filteredVisits.map((visit) => (
-                    <tr key={visit.id} className="hover:bg-[#4B5320]/10 transition-colors">
+                    <tr key={visit.id} className="transition-colors hover:bg-[#F4F7F1]">
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
                           {visit.visitor?.photo_url ? (
@@ -342,17 +359,17 @@ const statusStyles: Record<string, string> = {
                             />
                           ) : (
                             <div className="h-8 w-8 rounded-full bg-gray-200 flex items-center justify-center">
-                              <span className="text-xs text-[#9A9F87]">
+                              <span className="text-xs text-gray-500">
                                  {(visit.visitor?.full_name || '?').charAt(0).toUpperCase()}
                               </span>
                             </div>
                           )}
-                          <span className="font-medium text-[#F5F5DC]">{visit.visitor?.full_name || '—'}</span>
+                          <span className="font-medium text-gray-900">{visit.visitor?.full_name || '—'}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{visit.visitor?.visitor_organization || '—'}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{visit.employee?.full_name || '—'}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{visit.purpose || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600">{visit.visitor?.visitor_organization || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600">{visit.employee?.full_name || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600">{visit.purpose || '—'}</td>
                       <td className="px-4 py-3">
                         <div className="flex flex-col gap-1">
                           <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit ${statusStyles[visit.status]}`}>
@@ -362,29 +379,29 @@ const statusStyles: Record<string, string> = {
                             <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit ${
                               visit.badge.badge_status === 'Active' ? 'bg-green-50 text-green-700 border-green-200' :
                               visit.badge.badge_status === 'Expired' ? 'bg-red-50 text-red-700 border-red-200' :
-                              'bg-gray-50 text-[#9A9F87] border-[rgba(85,107,47,0.35)]'
+                              'bg-gray-50 text-gray-700 border-gray-200'
                             }`}>
                               Badge: {visit.badge.badge_status}
                             </span>
                           )}
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-[#9A9F87] whitespace-nowrap">
+                      <td className="whitespace-nowrap px-4 py-3 text-gray-600">
                         {visit.created_at ? new Date(visit.created_at).toLocaleDateString() : '—'}
                       </td>
                       <td className="px-4 py-3">
                         {visit.pa_commander_comment ? (
                           <div className="max-w-[200px]">
-                            <p className="text-xs font-medium text-[#4B5320]">Commander's Liaison Message:</p>
-                            <p className="text-xs text-[#9A9F87] truncate max-w-[200px]">{visit.pa_commander_comment}</p>
+                            <p className="text-xs font-medium text-[#0B3D20]">Commander&apos;s Liaison Message:</p>
+                            <p className="max-w-[200px] truncate text-xs text-gray-600">{visit.pa_commander_comment}</p>
                           </div>
                         ) : (
-                          <span className="text-xs text-[#9A9F87]">—</span>
+                          <span className="text-xs text-gray-500">—</span>
                         )}
                       </td>
                       <td className="px-4 py-3">
                         <div className="flex flex-wrap items-center gap-2">
-                          {visit.status === 'pending' && (
+                          {visit.status === 'pending' && canApproveVisits && (
                             <>
                               <button
                                 onClick={() => handleStatusChange(visit.id, 'approved')}
@@ -409,12 +426,12 @@ const statusStyles: Record<string, string> = {
                               <button
                                 onClick={() => handleStatusChange(visit.id, 'checked_in')}
                                 disabled={actionLoading === visit.id}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-blue-500 to-indigo-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-blue-500/20 hover:shadow-lg hover:shadow-blue-500/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#124526] disabled:opacity-50"
                               >
                                 {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
                                 Check In
                               </button>
-                              {!visit.badge && (
+                              {!visit.badge && canManageBadges && (
                                 <button
                                   onClick={() => handleGenerateBadge(visit.id)}
                                   disabled={actionLoading === visit.id}
@@ -442,50 +459,36 @@ const statusStyles: Record<string, string> = {
                             <>
                               <button
                                 onClick={() => setSelectedBadge(visit.badge!)}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 text-blue-700 px-3 py-1.5 text-xs font-medium hover:bg-blue-100"
+                                className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20]/10 px-3 py-1.5 text-xs font-medium text-[#0B3D20] transition-colors hover:bg-[#0B3D20]/15"
                               >
                                 <Eye className="h-3.5 w-3.5" />
                                 View Badge
                               </button>
-                              <button
-                                onClick={() => {
-                                  if (!visit.badge?.id) {
-                                    showNotification('error', 'Badge information is missing.')
-                                    return
-                                  }
-                                  handlePrintBadge(visit.badge.id)
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-green-50 text-green-700 px-3 py-1.5 text-xs font-medium hover:bg-green-100"
-                              >
-                                <Printer className="h-3.5 w-3.5" />
-                                Print
-                              </button>
-                              <button
-                                onClick={() => {
-                                  if (!visit.badge?.id) {
-                                    showNotification('error', 'Badge information is missing.')
-                                    return
-                                  }
-                                  handleReprintBadge(visit.badge.id)
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-700 px-3 py-1.5 text-xs font-medium hover:bg-amber-100"
-                              >
-                                <RefreshCw className="h-3.5 w-3.5" />
-                                Reprint
-                              </button>
-                              <button
-                                onClick={() => {
-                                  if (!visit.badge?.id) {
-                                    showNotification('error', 'Badge information is missing.')
-                                    return
-                                  }
-                                  handleCancelBadge(visit.badge.id)
-                                }}
-                                className="inline-flex items-center gap-1.5 rounded-full bg-red-50 text-red-700 px-3 py-1.5 text-xs font-medium hover:bg-red-100"
-                              >
-                                <X className="h-3.5 w-3.5" />
-                                Cancel
-                              </button>
+                              {canManageBadges && (
+                                <>
+                                  <button
+                                    onClick={() => handlePrintBadge(visit.badge!.id)}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-green-50 text-green-700 px-3 py-1.5 text-xs font-medium hover:bg-green-100"
+                                  >
+                                    <Printer className="h-3.5 w-3.5" />
+                                    Print
+                                  </button>
+                                  <button
+                                    onClick={() => handleReprintBadge(visit.badge!.id)}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 text-amber-700 px-3 py-1.5 text-xs font-medium hover:bg-amber-100"
+                                  >
+                                    <RefreshCw className="h-3.5 w-3.5" />
+                                    Reprint
+                                  </button>
+                                  <button
+                                    onClick={() => handleCancelBadge(visit.badge!.id)}
+                                    className="inline-flex items-center gap-1.5 rounded-full bg-red-50 text-red-700 px-3 py-1.5 text-xs font-medium hover:bg-red-100"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                    Cancel
+                                  </button>
+                                </>
+                              )}
                             </>
                           )}
                         </div>
@@ -499,21 +502,21 @@ const statusStyles: Record<string, string> = {
 
           {!error && !loading && filteredVisits.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-[#9A9F87]">No visits found</p>
+              <p className="text-gray-500">No visits found</p>
             </div>
           )}
-        </div>
+        </section>
         )}
-      </div>
 
       {selectedBadge && (
         <VisitorBadge
           badge={selectedBadge}
           onClose={() => setSelectedBadge(null)}
+          showActions={canManageBadges}
           onPrint={() => handlePrintBadge(selectedBadge.id)}
         />
       )}
-    </div>
+    </PremiumPageShell>
   )
 }
 

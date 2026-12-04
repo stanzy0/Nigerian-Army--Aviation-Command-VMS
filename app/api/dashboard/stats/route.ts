@@ -201,7 +201,7 @@ export async function GET(request: NextRequest) {
 
     const recentVisitorsRes = await supabaseAdmin
       .from('visits')
-      .select('id, status, created_at, purpose, pa_commander_comment, visitor:visitors(full_name, photo_url), employee:employees(full_name, department, id)')
+      .select('id, status, created_at, purpose, pa_commander_comment, badge:visitor_badges(id, badge_number, badge_status), visitor:visitors(full_name, photo_url), employee:employees(full_name, department, id)')
       .order('created_at', { ascending: false })
       .limit(8)
 

@@ -7,7 +7,7 @@ export type { UserRole, UserWithRole }
 
 import { isDemoMode } from '@/lib/demo'
 
-export async function getCurrentUser(): Promise<UserWithRole | null> {
+export async function getCurrentUser(accessToken?: string): Promise<UserWithRole | null> {
   if (isDemoMode()) {
     return {
       id: 'demo-admin',
@@ -23,7 +23,9 @@ export async function getCurrentUser(): Promise<UserWithRole | null> {
 
   const {
     data: { user },
-  } = await supabase.auth.getUser()
+  } = accessToken
+    ? await supabase.auth.getUser(accessToken)
+    : await supabase.auth.getUser()
 
   if (!user) return null
 
@@ -51,6 +53,12 @@ export async function getCurrentUser(): Promise<UserWithRole | null> {
     created_at: userRole.created_at,
     must_change_password: userRole.must_change_password ?? false,
   }
+}
+
+export async function getCurrentUserFromRequest(request: Request): Promise<UserWithRole | null> {
+  const authorization = request.headers.get('authorization')
+  const accessToken = authorization?.match(/^Bearer\s+(\S+)$/i)?.[1]
+  return getCurrentUser(accessToken)
 }
 
 export async function getCurrentUserRole(): Promise<UserRole> {

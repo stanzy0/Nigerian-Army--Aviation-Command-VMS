@@ -1,9 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import Link from 'next/link'
+import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react'
+import RecoveryPageCard from '@/components/auth/RecoveryPageCard'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
-import { Loader2 } from 'lucide-react'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('')
@@ -17,20 +19,26 @@ export default function ForgotPasswordPage() {
     setError(null)
 
     try {
-       const { data, error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/api/auth/callback`,
-        })
+      const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/api/auth/callback`,
+      })
 
-       if (error) {
-        setError(error.message)
-       } else {
-         try {
-           await logAuditAction('Password Reset Requested', 'authentication', null, `Password reset request for ${email}`)
-         } catch (err) {
-           setSent(true)
-         }
-       }
-     } catch {
+      if (resetError) {
+        setError(resetError.message)
+      } else {
+        setSent(true)
+        try {
+          await logAuditAction(
+            'Password Reset Requested',
+            'authentication',
+            null,
+            `Password reset request for ${email}`,
+          )
+        } catch (auditError) {
+          console.error('Failed to record password reset request', auditError)
+        }
+      }
+    } catch {
       setError('An unexpected error occurred. Please try again.')
     } finally {
       setLoading(false)
@@ -39,64 +47,88 @@ export default function ForgotPasswordPage() {
 
   if (sent) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B0F08] p-4">
-        <div className="w-full max-w-md space-y-8">
-          <div className="text-center">
-            <h1 className="text-3xl font-bold text-[#F5F5DC]">Check Your Email</h1>
-            <p className="mt-2 text-[#9A9F87]">If an account exists for this email, a password reset link has been sent.</p>
+      <RecoveryPageCard
+        icon={CheckCircle2}
+        title="Check your email"
+        description="If an account exists for this email, a password reset link has been sent."
+      >
+        <div className="space-y-4">
+          <div
+            role="status"
+            className="rounded-xl border border-[#D8E8D5] bg-[#F3F8F1] p-4 text-sm leading-6 text-[#315638]"
+          >
+            Check your inbox for the secure reset link. You can close this page after receiving it.
           </div>
-          <a href="/login" className="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
-            Back to Login
-          </a>
+          <Link
+            href="/login"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0B3D20] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#176B35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A646] focus-visible:ring-offset-2"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Back to sign in
+          </Link>
         </div>
-      </div>
+      </RecoveryPageCard>
     )
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F08] p-4">
-      <div className="w-full max-w-md space-y-8">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold text-[#F5F5DC]">Forgot Password</h1>
-          <p className="mt-2 text-[#9A9F87]">Enter your email address and we&apos;ll send you a password reset link.</p>
+    <RecoveryPageCard
+      icon={Mail}
+      title="Recover your account"
+      description="Enter the email address linked to your account. We’ll send you a secure password reset link."
+    >
+      <form onSubmit={handleReset} className="space-y-5">
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-3 rounded-xl border border-[#F2CACA] bg-[#FFF5F5] p-4 text-sm text-[#8F2929]"
+          >
+            <AlertCircle aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+            <p>{error}</p>
+          </div>
+        )}
+
+        <div>
+          <label htmlFor="email" className="mb-2 block text-sm font-semibold text-[#334B37]">
+            Email address
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            required
+            placeholder="you@example.com"
+            className="h-12 w-full rounded-xl border border-[#D5DED2] bg-[#F8FAF6] px-4 text-base text-[#17251A] placeholder:text-[#788579] transition-colors focus:border-[#0B3D20] focus:outline-none focus:ring-2 focus:ring-[#0B3D20]/15"
+            style={{ color: '#17251A', backgroundColor: '#F8FAF6' }}
+          />
         </div>
 
-        <form onSubmit={handleReset} className="space-y-6">
-          {error && (
-            <div className="rounded-md bg-red-50 p-4 text-sm text-red-700">
-              {error}
-            </div>
+        <button
+          type="submit"
+          disabled={loading}
+          className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0B3D20] px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#176B35] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C8A646] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              Sending reset link...
+            </>
+          ) : (
+            'Send reset link'
           )}
+        </button>
 
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-[#9A9F87]">
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              placeholder="Enter your email"
-              className="mt-1 block w-full rounded-lg border border-gray-300 bg-[#10150D] px-3 py-2 text-black placeholder:text-[#9A9F87] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Send Reset Link'}
-          </button>
-
-          <a href="/login" className="block text-center text-sm text-blue-600 hover:underline">
-            Back to Login
-          </a>
-        </form>
-      </div>
-    </div>
+        <Link
+          href="/login"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-[#D5DED2] px-4 py-3 text-sm font-medium text-[#315638] transition-colors hover:bg-[#F3F8F1] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B3D20] focus-visible:ring-offset-2"
+        >
+          <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          Back to sign in
+        </Link>
+      </form>
+    </RecoveryPageCard>
   )
 }
-

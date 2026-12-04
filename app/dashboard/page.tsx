@@ -7,6 +7,8 @@ import { getVisits } from '@/lib/demo/mockData'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, UserRole } from '@/lib/auth-client'
 import { getAuthHeaders } from '@/lib/client/api'
+import { createBadge } from '@/lib/client/badges'
+import { logAuditAction } from '@/lib/client/audit'
 import { motion } from 'framer-motion'
 import { useBranding } from '@/hooks/useBranding'
 import { useNotifications } from '@/contexts/NotificationContext'
@@ -70,7 +72,7 @@ const QUICK_ACTIONS = [
   { label: 'Check In', description: 'Process visitor arrival and entry', icon: UserCheck, href: '/visits?status=checked_in', color: 'olive-light' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER'] },
   { label: 'Check Out', description: 'Process visitor departure', icon: LogOut, href: '/visits?status=checked_out', color: 'gray' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_DIRECTOR', 'PA_TO_CI', 'PA_TO_COMMANDER'] },
   { label: 'Director Visitors', description: 'View visitors for your assigned Director', icon: Users, href: '/visits', color: 'army' as const, roles: ['PA_TO_DIRECTOR'] },
-  { label: 'Print Badge', description: 'Generate and print visitor badge', icon: Printer, href: '/badges', color: 'army' as const, roles: ['Admin', 'Receptionist', 'Security'] },
+  { label: 'Print Badge', description: 'Generate and print visitor badge', icon: Printer, href: '/badges', color: 'army' as const, roles: ['Admin', 'Receptionist'] },
   { label: 'Search Visitor', description: 'Search visitor records', icon: Search, href: '/visitors', color: 'olive' as const, roles: ['Admin', 'Receptionist', 'Security', 'PA_TO_CI'] },
 ]
 
@@ -82,6 +84,7 @@ export default function DashboardPage() {
   const [userRole, setUserRole] = useState<UserRole>('Receptionist')
   const [userEmail, setUserEmail] = useState('')
   const [userName, setUserName] = useState('')
+  const [userPhotoUrl, setUserPhotoUrl] = useState<string | null>(null)
   const [authReady, setAuthReady] = useState(false)
    const [chartColors, setChartColors] = useState<string[]>(COLORS)
   const { branding } = useBranding()
@@ -100,7 +103,7 @@ export default function DashboardPage() {
     watchlistMatches: 0,
   })
     const [pendingOnlineRegistrations, setPendingOnlineRegistrations] = useState<Array<{ id: string; full_name: string; registration_number: string; created_at: string; purpose: string; employee: { full_name: string; department: string } | null }>>([])
-    const [recentVisitors, setRecentVisitors] = useState<Array<{ id: string; full_name: string; photo_url?: string | null; status: string; created_at: string; purpose?: string; pa_commander_comment?: string | null; host_name?: string; host_department?: string; host_employee_id?: string | null }>>([])
+    const [recentVisitors, setRecentVisitors] = useState<Array<{ id: string; full_name: string; photo_url?: string | null; status: string; created_at: string; purpose?: string; pa_commander_comment?: string | null; host_name?: string; host_department?: string; host_employee_id?: string | null; badge?: { id: string; badge_number: string; badge_status: string } | null }>>([])
 const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; visitor_name: string; organization: string; document_type: string; document_number: string; created_at: string; photo_url: string | null }>>([])
     const [error, setError] = useState<string | null>(null)
     const [commanderMessages, setCommanderMessages] = useState<Map<string, string>>(new Map<string, string>())
@@ -262,6 +265,11 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
         host_employee_id: visit.employee?.id || null,
         status: visit.status,
         created_at: visit.created_at,
+        badge: visit.badge ? {
+          id: visit.badge.id,
+          badge_number: visit.badge.badge_number || '',
+          badge_status: visit.badge.badge_status || 'Active',
+        } : null,
       }))
       setRecentVisitors(mapped)
       return
@@ -281,18 +289,27 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
           pa_commander_comment?: string | null
           visitor?: { full_name?: string; photo_url?: string | null }
           employee?: { full_name?: string; department?: string; id?: string }
-        }>).map((visit) => ({
-          id: visit.id,
-          full_name: visit.visitor?.full_name || 'Unknown',
-          photo_url: visit.visitor?.photo_url || null,
-          status: visit.status,
-          created_at: visit.created_at,
-          purpose: visit.purpose,
-          pa_commander_comment: visit.pa_commander_comment ?? null,
-          host_name: visit.employee?.full_name || '—',
-          host_department: visit.employee?.department || '—',
-          host_employee_id: visit.employee?.id || null,
-        }))
+          badge?: { id: string; badge_number?: string; badge_status?: string } | Array<{ id: string; badge_number?: string; badge_status?: string }> | null
+        }>).map((visit) => {
+          const badgeData = Array.isArray(visit.badge) ? visit.badge[0] : visit.badge
+          return {
+            id: visit.id,
+            full_name: visit.visitor?.full_name || 'Unknown',
+            photo_url: visit.visitor?.photo_url || null,
+            status: visit.status,
+            created_at: visit.created_at,
+            purpose: visit.purpose,
+            pa_commander_comment: visit.pa_commander_comment ?? null,
+            host_name: visit.employee?.full_name || '—',
+            host_department: visit.employee?.department || '—',
+            host_employee_id: visit.employee?.id || null,
+            badge: badgeData ? {
+              id: badgeData.id,
+              badge_number: badgeData.badge_number || '',
+              badge_status: badgeData.badge_status || 'Active',
+            } : null,
+          }
+        })
 
         if (userRole === 'PA_TO_DIRECTOR' && paDirectorEmployeeId) {
           mapped = mapped.filter(v => v.host_employee_id === paDirectorEmployeeId)
@@ -396,11 +413,13 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
           setUserRole(user.role as UserRole)
           setUserEmail(user.email || '')
           setUserName(user.full_name || '')
+          setUserPhotoUrl(user.photo_url ?? null)
           return
         }
         setUserRole(user.role as UserRole)
         setUserEmail(user.email)
         setUserName(user.full_name || '')
+        setUserPhotoUrl(user.photo_url ?? null)
         setAuthChecking(false)
         setAuthReady(true)
       } catch {
@@ -610,6 +629,66 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
     router.push('/reception/badge-preview/' + id)
   }
 
+  const handleRecentVisitStatusChange = async (id: string, status: 'checked_in' | 'checked_out') => {
+    setIsSubmitting(id)
+    setError(null)
+    try {
+      const requestHeaders = { 'Content-Type': 'application/json', ...(await getAuthHeaders()) }
+      const response = isDemoMode()
+        ? await fetch('/api/visits', {
+            method: 'PATCH',
+            headers: requestHeaders,
+            body: JSON.stringify({ id, status }),
+          })
+        : await fetch(`/api/visits/${encodeURIComponent(id)}/status?id=${encodeURIComponent(id)}`, {
+            method: 'POST',
+            headers: requestHeaders,
+            body: JSON.stringify({ status }),
+          })
+      const result = await response.json().catch(() => ({}))
+      if (!response.ok || result.success === false) {
+        throw new Error(result.message || `Failed to ${status.replace('_', ' ')} visitor`)
+      }
+
+      await fetchRecentVisitors()
+      refetch()
+    } catch (actionError) {
+      setError(actionError instanceof Error ? actionError.message : 'Failed to update visitor status')
+    } finally {
+      setIsSubmitting(null)
+    }
+  }
+
+  const handleGenerateRecentVisitorBadge = async (id: string) => {
+    setIsSubmitting(id)
+    setError(null)
+    try {
+      const badge = await createBadge(id, 24)
+      const visitorName = recentVisitors.find((visitor) => visitor.id === id)?.full_name || 'Visitor'
+      await logAuditAction('Badge Generated', 'badge', badge.id, `Badge ${badge.badge_number} generated for ${visitorName}`)
+
+      if (isDemoMode()) {
+        setRecentVisitors((visitors) => visitors.map((visitor) => visitor.id === id
+          ? {
+              ...visitor,
+              badge: {
+                id: badge.id,
+                badge_number: badge.badge_number,
+                badge_status: badge.badge_status,
+              },
+            }
+          : visitor))
+      } else {
+        await fetchRecentVisitors()
+      }
+      refetch()
+    } catch (actionError) {
+      setError(actionError instanceof Error ? actionError.message : 'Failed to generate badge')
+    } finally {
+      setIsSubmitting(null)
+    }
+  }
+
    const isAdmin = userRole === 'Admin'
    const isPA = userRole === 'PA_TO_DIRECTOR' || userRole === 'PA_TO_CI'
    const isReceptionist = userRole === 'Receptionist'
@@ -633,7 +712,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
    ]
 
    const displayedKpiCards = isReceptionist
-     ? kpiCards.filter(c => ['Visitors Today', 'Currently Checked In', 'Pending Approvals', 'Badges Printed Today'].includes(c.title))
+     ? kpiCards.filter(c => ['Visitors Today', 'Currently Checked In', 'Badges Printed Today'].includes(c.title))
      : kpiCards
 
   const activityTimelineEvents = activity.slice(0, 10).map(a => ({
@@ -683,6 +762,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
       <div className="flex flex-1 flex-col min-w-0">
         <PremiumHeader
           userName={userName}
+          userPhotoUrl={userPhotoUrl}
           userRole={userRole}
           filters={filters}
           onFilterChange={(newFilters) => setFilters(newFilters as DashboardFilters)}
@@ -769,16 +849,19 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
             </motion.div>
 
             {(userRole === 'Admin' || userRole === 'Receptionist' || userRole === 'Security' || userRole === 'PA_TO_DIRECTOR' || userRole === 'PA_TO_COMMANDER') && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className={isAdmin ? 'grid grid-cols-1 lg:grid-cols-2 gap-6' : 'grid grid-cols-1 gap-6'}>
                 {error && (
-                  <div className="lg:col-span-2 rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700">
+                  <div className={`${isAdmin ? 'lg:col-span-2' : ''} rounded-lg border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-700`}>
                     {error}
                   </div>
                 )}
                 <RecentVisitorsTable
                   visitors={recentVisitors}
                   onViewProfile={handleViewProfile}
-                  onPrintBadge={handlePrintBadge}
+                  onCheckIn={['Admin', 'Receptionist', 'Security'].includes(userRole) ? (id) => handleRecentVisitStatusChange(id, 'checked_in') : undefined}
+                  onCheckOut={['Admin', 'Receptionist', 'Security'].includes(userRole) ? (id) => handleRecentVisitStatusChange(id, 'checked_out') : undefined}
+                  onGenerateBadge={userRole === 'Admin' || userRole === 'Receptionist' ? handleGenerateRecentVisitorBadge : undefined}
+                  onPrintBadge={userRole === 'Admin' || userRole === 'Receptionist' ? handlePrintBadge : undefined}
                   onApprove={userRole === 'PA_TO_COMMANDER' ? handleApproveVisit : undefined}
                   onReject={userRole === 'PA_TO_COMMANDER' ? handleRejectVisit : undefined}
                   commanderMessages={commanderMessages}
@@ -786,7 +869,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
                   isSubmitting={isSubmitting}
                   userRole={userRole}
                 />
-                {(userRole === 'Admin' || userRole === 'Receptionist' || userRole === 'Security') && (
+                {userRole === 'Admin' && (
                   <PendingApprovalsTable
                     approvals={pendingOnlineRegistrations}
                     onApprove={handleApproveRegistration}

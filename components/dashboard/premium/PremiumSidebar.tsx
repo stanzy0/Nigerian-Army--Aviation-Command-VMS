@@ -249,7 +249,7 @@ export default function PremiumSidebar({
                       const isActive = currentPath === item.href || (item.href !== '/dashboard' && currentPath?.startsWith(item.href))
                       return (
                         <motion.li key={item.label} variants={fadeUp} custom={0}>
-                           <a
+                           <Link
                              href={item.href}
                              onClick={() => { if (!isDesktop) onClose() }}
                               className={`group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all duration-200 ${
@@ -273,7 +273,7 @@ export default function PremiumSidebar({
                                  transition={{ type: 'spring', stiffness: 500, damping: 30 }}
                                />
                             )}
-                          </a>
+                          </Link>
                         </motion.li>
                       )
                     })}

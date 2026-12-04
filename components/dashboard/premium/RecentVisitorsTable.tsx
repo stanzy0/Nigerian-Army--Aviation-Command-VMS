@@ -1,8 +1,7 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { useState, useRef } from 'react'
-import { Users, Clock, UserCheck, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText } from 'lucide-react'
+import { Users, Clock, UserCheck, LogIn, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText, QrCode, Loader2 } from 'lucide-react'
 import { NaacStatusButton } from '@/components/ui/naac-status-button'
 import { fadeIn, staggerContainer } from '@/lib/animations/variants'
 
@@ -16,11 +15,15 @@ interface RecentVisitor {
   host_name?: string
   host_department?: string
   pa_commander_comment?: string | null
+  badge?: { id: string; badge_number: string; badge_status: string } | null
 }
 
 interface RecentVisitorsTableProps {
   visitors: RecentVisitor[]
   onViewProfile?: (id: string) => void
+  onCheckIn?: (id: string) => void
+  onCheckOut?: (id: string) => void
+  onGenerateBadge?: (id: string) => void
   onPrintBadge?: (id: string) => void
   onApprove?: (id: string, message?: string) => void
   onReject?: (id: string, message?: string) => void
@@ -45,11 +48,11 @@ const statusConfig: Record<string, { color: string; bg: string; border: string; 
 }
 
 const badgeConfig: Record<string, { text: string; color: string; icon: React.ComponentType<{ className?: string }> }> = {
-  checked_in: { text: 'Active', color: 'text-[#6B8E23]', icon: BadgeCheck },
+  checked_in: { text: 'Not Issued', color: 'text-[#C8A646]', icon: QrCode },
   badge_issued: { text: 'Issued', color: 'text-[#6B8E23]', icon: BadgeCheck },
-  checked_out: { text: 'Returned', color: 'text-[#9A9F87]', icon: BadgeMinus },
+  checked_out: { text: 'Not Issued', color: 'text-[#C8A646]', icon: QrCode },
   completed: { text: 'Completed', color: 'text-[#6B8E23]', icon: BadgeCheck },
-  approved: { text: 'Pending Print', color: 'text-[#C8A646]', icon: Printer },
+  approved: { text: 'Not Issued', color: 'text-[#C8A646]', icon: QrCode },
   documents_verified: { text: 'Pending Print', color: 'text-[#C8A646]', icon: Printer },
   pending: { text: 'Pending', color: 'text-[#C8A646]', icon: Clock },
   rejected: { text: 'N/A', color: 'text-[#f87171]', icon: XCircle },
@@ -62,14 +65,17 @@ const badgeConfig: Record<string, { text: string; color: string; icon: React.Com
 export default function RecentVisitorsTable({
   visitors,
   onViewProfile,
+  onCheckIn,
+  onCheckOut,
+  onGenerateBadge,
   onPrintBadge,
   onApprove,
   onReject,
   commanderMessages,
   setCommanderMessages,
+  isSubmitting,
   userRole,
 }: RecentVisitorsTableProps) {
-  const [submitting, setSubmitting] = useState<string | null>(null)
   if (visitors.length === 0) {
     return (
       <motion.div
@@ -119,7 +125,7 @@ export default function RecentVisitorsTable({
                 <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Time</th>
                 <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Status</th>
                 <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Badge</th>
-                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Commander's Message</th>
+                <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider">Commander&apos;s Message</th>
                 <th className="px-5 py-3 font-semibold text-xs text-gray-500 uppercase tracking-wider text-right">Actions</th>
               </tr>
             </thead>
@@ -127,7 +133,13 @@ export default function RecentVisitorsTable({
             {visitors.map((visitor, index) => {
               const config = statusConfig[visitor.status] || statusConfig.pending
               const StatusIcon = config.icon
-              const badge = badgeConfig[visitor.status] || badgeConfig.default
+              const badge = visitor.badge
+                ? {
+                    text: visitor.badge.badge_status,
+                    color: visitor.badge.badge_status === 'Active' ? 'text-[#6B8E23]' : 'text-[#9A9F87]',
+                    icon: visitor.badge.badge_status === 'Active' ? BadgeCheck : BadgeMinus,
+                  }
+                : badgeConfig[visitor.status] || badgeConfig.default
               const BadgeIcon = badge.icon
               const initials = (visitor.full_name || '')
                 .split(' ')
@@ -182,10 +194,16 @@ export default function RecentVisitorsTable({
                       {config.text}
                     </span>
                   </td>
+                  <td className="px-5 py-3">
+                    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${badge.color}`}>
+                      <BadgeIcon className="h-3.5 w-3.5" />
+                      {badge.text}
+                    </span>
+                  </td>
 <td className="px-5 py-3">
                       {visitor.pa_commander_comment ? (
                         <div className="max-w-[200px]">
-                          <p className="text-xs font-medium text-[#4B5320]">Commander's Liaison Message:</p>
+                          <p className="text-xs font-medium text-[#4B5320]">Commander&apos;s Liaison Message:</p>
                           <p className="text-xs text-[#9A9F87] truncate max-w-[200px]">{visitor.pa_commander_comment}</p>
                         </div>
                       ) : (
@@ -196,7 +214,7 @@ export default function RecentVisitorsTable({
                     {userRole === 'PA_TO_COMMANDER' && visitor.status === 'pending' && (
                       <div className="mb-2">
                         <label className="block text-xs font-medium text-gray-600 mb-1">
-                          Commander's Message:
+                          Commander&apos;s Message:
                         </label>
                         <textarea
                           className="w-full h-12 px-2 py-1 text-xs text-gray-700 bg-gray-50 border border-gray-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500"
@@ -207,13 +225,52 @@ export default function RecentVisitorsTable({
                       </div>
                     )}
                     <div className="flex items-center justify-end gap-1.5">
-                      {onPrintBadge && (
+                      {onCheckIn && visitor.status === 'approved' && (
+                        <motion.button
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => onCheckIn(visitor.id)}
+                          disabled={isSubmitting === visitor.id}
+                          aria-label={`Check in ${visitor.full_name}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0B3D20] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#124526] disabled:opacity-50"
+                        >
+                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
+                          Check In
+                        </motion.button>
+                      )}
+                      {onCheckOut && visitor.status === 'checked_in' && (
+                        <motion.button
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => onCheckOut(visitor.id)}
+                          disabled={isSubmitting === visitor.id}
+                          aria-label={`Check out ${visitor.full_name}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gray-700 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
+                        >
+                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
+                          Check Out
+                        </motion.button>
+                      )}
+                      {onGenerateBadge && !visitor.badge && ['approved', 'checked_in', 'checked_out'].includes(visitor.status) && (
+                        <motion.button
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => onGenerateBadge(visitor.id)}
+                          disabled={isSubmitting === visitor.id}
+                          aria-label={`Generate badge for ${visitor.full_name}`}
+                          className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
+                        >
+                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />}
+                          Generate Badge
+                        </motion.button>
+                      )}
+                      {onPrintBadge && visitor.badge && (
                         <motion.button
                           whileHover={{ scale: 1.1 }}
                           whileTap={{ scale: 0.9 }}
                           onClick={() => onPrintBadge(visitor.id)}
                           aria-label={`Print badge for ${visitor.full_name}`}
-                          className="p-1.5 rounded-lg text-gray-600 hover:bg-gray-100 hover:text-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
+                          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg text-gray-600 transition-colors hover:bg-gray-100 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary/50"
                         >
                           <Printer className="h-4 w-4" />
                         </motion.button>
@@ -233,7 +290,7 @@ export default function RecentVisitorsTable({
                         <NaacStatusButton
                           variant="accept"
                           onClick={() => onApprove(visitor.id, commanderMessages?.get(visitor.id))}
-                          disabled={submitting === visitor.id}
+                          disabled={isSubmitting === visitor.id}
                           aria-label={`Approve ${visitor.full_name}`}
                           className="p-1.5 rounded-lg"
                         >
@@ -244,7 +301,7 @@ export default function RecentVisitorsTable({
                         <NaacStatusButton
                           variant="decline"
                           onClick={() => onReject(visitor.id, commanderMessages?.get(visitor.id))}
-                          disabled={submitting === visitor.id}
+                          disabled={isSubmitting === visitor.id}
                           aria-label={`Reject ${visitor.full_name}`}
                           className="p-1.5 rounded-lg"
                         >

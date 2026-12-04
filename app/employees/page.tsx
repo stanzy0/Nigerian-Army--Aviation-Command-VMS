@@ -3,11 +3,14 @@
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
-import { Search, Plus, Edit, Trash2, X, Loader2 } from 'lucide-react'
+import { Users, Building2, MapPin, BriefcaseBusiness, Plus, Edit, Trash2, X, Loader2 } from 'lucide-react'
 import type { Employee, EmployeeFormData, Department, Position, OfficeLocation } from '@/lib/types/employee'
-import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
+import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { getEmployees, createEmployee, updateEmployee, deleteEmployee, getLookups, uploadEmployeePhoto } from '@/lib/client/employees'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
+import PremiumSidebar from '@/components/dashboard/premium/PremiumSidebar'
+import PremiumHeader from '@/components/dashboard/premium/PremiumHeader'
+import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
 
 const initialFormData: EmployeeFormData & { department_id?: string | null; position_id?: string | null; office_location_id?: string | null } = {
   full_name: '',
@@ -23,14 +26,18 @@ const initialFormData: EmployeeFormData & { department_id?: string | null; posit
   office_location_id: null,
 }
 
-const inputClasses = "w-full rounded-lg border border-gray-300 bg-[#10150D] px-3 py-2 text-black placeholder:text-[#9A9F87] focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500"
-const searchInputClasses = "pl-9 pr-4 py-2 border border-gray-300 rounded-lg bg-[#10150D] text-black placeholder:text-[#9A9F87] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-64"
+const inputClasses = 'w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-gray-900 placeholder:text-gray-400 focus:border-[#176B35] focus:outline-none focus:ring-2 focus:ring-[#176B35]/20'
 
 export default function EmployeesPage() {
   const [employees, setEmployees] = useState<Employee[]>([])
   const [loading, setLoading] = useState(true)
   const [authChecking, setAuthChecking] = useState(true)
+  const [userRole, setUserRole] = useState<UserRole>('Receptionist')
+  const [userEmail, setUserEmail] = useState('')
+  const [userName, setUserName] = useState('')
   const [searchTerm, setSearchTerm] = useState('')
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState<Employee | null>(null)
   const [formData, setFormData] = useState<EmployeeFormData & { department_id?: string | null; position_id?: string | null; office_location_id?: string | null }>(initialFormData)
@@ -112,6 +119,9 @@ export default function EmployeesPage() {
         window.location.href = '/unauthorized'
         return
       }
+      setUserRole(user.role)
+      setUserEmail(user.email)
+      setUserName(user.full_name || user.email.split('@')[0])
       setAuthChecking(false)
       fetchEmployees()
       fetchLookups()
@@ -273,54 +283,74 @@ export default function EmployeesPage() {
 
   if (authChecking) {
     return (
-      <div className="flex h-screen bg-[#0B0F08] relative items-center justify-center">
-        <div className="absolute inset-0 z-0">
-          <img
-            src="/images/naac-login.jpg"
-            alt="Nigerian Army Aviation Command background"
-            className="w-full h-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-        </div>
-        <Loader2 className="h-8 w-8 animate-spin text-[#C8A646]" />
+      <div className="flex h-screen items-center justify-center bg-dashboard-bg">
+        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
       </div>
     )
   }
 
-  return (
-    <div className="min-h-screen bg-[#0B0F08] relative">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="/images/naac-login.jpg"
-          alt="Nigerian Army Aviation Command background"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F08]/90 via-[#0B0F08]/70 to-[#0B0F08]/40" />
-      </div>
+  const departmentCount = new Set(employees.map((employee) => employee.department).filter(Boolean)).size
+  const positionCount = new Set(employees.map((employee) => employee.position).filter(Boolean)).size
+  const officeCount = new Set(employees.map((employee) => employee.office_location).filter(Boolean)).size
 
-      <div className="relative z-10 max-w-7xl mx-auto p-3 sm:p-4 lg:p-6 space-y-4 sm:space-y-6">
-        <div className="flex flex-col gap-3">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h1 className="text-xl sm:text-2xl font-bold text-[#F5F5DC]">Employees</h1>
-            <button
-              onClick={openAddModal}
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors min-h-[44px]"
-            >
-              <Plus className="h-4 w-4" />
-              Add Employee
-            </button>
-          </div>
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search employees..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className={searchInputClasses}
-            />
-          </div>
-        </div>
+  return (
+    <div className="flex min-h-screen bg-dashboard-bg lg:h-screen">
+      <PremiumSidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        userRole={userRole}
+        userEmail={userEmail}
+        userName={userName}
+        onLogout={async () => {
+          await supabase.auth.signOut()
+          window.location.href = '/login'
+        }}
+        currentPath="/employees"
+        brandSubtitle="Administration"
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <PremiumHeader
+          userName={userName}
+          userRole={userRole}
+          filters={{ range: 'today' }}
+          onFilterChange={() => {}}
+          onExport={() => {}}
+          exporting={false}
+          onMenuToggle={() => setSidebarOpen(!sidebarOpen)}
+          title="Employee Directory"
+          subtitle="Manage personnel records and assignments"
+          searchValue={searchTerm}
+          onSearchChange={setSearchTerm}
+          showExport={false}
+          showSettings={false}
+          showFilter={false}
+        />
+        <main className="min-h-0 flex-1 overflow-y-auto p-4 sm:p-6">
+          <div className="mx-auto max-w-7xl space-y-6">
+            <section className="relative flex flex-col gap-5 overflow-hidden rounded-[24px] border border-[#176B35]/50 bg-gradient-to-br from-[#0B3D20] via-[#124526] to-[#0B0F08] p-5 shadow-[0_12px_35px_rgba(0,0,0,0.28)] sm:p-7 lg:flex-row lg:items-center lg:justify-between">
+              <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border border-[#F59E0B]/10" />
+              <div className="relative">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F8D47A]">Personnel administration</p>
+                <h2 className="mt-2 text-xl font-semibold text-white sm:text-2xl">Employee directory</h2>
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-[#D3E3D0]">Maintain employee contact details, department assignments and office locations.</p>
+              </div>
+              <button
+                onClick={openAddModal}
+                className="relative inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-xl bg-[#F59E0B] px-4 py-2.5 text-sm font-semibold text-[#10150D] transition-colors hover:bg-[#F8C65A] focus:outline-none focus:ring-2 focus:ring-white/70 sm:self-auto"
+              >
+                <Plus className="h-4 w-4" />
+                Add Employee
+              </button>
+            </section>
+
+            <section aria-label="Employee statistics" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <PremiumStatCard title="Total Employees" value={employees.length} icon={Users} color="army" index={0} />
+              <PremiumStatCard title="Departments" value={departmentCount} icon={Building2} color="gold" index={1} />
+              <PremiumStatCard title="Positions" value={positionCount} icon={BriefcaseBusiness} color="olive" index={2} />
+              <PremiumStatCard title="Office Locations" value={officeCount} icon={MapPin} color="gray" index={3} />
+            </section>
 
         {notification && (
           <div
@@ -332,44 +362,48 @@ export default function EmployeesPage() {
           </div>
         )}
 
-        <div className="rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#10150D] shadow-sm">
+        <section className="overflow-hidden rounded-[20px] border border-gray-200/70 bg-white shadow-[0_10px_30px_rgba(0,0,0,0.12)]">
+          <div className="border-b border-gray-100 p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-gray-900">Employee records</h2>
+            <p className="mt-1 text-sm text-gray-500">Showing {filteredEmployees.length} of {employees.length} employees</p>
+          </div>
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-[rgba(85,107,47,0.35)] bg-gray-50">
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Full Name</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Email</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Phone</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Department</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87]">Position</th>
-                    <th className="px-4 py-3 font-semibold text-[#9A9F87] w-24">Actions</th>
+                  <tr className="border-b border-gray-100 bg-gray-50/80">
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Full Name</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Email</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Phone</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Department</th>
+                    <th className="whitespace-nowrap px-4 py-3 text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Position</th>
+                    <th className="w-24 px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500 sm:px-5">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
+                <tbody className="divide-y divide-gray-100">
                   {filteredEmployees.map((employee) => (
-                    <tr key={employee.id} className="hover:bg-[#4B5320]/10 transition-colors">
-                      <td className="px-4 py-3 font-medium text-[#F5F5DC]">{employee.full_name}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{employee.email}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{employee.phone || '—'}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{employee.department || '—'}</td>
-                      <td className="px-4 py-3 text-[#9A9F87]">{employee.position || '—'}</td>
-                      <td className="px-4 py-3">
-                        <div className="flex items-center gap-2">
+                    <tr key={employee.id} className="transition-colors hover:bg-[#F4F7F1]">
+                      <td className="px-4 py-3 font-medium text-gray-900 sm:px-5">{employee.full_name}</td>
+                      <td className="px-4 py-3 text-gray-600 sm:px-5">{employee.email}</td>
+                      <td className="px-4 py-3 text-gray-600 sm:px-5">{employee.phone || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600 sm:px-5">{employee.department || '—'}</td>
+                      <td className="px-4 py-3 text-gray-600 sm:px-5">{employee.position || '—'}</td>
+                      <td className="px-4 py-3 sm:px-5">
+                        <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => handleEdit(employee)}
-                            className="p-1 rounded-md hover:bg-gray-100 transition-colors"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-gray-500 transition-colors hover:bg-[#0B3D20]/10 hover:text-[#0B3D20] focus:outline-none focus:ring-2 focus:ring-[#0B3D20]/30"
                             aria-label="Edit employee"
                           >
-                            <Edit className="h-4 w-4 text-[#9A9F87]" />
+                            <Edit className="h-4 w-4" />
                           </button>
                           <button
                             onClick={() => handleDelete(employee.id)}
-                            className="p-1 rounded-md hover:bg-red-50 transition-colors"
+                            className="flex h-9 w-9 items-center justify-center rounded-lg text-red-600 transition-colors hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-300"
                             aria-label="Delete employee"
                           >
                             <Trash2 className="h-4 w-4 text-red-600" />
@@ -385,23 +419,23 @@ export default function EmployeesPage() {
 
           {!loading && filteredEmployees.length === 0 && (
             <div className="py-12 text-center">
-              <p className="text-[#9A9F87]">
+              <p className="text-gray-500">
                 {searchTerm ? 'No employees match your search' : 'No employees found'}
               </p>
             </div>
           )}
-        </div>
+        </section>
 
         {modalOpen && (
           <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4">
-            <div className="w-full max-w-md rounded-t-2xl sm:rounded-xl bg-[#10150D] shadow-xl max-h-[90vh] sm:max-h-[85vh] flex flex-col">
-              <div className="flex-shrink-0 flex items-center justify-between border-b border-[rgba(85,107,47,0.35)] p-4">
-                <h2 className="text-lg font-semibold text-[#F5F5DC]">
+            <div className="w-full max-w-md rounded-t-2xl border border-gray-200 bg-white shadow-2xl max-h-[90vh] sm:max-h-[85vh] flex flex-col">
+              <div className="flex-shrink-0 flex items-center justify-between border-b border-gray-200 p-4">
+                <h2 className="text-lg font-semibold text-gray-900">
                   {editingEmployee ? 'Edit Employee' : 'Add Employee'}
                 </h2>
                 <button
                   onClick={() => setModalOpen(false)}
-                  className="p-2 rounded-md hover:bg-gray-100 min-h-[44px] min-w-[44px] flex items-center justify-center"
+                  className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md text-gray-500 transition-colors hover:bg-gray-100 hover:text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#176B35]/30"
                   aria-label="Close modal"
                 >
                   <X className="h-5 w-5" />
@@ -410,7 +444,7 @@ export default function EmployeesPage() {
               <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto">
                 <div className="p-4 space-y-4">
                   <div>
-                    <label htmlFor="full_name" className="block text-sm font-medium text-[#9A9F87] mb-1">
+                    <label htmlFor="full_name" className="mb-1 block text-sm font-medium text-gray-700">
                       Full Name
                     </label>
                     <input
@@ -424,7 +458,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-[#9A9F87] mb-1">
+                    <label htmlFor="email" className="mb-1 block text-sm font-medium text-gray-700">
                       Email
                     </label>
                     <input
@@ -438,7 +472,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-[#9A9F87] mb-1">
+                    <label htmlFor="phone" className="mb-1 block text-sm font-medium text-gray-700">
                       Phone
                     </label>
                     <input
@@ -451,7 +485,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#9A9F87] mb-1">Department *</label>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">Department *</label>
                     <SearchableCombobox
                       options={departments.map((d) => ({ value: d.id, label: d.name }))}
                       value={formData.department_id || ''}
@@ -464,7 +498,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#9A9F87] mb-1">Office Location *</label>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">Office Location *</label>
                     <SearchableCombobox
                       options={filteredOfficeLocations.map((l) => ({ value: l.id, label: l.display_name || l.name }))}
                       value={formData.office_location_id || ''}
@@ -478,7 +512,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-medium text-[#9A9F87] mb-1">Position *</label>
+                    <label className="mb-1 block text-sm font-medium text-gray-700">Position *</label>
                     <SearchableCombobox
                       options={positions.map((p) => ({ value: p.id, label: p.title }))}
                       value={formData.position_id || ''}
@@ -491,7 +525,7 @@ export default function EmployeesPage() {
                     />
                   </div>
                   <div>
-                    <label htmlFor="date_of_birth" className="block text-sm font-medium text-[#9A9F87] mb-1">
+                    <label htmlFor="date_of_birth" className="mb-1 block text-sm font-medium text-gray-700">
                       Date of Birth
                     </label>
                     <input
@@ -502,10 +536,10 @@ export default function EmployeesPage() {
                       placeholder="Select date of birth"
                       className={inputClasses}
                     />
-                    <p className="text-[10px] text-[#9A9F87] mt-1">Optional. Used for birthday celebration display.</p>
+                    <p className="mt-1 text-xs text-gray-500">Optional. Used for birthday celebration display.</p>
                   </div>
                   <div>
-                    <label htmlFor="photo_upload" className="block text-sm font-medium text-[#9A9F87] mb-1">
+                    <label htmlFor="photo_upload" className="mb-1 block text-sm font-medium text-gray-700">
                       Employee Photograph
                     </label>
                     <input
@@ -513,10 +547,10 @@ export default function EmployeesPage() {
                       type="file"
                       accept="image/jpeg,image/png,image/webp"
                       onChange={handlePhotoChange}
-                      className="mt-1 block w-full text-sm text-[#9A9F87] file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-[#4B5320]/20 file:text-[#C8A646] hover:file:bg-[#4B5320]/40"
+                      className="mt-1 block w-full text-sm text-gray-600 file:mr-4 file:rounded-lg file:border-0 file:bg-[#0B3D20]/10 file:px-4 file:py-2 file:font-semibold file:text-[#0B3D20] hover:file:bg-[#0B3D20]/15"
                     />
                     {photoUploading && (
-                      <p className="text-[10px] text-[#C8A646] mt-1">Uploading photograph...</p>
+                      <p className="mt-1 text-xs text-[#0B3D20]">Uploading photograph...</p>
                     )}
                     {!photoUploading && photoPreview && (
                       <div className="mt-3 flex items-center gap-3">
@@ -525,7 +559,7 @@ export default function EmployeesPage() {
                           alt="Photo preview"
                           className="w-20 h-20 rounded-full object-cover border-2 border-[#C8A646]/30"
                         />
-                        <span className="text-xs text-[#9A9F87]">Photo selected</span>
+                        <span className="text-xs text-gray-600">Photo selected</span>
                       </div>
                     )}
                     {!photoUploading && !photoPreview && formData.photo_url && (
@@ -535,10 +569,10 @@ export default function EmployeesPage() {
                           alt="Current photograph"
                           className="w-20 h-20 rounded-full object-cover border-2 border-[#C8A646]/30"
                         />
-                        <span className="text-xs text-[#9A9F87]">Current photograph</span>
+                        <span className="text-xs text-gray-600">Current photograph</span>
                       </div>
                     )}
-                    <p className="text-[10px] text-[#9A9F87] mt-1">Accepted formats: JPG, JPEG, PNG, WebP. Maximum size: 5 MB.</p>
+                    <p className="mt-1 text-xs text-gray-500">Accepted formats: JPG, JPEG, PNG, WebP. Maximum size: 5 MB.</p>
                   </div>
                   <div className="flex items-start gap-3">
                     <input
@@ -546,26 +580,28 @@ export default function EmployeesPage() {
                       type="checkbox"
                       checked={formData.birthday_public === true}
                       onChange={(e) => setFormData({ ...formData, birthday_public: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 bg-[#10150D] text-[#C8A646] focus:ring-blue-500"
+                      className="h-4 w-4 rounded border-gray-300 text-[#0B3D20] focus:ring-[#176B35]"
                     />
-                    <label htmlFor="birthday_public" className="text-sm font-medium text-[#9A9F87] leading-6">
-                      Allow birthday to be shown on public display
-                    </label>
-                    <p className="text-[10px] text-[#9A9F87] mt-1">Only name and department will be displayed — never date of birth or age.</p>
+                    <div>
+                      <label htmlFor="birthday_public" className="text-sm font-medium leading-6 text-gray-700">
+                        Allow birthday to be shown on public display
+                      </label>
+                      <p className="mt-1 text-xs text-gray-500">Only name and department will be displayed — never date of birth or age.</p>
+                    </div>
                   </div>
                 </div>
-                <div className="flex-shrink-0 flex justify-end gap-3 p-4 border-t border-[rgba(85,107,47,0.35)]">
+                <div className="flex-shrink-0 flex justify-end gap-3 border-t border-gray-200 p-4">
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10 transition-colors"
+                    className="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-[#176B35]/30"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] focus:outline-none focus:ring-2 focus:ring-[#176B35]/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {editingEmployee ? 'Update' : 'Add'}
@@ -575,6 +611,8 @@ export default function EmployeesPage() {
             </div>
           </div>
         )}
+      </div>
+      </main>
       </div>
     </div>
   )

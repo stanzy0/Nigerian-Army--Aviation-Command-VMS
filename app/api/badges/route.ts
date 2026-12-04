@@ -1,5 +1,5 @@
 import { NextResponse, NextRequest } from 'next/server'
-import { requireAdmin } from '@/lib/auth-helpers'
+import { requireRole } from '@/lib/auth-helpers'
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import { isDemoMode } from '@/lib/demo'
 import { sendEmail } from '@/lib/server/email'
@@ -8,6 +8,11 @@ import { verifyBadgeQR } from '@/lib/qrcode-verification'
 import QRCode from 'qrcode'
 
 export async function GET(request: NextRequest) {
+  const authResult = await requireRole(['Admin', 'Receptionist'])
+  if (!authResult.authorized) {
+    return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
+  }
+
   if (isDemoMode()) {
     return NextResponse.json({
       success: true,
@@ -19,11 +24,6 @@ export async function GET(request: NextRequest) {
       limit: 20,
       totalPages: 0,
     }, { status: 200 })
-  }
-
-  const authResult = await requireAdmin()
-  if (!authResult.authorized) {
-    return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
   }
 
   try {
@@ -106,6 +106,11 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const authResult = await requireRole(['Admin', 'Receptionist'])
+    if (!authResult.authorized) {
+      return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
+    }
+
     const body = await request.json()
 
     const { visit_id } = body
@@ -131,11 +136,6 @@ export async function POST(request: NextRequest) {
           updated_at: new Date().toISOString(),
         },
       }, { status: 201 })
-    }
-
-    const authResult = await requireAdmin()
-    if (!authResult.authorized) {
-      return NextResponse.json({ success: false, message: authResult.error, error: authResult.error }, { status: authResult.status })
     }
 
     if (!supabaseAdmin) {

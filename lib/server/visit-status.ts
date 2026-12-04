@@ -49,7 +49,7 @@ export interface ApplyVisitStatusOptions {
  *   - Locks the visit row with SELECT ... FOR UPDATE (concurrency-safe).
  *   - Validates the transition against the actual database status.
  *   - Derives the actor's role from public.user_roles (trusted server data).
- *   - Verifies PA host-membership via public.user_host_assignments.
+ *   - Verifies PA assignments and Host Employee ownership before approval.
  *   - Writes the visit update and audit_logs insert in the same transaction.
  *   - Returns explicit outcomes: success, not_found, invalid_transition, authorization.
  *
