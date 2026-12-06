@@ -13,6 +13,7 @@ import ReportFilters from '@/components/reports/ReportFilters'
 import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
+import { downloadReportPdf, formatReportPeriod } from '@/lib/utils/report-pdf'
 
 const COLORS = ['#0B3D91', '#1F6FEB', '#D4AF37', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
@@ -206,7 +207,31 @@ export default function SecurityReportsPage() {
   const handleExport = async (format: 'pdf' | 'excel' | 'csv' | 'print') => {
     setExporting(true)
     try {
-      if (format === 'csv') {
+      if (format === 'pdf') {
+        downloadReportPdf({
+          title: 'Security Reports',
+          filename: `security-report-${dateRange}`,
+          period: formatReportPeriod(dateRange, customDateFrom, customDateTo),
+          summary: [
+            ['Rejected Visitors', rejectedVisitors],
+            ['Watchlist Matches', watchlistMatches],
+            ['Critical Alerts', criticalAlerts],
+            ['Average Gate Time', avgGateTime],
+            ['Security Holds', securityHolds],
+            ['Exit Delays', exitDelays],
+          ],
+          tableTitle: 'Recent Security Events',
+          columns: ['Type', 'Severity', 'Title', 'Message', 'Resolved', 'Date'],
+          rows: securityEvents.map((event) => [
+            event.alert_type,
+            event.severity,
+            event.title,
+            event.message,
+            event.is_resolved ? 'Yes' : 'No',
+            new Date(event.created_at).toLocaleString(),
+          ]),
+        })
+      } else if (format === 'csv') {
         const headers = ['Alert Type', 'Severity', 'Title', 'Message', 'Resolved', 'Date']
         const rows = [headers.join(',')]
         securityEvents.forEach(e => {
@@ -222,8 +247,11 @@ export default function SecurityReportsPage() {
       } else if (format === 'print') {
         window.print()
       } else {
-        alert(`${format.toUpperCase()} export would be processed server-side.`)
+        alert('Excel export is not available yet.')
       }
+    } catch (error) {
+      console.error('Security report export failed:', error)
+      if (format === 'pdf') alert('PDF export failed. Please try again.')
     } finally {
       setExporting(false)
     }

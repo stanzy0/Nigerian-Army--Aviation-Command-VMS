@@ -12,6 +12,7 @@ import ReportFilters from '@/components/reports/ReportFilters'
 import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
+import { downloadReportPdf, formatReportPeriod } from '@/lib/utils/report-pdf'
 
 const COLORS = ['#0B3D91', '#1F6FEB', '#D4AF37', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
@@ -222,7 +223,32 @@ export default function VisitorReportsPage() {
   const handleExport = async (format: 'pdf' | 'excel' | 'csv' | 'print') => {
     setExporting(true)
     try {
-      if (format === 'csv') {
+      if (format === 'pdf') {
+        downloadReportPdf({
+          title: 'Visitor Reports',
+          filename: `visitor-report-${dateRange}`,
+          period: formatReportPeriod(dateRange, customDateFrom, customDateTo),
+          summary: [
+            ['Total Visitors', totalVisitors],
+            ['New This Period', newThisPeriod],
+            ['Returning Visitors', returningVisitors],
+            ['Average Duration', avgDuration],
+            ['Check-ins', totalCheckins],
+            ['Check-outs', totalCheckouts],
+          ],
+          tableTitle: 'Recent Visitors',
+          columns: ['Visitor', 'Organization', 'Host', 'Purpose', 'Status', 'Check-In', 'Check-Out'],
+          rows: recentVisitors.map((visitor) => [
+            visitor.visitor?.full_name || '—',
+            visitor.visitor?.visitor_organization || '—',
+            visitor.employee?.full_name || '—',
+            visitor.purpose || '—',
+            visitor.status.replace(/_/g, ' '),
+            visitor.check_in_time ? new Date(visitor.check_in_time).toLocaleString() : '—',
+            visitor.check_out_time ? new Date(visitor.check_out_time).toLocaleString() : '—',
+          ]),
+        })
+      } else if (format === 'csv') {
         const headers = ['Visitor', 'Organization', 'Host', 'Purpose', 'Status', 'Check-In', 'Check-Out']
         const rows = [headers.join(',')]
         recentVisitors.forEach(v => {
@@ -246,8 +272,11 @@ export default function VisitorReportsPage() {
       } else if (format === 'print') {
         window.print()
       } else {
-        alert(`${format.toUpperCase()} export would be processed server-side.`)
+        alert('Excel export is not available yet.')
       }
+    } catch (error) {
+      console.error('Visitor report export failed:', error)
+      if (format === 'pdf') alert('PDF export failed. Please try again.')
     } finally {
       setExporting(false)
     }

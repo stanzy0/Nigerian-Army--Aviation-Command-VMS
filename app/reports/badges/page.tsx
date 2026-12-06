@@ -13,6 +13,7 @@ import ReportFilters from '@/components/reports/ReportFilters'
 import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
+import { downloadReportPdf, formatReportPeriod } from '@/lib/utils/report-pdf'
 
 const COLORS = ['#0B3D91', '#1F6FEB', '#D4AF37', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899']
 
@@ -193,7 +194,31 @@ export default function BadgeReportsPage() {
   const handleExport = async (format: 'pdf' | 'excel' | 'csv' | 'print') => {
     setExporting(true)
     try {
-      if (format === 'csv') {
+      if (format === 'pdf') {
+        downloadReportPdf({
+          title: 'Badge Reports',
+          filename: `badge-report-${dateRange}`,
+          period: formatReportPeriod(dateRange, customDateFrom, customDateTo),
+          summary: [
+            ['Badges Issued', badgesIssued],
+            ['Revoked', revoked],
+            ['Expired', expired],
+            ['Reprinted', reprinted],
+            ['Active Today', activeToday],
+            ['Reprint Rate', reprintRate],
+          ],
+          tableTitle: 'Recent Badges',
+          columns: ['Number', 'Visitor', 'Host', 'Status', 'Issued', 'Expires'],
+          rows: recentBadges.map((badge) => [
+            badge.badge_number,
+            badge.visit?.visitor?.full_name || '—',
+            badge.visit?.employee?.full_name || '—',
+            badge.badge_status,
+            badge.issued_at ? new Date(badge.issued_at).toLocaleString() : '—',
+            badge.expires_at ? new Date(badge.expires_at).toLocaleString() : '—',
+          ]),
+        })
+      } else if (format === 'csv') {
         const headers = ['Number', 'Visitor', 'Host', 'Status', 'Issued', 'Expires']
         const rows = [headers.join(',')]
         recentBadges.forEach(b => {
@@ -216,8 +241,11 @@ export default function BadgeReportsPage() {
       } else if (format === 'print') {
         window.print()
       } else {
-        alert(`${format.toUpperCase()} export would be processed server-side.`)
+        alert('Excel export is not available yet.')
       }
+    } catch (error) {
+      console.error('Badge report export failed:', error)
+      if (format === 'pdf') alert('PDF export failed. Please try again.')
     } finally {
       setExporting(false)
     }

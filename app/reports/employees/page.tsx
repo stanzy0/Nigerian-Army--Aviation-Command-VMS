@@ -12,6 +12,7 @@ import ReportFilters from '@/components/reports/ReportFilters'
 import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
+import { downloadReportPdf, formatReportPeriod } from '@/lib/utils/report-pdf'
 
 interface EmployeeRow {
   id: string
@@ -204,7 +205,29 @@ export default function EmployeeReportsPage() {
   const handleExport = async (format: 'pdf' | 'excel' | 'csv' | 'print') => {
     setExporting(true)
     try {
-      if (format === 'csv') {
+      if (format === 'pdf') {
+        downloadReportPdf({
+          title: 'Employee / Host Reports',
+          filename: `employee-report-${dateRange}`,
+          period: formatReportPeriod(dateRange, customDateFrom, customDateTo),
+          summary: [
+            ['Total Hosts', totalHosts],
+            ['Active Hosts', activeHosts],
+            ['Average Visits per Host', avgVisitsPerHost],
+            ['Top Department', topDepartment],
+            ['Busiest Host', busiestHost],
+            ['Total Visits', totalVisits],
+          ],
+          tableTitle: 'Employee Performance',
+          columns: ['Name', 'Department', 'Total Visits', 'Last Visit'],
+          rows: employeePerformance.map((employee) => [
+            employee.full_name,
+            employee.department,
+            employee.total_visits,
+            employee.last_visit,
+          ]),
+        })
+      } else if (format === 'csv') {
         const headers = ['Name', 'Department', 'Total Visits', 'Last Visit']
         const rows = [headers.join(',')]
         employeePerformance.forEach(e => {
@@ -220,8 +243,11 @@ export default function EmployeeReportsPage() {
       } else if (format === 'print') {
         window.print()
       } else {
-        alert(`${format.toUpperCase()} export would be processed server-side.`)
+        alert('Excel export is not available yet.')
       }
+    } catch (error) {
+      console.error('Employee report export failed:', error)
+      if (format === 'pdf') alert('PDF export failed. Please try again.')
     } finally {
       setExporting(false)
     }

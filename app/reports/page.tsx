@@ -14,6 +14,7 @@ import ChartCard from '@/components/reports/ChartCard'
 import ReportTable from '@/components/reports/ReportTable'
 import Link from 'next/link'
 import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
+import { downloadReportPdf, formatReportPeriod } from '@/lib/utils/report-pdf'
 
 interface Stats {
   totalVisitors: number
@@ -270,7 +271,34 @@ export default function ReportsDashboardPage() {
     setExporting(true)
     logAuditAction('Report Exported', 'report', null, `Report exported as ${format.toUpperCase()}`)
     try {
-      if (format === 'csv') {
+      if (format === 'pdf') {
+        downloadReportPdf({
+          title: 'Reports & Analytics',
+          filename: `report-${dateRange}`,
+          period: formatReportPeriod(dateRange, customDateFrom, customDateTo),
+          summary: [
+            ['Total Visitors', stats.totalVisitors],
+            ['Total Visits', stats.totalVisits],
+            ['Approved Visits', stats.approvedVisits],
+            ['Pending Visits', stats.pendingVisits],
+            ['Rejected Visits', stats.rejectedVisits],
+            ['Checked-In Visits', stats.checkedInVisits],
+            ['Checked-Out Visits', stats.checkedOutVisits],
+            ['Average Visit Duration', stats.avgVisitDuration],
+          ],
+          tableTitle: 'Recent Visits',
+          columns: ['Visitor', 'Organization', 'Host', 'Purpose', 'Status', 'Check-In', 'Check-Out'],
+          rows: recentVisits.map((visit) => [
+            visit.visitor?.full_name || '—',
+            visit.visitor?.visitor_organization || '—',
+            visit.employee?.full_name || '—',
+            visit.purpose || '—',
+            visit.status.replace(/_/g, ' '),
+            visit.check_in_time ? new Date(visit.check_in_time).toLocaleString() : '—',
+            visit.check_out_time ? new Date(visit.check_out_time).toLocaleString() : '—',
+          ]),
+        })
+      } else if (format === 'csv') {
         const headers = ['Visitor', 'Organization', 'Host', 'Purpose', 'Status', 'Check-In', 'Check-Out']
         const rows = [headers.join(',')]
         recentVisits.forEach(v => {
@@ -286,10 +314,11 @@ export default function ReportsDashboardPage() {
       } else if (format === 'print') {
         window.print()
       } else {
-        alert(`${format.toUpperCase()} export would be processed server-side.`)
+        alert('Excel export is not available yet.')
       }
     } catch (err) {
       console.error('Export error:', err)
+      if (format === 'pdf') alert('PDF export failed. Please try again.')
     } finally {
       setExporting(false)
     }
