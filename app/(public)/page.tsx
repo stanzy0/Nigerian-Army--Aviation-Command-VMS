@@ -67,12 +67,84 @@ const STEPS = [
   { number: '04', title: 'Access', desc: 'Approved visitors receive the appropriate badge or access clearance.' },
 ]
 
-const GALLERY = [
-  { src: '/images/home/gate.jpg', alt: 'Main gate', caption: 'Main Entrance' },
-  { src: '/images/home/command.jpg', alt: 'Command building', caption: 'Command Wing' },
-  { src: '/images/home/campus.jpg', alt: 'Campus overview', caption: 'Campus Grounds' },
-  { src: '/images/home/auditorium.jpg', alt: 'Waiting Room', caption: 'Waiting Room' },
+interface GalleryImage {
+  src: string
+  alt: string
+}
+
+interface GalleryItem {
+  caption: string
+  images: GalleryImage[]
+}
+
+const GALLERY: GalleryItem[] = [
+  { caption: 'Main Entrance', images: [{ src: '/images/home/gate.jpg', alt: 'Main gate' }] },
+  { caption: 'Command Wing', images: [{ src: '/images/home/command.jpg', alt: 'Command building' }] },
+  {
+    caption: 'Reception',
+    images: [
+      { src: '/images/home/campus.jpg', alt: 'Reception desk' },
+      { src: '/images/home/campus1.jpg', alt: 'Reception entrance' },
+    ],
+  },
+  { caption: 'Waiting Room', images: [{ src: '/images/home/auditorium.jpg', alt: 'Waiting Room' }] },
 ]
+
+function GalleryCard({ item }: { item: GalleryItem }) {
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
+  const activeImage = item.images[activeImageIndex]
+
+  useEffect(() => {
+    if (item.images.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const interval = window.setInterval(() => {
+      setActiveImageIndex(index => (index + 1) % item.images.length)
+    }, 5000)
+
+    return () => window.clearInterval(interval)
+  }, [item.images.length])
+
+  return (
+    <div
+      role={item.images.length > 1 ? 'group' : undefined}
+      aria-label={item.images.length > 1 ? `${item.caption} photos` : undefined}
+      className="group relative overflow-hidden border border-[rgba(23,107,53,0.25)] bg-[#0B3D20]"
+    >
+      <div className="aspect-[4/3]">
+        <img
+          src={activeImage.src}
+          alt={activeImage.alt}
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+          loading="lazy"
+        />
+      </div>
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+        <div>
+          <div className="h-px w-8 bg-[#F59E0B]/60 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+          <p className="text-xs font-semibold text-[#FFFFFF] [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">{item.caption}</p>
+        </div>
+        {item.images.length > 1 && (
+          <div className="flex items-center gap-1" aria-label="Choose reception photo">
+            {item.images.map((image, index) => (
+              <button
+                key={image.src}
+                type="button"
+                aria-label={`Show ${item.caption.toLowerCase()} photo ${index + 1}`}
+                aria-pressed={index === activeImageIndex}
+                onClick={() => setActiveImageIndex(index)}
+                className={`flex min-h-11 min-w-11 items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] ${
+                  index === activeImageIndex ? 'text-[#F59E0B]' : 'text-white/70 hover:text-white'
+                }`}
+              >
+                <span className={`h-2 w-2 rounded-full ${index === activeImageIndex ? 'bg-[#F59E0B]' : 'bg-white/70'}`} />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
 
 export default function PublicLandingPage() {
   const [branding, setBranding] = useState<{
@@ -215,25 +287,7 @@ export default function PublicLandingPage() {
                 </p>
             </div>
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              {GALLERY.map(item => (
-                <div
-                  key={item.src}
-                  className="group relative overflow-hidden border border-[rgba(23,107,53,0.25)] bg-[#0B3D20]"
-                >
-                  <div className="aspect-[4/3]">
-                    <img
-                      src={item.src}
-                      alt={item.alt}
-                      className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="absolute inset-x-0 bottom-0 p-4 translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
-                    <div className="h-px w-8 bg-[#F59E0B]/60 mb-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    <p className="text-xs font-semibold text-[#FFFFFF] [text-shadow:0_1px_6px_rgba(0,0,0,0.9)]">{item.caption}</p>
-                  </div>
-                </div>
-              ))}
+              {GALLERY.map(item => <GalleryCard key={item.caption} item={item} />)}
             </div>
           </div>
         </section>
