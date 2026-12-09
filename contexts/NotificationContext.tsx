@@ -44,9 +44,11 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       })
       if (!res.ok) return
       const json = await res.json()
-      if (json.success && json.data) {
+      if (json.success && Array.isArray(json.data)) {
         setNotifications(json.data)
-        setUnreadCount(json.unreadCount || 0)
+        const unreadFromData = json.data.filter((notification: Notification) => notification.is_read !== true).length
+        const unreadFromServer = Number.isSafeInteger(json.unreadCount) ? json.unreadCount : 0
+        setUnreadCount(Math.max(unreadFromServer, unreadFromData))
       }
     } catch {
       // ignore

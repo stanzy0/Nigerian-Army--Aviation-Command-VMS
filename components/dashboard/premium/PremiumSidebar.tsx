@@ -162,7 +162,7 @@ export default function PremiumSidebar({
         transition={{ type: 'spring', damping: 25, stiffness: 200 }}
         className="fixed inset-y-0 left-0 z-50 flex flex-col bg-white border-r border-[#E6E8DE] shadow-2xl lg:relative lg:translate-x-0 lg:w-[280px]"
       >
-        <div className="flex items-center justify-between p-4 border-b border-[#E6E8DE] flex-shrink-0">
+        <div className="flex items-center justify-between p-4 border-b border-[#222222] bg-black flex-shrink-0">
           <Link
             href="/"
             className="flex items-center justify-center w-full transition-opacity duration-200 hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-white/40 focus:ring-offset-2 focus:ring-offset-slate-900 rounded"
@@ -180,7 +180,7 @@ export default function PremiumSidebar({
               />
               {!isCollapsed && (
                 <motion.div initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -10 }} className="flex-1 text-center">
-                  <span className="text-xs font-bold text-[#0B3D20] block leading-tight">Nigerian Army Aviation Command</span>
+                  <span className="text-xs font-bold text-white block leading-tight">Nigerian Army Aviation Command</span>
                 </motion.div>
               )}
             </motion.div>
@@ -191,7 +191,7 @@ export default function PremiumSidebar({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onToggleCollapse}
-              className="p-1.5 rounded-lg text-[#4B5320] hover:text-[#0B3D20] hover:bg-[#0B3D20]/5 transition-colors"
+              className="p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
               aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
@@ -203,7 +203,7 @@ export default function PremiumSidebar({
               whileHover={{ scale: 1.1 }}
               whileTap={{ scale: 0.9 }}
               onClick={onClose}
-              className="lg:hidden p-1.5 rounded-lg text-[#4B5320] hover:text-[#0B3D20] hover:bg-[#0B3D20]/5 transition-colors"
+              className="lg:hidden p-1.5 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-colors"
               aria-label="Close sidebar"
             >
               <ChevronLeft className="h-5 w-5" />

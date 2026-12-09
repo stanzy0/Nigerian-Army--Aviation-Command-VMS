@@ -1,6 +1,6 @@
-import { act, render } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { NotificationProvider } from '@/contexts/NotificationContext'
+import { NotificationProvider, useNotifications } from '@/contexts/NotificationContext'
 
 const mocks = vi.hoisted(() => ({
   authCallback: null as unknown,
@@ -31,6 +31,11 @@ vi.mock('@/lib/client/api', () => ({
 }))
 
 type AuthCallback = (event: string, session: { user: { id: string } } | null) => void
+
+function UnreadCountDisplay() {
+  const { unreadCount } = useNotifications()
+  return <span>Unread: {unreadCount}</span>
+}
 
 describe('NotificationProvider authentication polling', () => {
   const fetchMock = vi.fn()
@@ -83,5 +88,38 @@ describe('NotificationProvider authentication polling', () => {
 
     unmount()
     expect(mocks.unsubscribe).toHaveBeenCalledOnce()
+  })
+
+  it('counts unread notifications from the response when the server aggregate is zero', async () => {
+    const notifications = Array.from({ length: 17 }, (_, index) => ({
+      id: `notification-${index}`,
+      user_id: 'user-1',
+      recipient_role: null,
+      title: 'Visitor update',
+      message: 'A visitor update is available.',
+      type: 'info',
+      related_type: null,
+      related_id: null,
+      is_read: false,
+      created_at: new Date().toISOString(),
+    }))
+    fetchMock.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ success: true, data: notifications, unreadCount: 0 }),
+    })
+
+    render(
+      <NotificationProvider>
+        <UnreadCountDisplay />
+      </NotificationProvider>
+    )
+
+    await act(async () => {
+      const notifyAuth = mocks.authCallback as AuthCallback
+      notifyAuth('SIGNED_IN', { user: { id: 'user-1' } })
+      await vi.advanceTimersByTimeAsync(0)
+    })
+
+    expect(screen.getByText('Unread: 17')).toBeInTheDocument()
   })
 })
