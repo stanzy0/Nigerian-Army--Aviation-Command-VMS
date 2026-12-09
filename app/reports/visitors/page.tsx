@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, Users, UserPlus, RefreshCw, Clock, CheckCircle2, LogOut, TrendingUp } from 'lucide-react'
+import { Users, UserPlus, RefreshCw, Clock, CheckCircle2, LogOut, TrendingUp } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import {
   AreaChart, Area, PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -285,7 +286,7 @@ export default function VisitorReportsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <NaacLoader className="h-8 w-8 text-primary" />
       </div>
     )
   }

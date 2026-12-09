@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
-import { Search, Plus, Edit, Trash2, X, Loader2, ShieldAlert, RefreshCw, UserX, Crown } from 'lucide-react'
+import { Search, Plus, Edit, Trash2, X, ShieldAlert, RefreshCw, UserX, Crown } from 'lucide-react'
 
 interface WatchlistEntry {
   id: string
@@ -302,7 +303,7 @@ export default function WatchlistPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -389,7 +390,7 @@ export default function WatchlistPage() {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <NaacLoader className="h-6 w-6 text-blue-600" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -625,7 +626,7 @@ export default function WatchlistPage() {
                   disabled={submitting}
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
                 >
-                  {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {submitting && <NaacLoader className="h-4 w-4" />}
                   {editingEntry ? 'Update' : 'Create'}
                 </button>
               </div>

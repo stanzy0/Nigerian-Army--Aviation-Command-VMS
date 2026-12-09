@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
-import { Loader2, RefreshCw, Download, ChevronLeft, ShieldCheck, AlertTriangle } from 'lucide-react'
+import { RefreshCw, Download, ChevronLeft, ShieldCheck, AlertTriangle } from 'lucide-react'
 import type { BadgeScanLog, ScanHistoryResponse, VerificationResult } from '@/lib/types/badge-scan'
 
 const RESULT_STYLES: Record<VerificationResult, string> = {
@@ -80,7 +81,7 @@ export default function BadgeScanHistoryPage() {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <NaacLoader className="h-12 w-12 text-blue-600 mx-auto mb-4" />
           <p className="text-gray-600">Loading scan history...</p>
         </div>
       </div>
@@ -151,7 +152,7 @@ export default function BadgeScanHistoryPage() {
                 disabled={refreshing}
                 className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
               >
-                {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                {refreshing ? <NaacLoader className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
                 Apply
               </button>
             </div>

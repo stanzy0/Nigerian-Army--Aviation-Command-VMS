@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import { getAuthHeaders } from '@/lib/client/api'
-import { Loader2, Users, UserCheck, XCircle, ShieldAlert, Car, LogOut, Clock, AlertTriangle, ShieldCheck, PackageSearch } from 'lucide-react'
+import { Users, UserCheck, XCircle, ShieldAlert, Car, LogOut, Clock, AlertTriangle, ShieldCheck, PackageSearch } from 'lucide-react'
 import type { SecurityDashboardStats } from '@/lib/types/security'
 import NotificationBell from '@/components/notifications/NotificationBell'
 
@@ -113,7 +114,7 @@ export default function SecurityDashboardPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

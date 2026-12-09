@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
   import { useState, useEffect } from 'react'
   import { supabase } from '@/lib/supabase'
   import { getCurrentUser } from '@/lib/auth-client'
@@ -8,7 +9,7 @@
   import { getAuthHeaders } from '@/lib/client/api'
   import { getCiEmployees, getDirectors, getCommanders } from '@/lib/client/employees'
   import SearchableCombobox from '@/components/ui/SearchableCombobox'
-  import { Loader2, Plus, Edit, Trash2, X, Save, UserCheck, UserX, Key, LogOut, Users, Search, RefreshCw } from 'lucide-react'
+  import { Plus, Edit, Trash2, X, Save, UserCheck, UserX, Key, LogOut, Users, Search, RefreshCw } from 'lucide-react'
 
 const ROLE_OPTIONS = [
   { value: 'Admin', label: 'Admin' },
@@ -574,7 +575,7 @@ export default function AdminUsersPage() {
 
           {loading && (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <NaacLoader className="h-8 w-8 text-blue-600" />
             </div>
           )}
         </div>
@@ -765,7 +766,7 @@ export default function AdminUsersPage() {
                  <div className="border-t border-[rgba(85,107,47,0.35)] p-4 flex justify-end gap-2">
                    <button type="button" onClick={handleCloseModal} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10">Cancel</button>
                    <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                     {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                     {submitting ? <NaacLoader className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                      {editingUser ? 'Update User' : 'Create User'}
                    </button>
                  </div>
@@ -805,7 +806,7 @@ export default function AdminUsersPage() {
               <div className="border-t border-[rgba(85,107,47,0.35)] pt-4 flex justify-end gap-2">
                 <button type="button" onClick={() => { setResetPasswordUser(null); setNewPassword('') }} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10">Cancel</button>
                 <button type="submit" disabled={resetSubmitting} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                  {resetSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {resetSubmitting ? <NaacLoader className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                   Reset Password
                 </button>
               </div>

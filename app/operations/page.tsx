@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
@@ -9,7 +10,7 @@ import {
 } from 'recharts'
 import {
   Users, Clock, Calendar, FileText, ShieldAlert, TrendingUp, AlertTriangle,
-  Download, Printer, Loader2, RefreshCw, UserCheck, ShieldCheck, BadgeCheck,
+  Download, Printer, RefreshCw, UserCheck, ShieldCheck, BadgeCheck,
   Building2, MapPin, Repeat, XCircle, CheckCircle, Filter, ChevronDown,
   BadgeX, Car, Package, Hourglass, Eye, FileCheck, FileX, Ban,
   UserPlus, CalendarX, CalendarCheck, Timer, ShieldX, Map,
@@ -369,7 +370,7 @@ export default function OperationsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -377,7 +378,7 @@ export default function OperationsPage() {
   if (loading || !data) {
     return (
       <div className="min-h-screen bg-[#0B0F08] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

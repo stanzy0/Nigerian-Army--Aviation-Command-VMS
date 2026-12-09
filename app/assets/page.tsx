@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Plus, Search, Filter, Download, Eye, QrCode, FileText, Printer, Trash2, ShieldAlert } from 'lucide-react'
+import { Plus, Search, Filter, Download, Eye, QrCode, FileText, Printer, Trash2, ShieldAlert } from 'lucide-react'
 import type { PropertyItem, PropertyStatus } from '@/lib/types/property'
 
 export default function AssetsPage() {
@@ -83,7 +84,7 @@ export default function AssetsPage() {
   if (loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

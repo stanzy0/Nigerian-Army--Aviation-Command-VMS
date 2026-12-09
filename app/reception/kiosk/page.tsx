@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
-import { Users, QrCode, Scan, LogIn, LogOut, Printer, Clock, UserCheck, Search, Loader2 } from 'lucide-react'
+import { Users, QrCode, Scan, LogIn, LogOut, Printer, Clock, UserCheck, Search } from 'lucide-react'
 import { generateVisitQRCode } from '@/lib/qrcode'
 import { logAuditAction } from '@/lib/client/audit'
 
@@ -277,7 +278,7 @@ export default function KioskPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -398,7 +399,7 @@ export default function KioskPage() {
             <div className="bg-[#10150D] rounded-xl border border-[rgba(85,107,47,0.35)]">
               {loading ? (
                 <div className="p-6 flex justify-center">
-                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                  <NaacLoader className="h-6 w-6 text-blue-600" />
                 </div>
               ) : recentVisits.length === 0 ? (
                 <p className="p-6 text-center text-[#9A9F87]">No recent visitors</p>

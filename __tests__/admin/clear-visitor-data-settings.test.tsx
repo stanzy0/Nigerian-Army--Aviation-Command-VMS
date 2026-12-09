@@ -319,7 +319,7 @@ describe('Settings page - Clear Visitor Data button', () => {
       fireEvent.click(confirmBtn)
     })
 
-    // The spinner (Loader2) should be rendered inside the button
+    // The button should stay disabled while the request is pending.
     expect(confirmBtn).toBeDisabled()
   })
 

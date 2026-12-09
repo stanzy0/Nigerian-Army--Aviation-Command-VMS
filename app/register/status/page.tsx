@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
 import { Search, CheckCircle2, XCircle, Clock, QrCode, UserCheck, ShieldCheck } from 'lucide-react'
 import Image from 'next/image'
@@ -130,7 +131,7 @@ export default function RegisterStatusPage() {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#0B3D91] px-6 py-3 text-sm font-medium text-white hover:bg-[#4DA6FF] disabled:opacity-50 min-h-[52px] transition-colors"
             >
-              {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+              {loading && <NaacLoader className="h-4 w-4" />}
               Check Status
             </button>
           </div>

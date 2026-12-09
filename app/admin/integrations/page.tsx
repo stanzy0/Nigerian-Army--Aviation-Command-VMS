@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import { Integration } from '@/lib/types/admin'
-import { Loader2, Mail, MessageSquare, QrCode, HardDrive, Puzzle, RefreshCw, Eye, EyeOff, Save, CheckCircle2, XCircle } from 'lucide-react'
+import { Mail, MessageSquare, QrCode, HardDrive, Puzzle, RefreshCw, Eye, EyeOff, Save, CheckCircle2, XCircle } from 'lucide-react'
 
 const INITIAL_INTEGRATIONS: Integration[] = [
   {
@@ -204,7 +205,7 @@ export default function IntegrationsPage() {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -315,7 +316,7 @@ export default function IntegrationsPage() {
                         >
                           {testingId === integration.id ? (
                             <>
-                              <Loader2 className="h-4 w-4 animate-spin" />
+                              <NaacLoader className="h-4 w-4" />
                               Testing...
                             </>
                           ) : (

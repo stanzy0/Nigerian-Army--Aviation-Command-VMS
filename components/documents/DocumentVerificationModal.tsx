@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
 import { X, CheckCircle, XCircle } from 'lucide-react'
 import { VerificationStatus } from '@/lib/types/document'
@@ -112,7 +113,7 @@ export default function DocumentVerificationModal({
                   : 'bg-red-600 hover:bg-red-700'
               }`}
             >
-              {submitting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+              {submitting && <NaacLoader className="h-4 w-4" />}
               {status === 'Verified' ? 'Verify' : 'Reject'}
             </button>
           </div>

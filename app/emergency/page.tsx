@@ -1,11 +1,12 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
 import { logAuditAction } from '@/lib/client/audit'
 import ImageWithFallback from '@/components/ui/ImageWithFallback'
-import { Search, Users, UserCheck, Building2, Loader2, AlertTriangle, CheckCircle2, XCircle, Heart, UserX, Play, Square } from 'lucide-react'
+import { Search, Users, UserCheck, Building2, AlertTriangle, CheckCircle2, XCircle, Heart, UserX, Play, Square } from 'lucide-react'
 
 interface Visit {
   id: string
@@ -441,7 +442,7 @@ export default function EmergencyPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -506,7 +507,7 @@ export default function EmergencyPage() {
                 disabled={startingEmergency}
                 className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-6 py-3 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
               >
-                {startingEmergency ? <Loader2 className="h-4 w-4 animate-spin" /> : <Play className="h-4 w-4" />}
+                {startingEmergency ? <NaacLoader className="h-4 w-4" /> : <Play className="h-4 w-4" />}
                 Start Emergency
               </button>
             </div>
@@ -554,7 +555,7 @@ export default function EmergencyPage() {
                   disabled={endingEmergency}
                   className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
                 >
-                  {endingEmergency && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {endingEmergency && <NaacLoader className="h-4 w-4" />}
                   Confirm End Emergency
                 </button>
               </div>
@@ -678,7 +679,7 @@ export default function EmergencyPage() {
             <div className="overflow-x-auto">
               {loading ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                  <NaacLoader className="h-6 w-6 text-blue-600" />
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">
@@ -759,7 +760,7 @@ export default function EmergencyPage() {
             <div className="overflow-x-auto">
               {rollCallEntries.length === 0 ? (
                 <div className="flex items-center justify-center py-12">
-                  <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                  <NaacLoader className="h-6 w-6 text-blue-600" />
                 </div>
               ) : (
                 <table className="w-full text-left text-sm">

@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, Users, UserCheck, BarChart3, Trophy, TrendingUp } from 'lucide-react'
+import { Users, UserCheck, BarChart3, Trophy, TrendingUp } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import {
   BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -256,7 +257,7 @@ export default function EmployeeReportsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <NaacLoader className="h-8 w-8 text-primary" />
       </div>
     )
   }

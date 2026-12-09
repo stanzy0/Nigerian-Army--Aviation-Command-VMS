@@ -5,6 +5,7 @@ import { Check, Trash2 } from 'lucide-react'
 import { formatDistanceToNowStrict } from 'date-fns'
 import type { Notification } from '@/lib/types/notification'
 import { useNotifications } from '@/contexts/NotificationContext'
+import { NaacLoader } from '@/components/ui/naac-loader'
 
 const typeIcons: Record<string, string> = {
   info: '🔔',
@@ -63,7 +64,7 @@ export default function NotificationDropdown({ onClose }: { onClose: () => void 
 
       {loading ? (
         <div className="p-4 text-center">
-          <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600 mx-auto"></div>
+          <NaacLoader className="h-6 w-6" />
         </div>
       ) : displayed.length === 0 ? (
         <div className="p-4 text-center text-gray-500">No notifications</div>

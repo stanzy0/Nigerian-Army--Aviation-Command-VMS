@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
@@ -7,7 +8,7 @@ import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell,
 } from 'recharts'
-import { Loader2, RefreshCw, Trash2, HardDrive, FileText, Image, Printer, FileSpreadsheet, Download } from 'lucide-react'
+import { RefreshCw, Trash2, HardDrive, FileText, Image, Printer, FileSpreadsheet, Download } from 'lucide-react'
 
 interface StorageBucket {
   id: string
@@ -90,7 +91,7 @@ export default function StorageMonitorPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -98,7 +99,7 @@ export default function StorageMonitorPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0B0F08] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
-import { Loader2, FileText, Download, Printer, X, Edit3, CheckCircle2 } from 'lucide-react'
+import { FileText, Download, Printer, X, Edit3, CheckCircle2 } from 'lucide-react'
 import type { BadgePreviewVisit, BadgeTemplateOption } from '@/lib/types/badge-preview'
 import type { VisitorBadge } from '@/lib/badge/badge-types'
 import BadgeLayout from '@/components/BadgeLayout'
@@ -271,7 +272,7 @@ export default function BadgePreviewPanel({
                 disabled={saving}
                 className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 min-h-[52px]"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
+                {saving ? <NaacLoader className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
                 Approve & Generate Badge
               </button>
               <button
@@ -360,7 +361,7 @@ export default function BadgePreviewPanel({
                 disabled={saving || !rejectReason.trim()}
                 className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 min-h-[52px]"
               >
-                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Reject'}
+                {saving ? <NaacLoader className="h-4 w-4" /> : 'Reject'}
               </button>
             </div>
           </div>

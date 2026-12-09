@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Loader2, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import type { BadgePreviewVisit, BadgeTemplateOption } from '@/lib/types/badge-preview'
 import BadgePreviewPanel from '@/components/badges/BadgePreviewPanel'
 
@@ -102,7 +103,7 @@ export default function BadgePreviewPage() {
   if (loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

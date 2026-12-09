@@ -1,5 +1,6 @@
 ﻿'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
@@ -12,7 +13,6 @@ import {
   FileText,
   Plus,
   Bell,
-  Loader2,
   RefreshCw,
   AlertTriangle,
   Timer,
@@ -517,7 +517,7 @@ export default function HostPortalPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-[#0B3D20] items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -525,7 +525,7 @@ export default function HostPortalPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0B3D20] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -724,7 +724,7 @@ export default function HostPortalPage() {
                                   aria-label={`Accept ${visit.visitor?.full_name || 'visitor'}`}
                                   className="p-1.5 rounded-lg"
                                 >
-                                  {actionLoading === visit.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
+                                  {actionLoading === visit.id ? <NaacLoader className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
                                 </NaacStatusButton>
                                 <NaacStatusButton
                                   variant="decline"
@@ -784,7 +784,7 @@ export default function HostPortalPage() {
                                   disabled={!rejectReason.trim() || actionLoading === visit.id}
                                   className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gradient-to-r from-[#B91C1C] to-[#DC2626] px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:from-[#DC2626] hover:to-[#B91C1C] disabled:cursor-not-allowed disabled:opacity-50"
                                 >
-                                  {actionLoading === visit.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                                  {actionLoading === visit.id && <NaacLoader className="h-3.5 w-3.5" />}
                                   Confirm decline
                                 </button>
                               </div>
@@ -949,7 +949,7 @@ export default function HostPortalPage() {
                     <div className="border-t border-[#0B3D20]/50 p-4 flex justify-end gap-2">
                       <button type="button" onClick={() => setShowPreRegister(false)} className="rounded-lg border border-[#0B3D20]/50 px-4 py-2 text-sm font-medium text-[#C9E4C4] hover:bg-[#0B3D20]/10">Cancel</button>
                       <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-[#176B35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B3D20] disabled:opacity-50">
-                        {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+                        {submitting ? <NaacLoader className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                         Pre-Register
                       </button>
                     </div>

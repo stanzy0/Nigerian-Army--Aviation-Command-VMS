@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
@@ -12,7 +13,6 @@ import {
   Download,
   Upload,
   RefreshCw,
-  Loader2,
   Eye,
   Palette,
   Shield,
@@ -328,7 +328,7 @@ export default function SettingsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -362,7 +362,7 @@ export default function SettingsPage() {
               disabled={saving}
               className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#F59E0B] px-4 py-2 text-sm font-semibold text-[#10150D] transition-colors hover:bg-[#F8C65A] disabled:opacity-50"
             >
-              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving && <NaacLoader className="h-4 w-4" />}
               <Save className="h-4 w-4" />
               Save Changes
             </button>
@@ -371,7 +371,7 @@ export default function SettingsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center py-12">
-            <Loader2 className="h-8 w-8 animate-spin text-[#0B3D20]" />
+            <NaacLoader className="h-8 w-8 text-[#0B3D20]" />
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
@@ -570,7 +570,7 @@ export default function SettingsPage() {
                   disabled={clearing || clearConfirmText !== 'CLEAR VISITOR DATA'}
                   className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 transition-colors"
                 >
-                  {clearing && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {clearing && <NaacLoader className="h-4 w-4" />}
                   Permanently Clear Visitor Data
                 </button>
               </div>

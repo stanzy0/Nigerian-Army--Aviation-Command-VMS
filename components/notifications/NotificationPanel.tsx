@@ -1,10 +1,11 @@
 'use client'
 
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { X, Check, Trash2, CheckCheck } from 'lucide-react'
-import type { Notification } from '@/lib/types/notification'
 import { useNotifications } from '@/contexts/NotificationContext'
+import { NaacLoader } from '@/components/ui/naac-loader'
 
 interface NotificationPanelProps {
   onClose: () => void
@@ -60,12 +61,22 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
     setActionLoading(false)
   }
 
-  return (
-    <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-black/20" onClick={onClose} />
-      <div className="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-xl">
-        <div className="flex items-center justify-between p-4 border-b">
-          <h2 className="text-lg font-semibold text-gray-900">Notifications</h2>
+  return createPortal(
+    <div className="fixed inset-0 z-[100]">
+      <button
+        type="button"
+        aria-label="Dismiss notification panel"
+        className="absolute inset-0 h-full w-full cursor-default bg-black/20"
+        onClick={onClose}
+      />
+      <section
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="notification-panel-title"
+        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col overflow-hidden bg-white shadow-xl"
+      >
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b p-4">
+          <h2 id="notification-panel-title" className="text-lg font-semibold text-gray-900">Notifications</h2>
           <div className="flex items-center gap-2">
             {unreadCount > 0 && (
               <button
@@ -80,13 +91,14 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
             <button
               onClick={onClose}
               className="rounded-lg p-2 hover:bg-gray-100"
+              aria-label="Close notifications"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
         </div>
 
-        <div className="p-4 border-b flex items-center justify-between">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b p-4">
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowAll(false)}
@@ -111,10 +123,10 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
           </button>
         </div>
 
-        <div className="overflow-y-auto h-full pb-20">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {loading ? (
             <div className="flex items-center justify-center p-8">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+              <NaacLoader className="h-6 w-6" />
             </div>
           ) : displayedNotifications.length === 0 ? (
             <div className="p-8 text-center text-gray-500">
@@ -179,7 +191,7 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
           )}
         </div>
 
-        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white border-t">
+        <div className="shrink-0 border-t bg-white p-4">
           <button
             onClick={() => { router.push('/notifications') }}
             className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 min-h-[52px]"
@@ -187,7 +199,8 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
             View All Notifications
           </button>
         </div>
-      </div>
-    </div>
+      </section>
+    </div>,
+    document.body
   )
 }

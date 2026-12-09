@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
 import { Search, CheckCircle2, XCircle, Clock, ShieldCheck } from 'lucide-react'
 import type { PortalVisit } from '@/lib/types/portal'
@@ -91,7 +92,7 @@ export default function PortalPage() {
               disabled={loading}
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-6 py-3 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 min-h-[52px]"
             >
-              {loading && <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />}
+              {loading && <NaacLoader className="h-4 w-4" />}
               View Registration
             </button>
           </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, UserRole } from '@/lib/auth-client'
@@ -9,7 +10,7 @@ import {
 } from 'recharts'
 import {
   Database, Activity, Mail, HardDrive, Users, Clock, FileText,
-  ShieldAlert, Loader2, RefreshCw, Download, Printer, AlertTriangle,
+  ShieldAlert, RefreshCw, Download, Printer, AlertTriangle,
   CheckCircle, XCircle, Server, Globe, Smartphone, Monitor,
   Trash2, Play, Eye, Search, Filter, ChevronDown, Bell,
   TrendingUp, TrendingDown, Minus, Zap, Cog, Lock,
@@ -162,7 +163,7 @@ export default function SystemDashboardPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -170,7 +171,7 @@ export default function SystemDashboardPage() {
   if (loading || !kpis || !healthScore) {
     return (
       <div className="min-h-screen bg-[#0B0F08] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

@@ -1,12 +1,13 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { isDemoMode } from '@/lib/demo'
 import { getVisits as getDemoVisits } from '@/lib/demo/mockData'
 import { logAuditAction } from '@/lib/client/audit'
 import { getAuthHeaders } from '@/lib/client/api'
-import { Loader2, CheckCircle, XCircle, LogIn, LogOut, QrCode, Eye, Printer, RefreshCw, X, Clock3 } from 'lucide-react'
+import { CheckCircle, XCircle, LogIn, LogOut, QrCode, Eye, Printer, RefreshCw, X, Clock3 } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import VisitorBadge from '@/components/VisitorBadge'
 import { createBadge } from '@/lib/client/badges'
@@ -256,7 +257,7 @@ const statusStyles: Record<string, string> = {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -330,7 +331,7 @@ const statusStyles: Record<string, string> = {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
+                <NaacLoader className="h-6 w-6 text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -408,7 +409,7 @@ const statusStyles: Record<string, string> = {
                                 disabled={actionLoading === visit.id}
                                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-green-500 to-emerald-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-green-500/20 hover:shadow-lg hover:shadow-green-500/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
                               >
-                                {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle className="h-3.5 w-3.5" />}
+                                {actionLoading === visit.id ? <NaacLoader className="h-3.5 w-3.5" /> : <CheckCircle className="h-3.5 w-3.5" />}
                                 Accept
                               </button>
                               <button
@@ -416,7 +417,7 @@ const statusStyles: Record<string, string> = {
                                 disabled={actionLoading === visit.id}
                                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-red-500 to-rose-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-red-500/20 hover:shadow-lg hover:shadow-red-500/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
                               >
-                                {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <XCircle className="h-3.5 w-3.5" />}
+                                {actionLoading === visit.id ? <NaacLoader className="h-3.5 w-3.5" /> : <XCircle className="h-3.5 w-3.5" />}
                                 Reject
                               </button>
                             </>
@@ -428,7 +429,7 @@ const statusStyles: Record<string, string> = {
                                 disabled={actionLoading === visit.id}
                                 className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#0B3D20] px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#124526] disabled:opacity-50"
                               >
-                                {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
+                                {actionLoading === visit.id ? <NaacLoader className="h-3.5 w-3.5" /> : <LogIn className="h-3.5 w-3.5" />}
                                 Check In
                               </button>
                               {!visit.badge && canManageBadges && (
@@ -437,7 +438,7 @@ const statusStyles: Record<string, string> = {
                                   disabled={actionLoading === visit.id}
                                   className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-amber-500/20 hover:shadow-lg hover:shadow-amber-500/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
                                 >
-                                  {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />}
+                                  {actionLoading === visit.id ? <NaacLoader className="h-3.5 w-3.5" /> : <QrCode className="h-3.5 w-3.5" />}
                                   Generate Badge
                                 </button>
                               )}
@@ -450,7 +451,7 @@ const statusStyles: Record<string, string> = {
                                 disabled={actionLoading === visit.id}
                                 className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-purple-500 to-violet-600 px-4 py-1.5 text-xs font-semibold text-white shadow-md shadow-purple-500/20 hover:shadow-lg hover:shadow-purple-500/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
                               >
-                                {actionLoading === visit.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
+                                {actionLoading === visit.id ? <NaacLoader className="h-3.5 w-3.5" /> : <LogOut className="h-3.5 w-3.5" />}
                                 Check Out
                               </button>
                             </>

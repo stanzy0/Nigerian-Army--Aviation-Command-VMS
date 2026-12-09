@@ -35,7 +35,7 @@ export default function ChartCard({ title, subtitle, children, onExport, exporti
             className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50 hover:border-gray-300 disabled:opacity-50 transition-all shadow-sm"
           >
             {exporting ? (
-              <div className="h-3.5 w-3.5 border-2 border-gray-300 border-t-blue-600 rounded-full animate-spin" />
+              <div className="h-3.5 w-3.5 border-2 border-gray-300 border-t-blue-600 rounded-full" />
             ) : (
               <Download className="h-3.5 w-3.5" />
             )}

@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
+import { CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 import Step1VisitorType from '@/components/wizard/Step1VisitorType'
 import Step2PersonalInfo from '@/components/wizard/Step2PersonalInfo'
@@ -310,7 +311,7 @@ export default function VisitorRegistrationWizard({ onComplete }: { onComplete?:
             disabled={submitting}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {submitting && <NaacLoader className="h-4 w-4" />}
             {submitting ? 'Submitting...' : 'Submit Registration'}
           </button>
         )}

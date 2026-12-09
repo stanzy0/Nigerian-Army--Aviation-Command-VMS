@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback } from 'react'
 import { useParams } from 'next/navigation'
-import { Loader2, Download, Printer, CheckCircle2, XCircle, Clock, Phone, Mail, RefreshCw, AlertTriangle } from 'lucide-react'
+import { Download, Printer, CheckCircle2, XCircle, Clock, Phone, Mail, RefreshCw, AlertTriangle } from 'lucide-react'
 import type { PortalVisit, PortalLifecycleEvent, PortalDocument, PortalSecurityAlert } from '@/lib/types/portal'
 import { PORTAL_STATUS_STYLES, LIFECYCLE_STEPS } from '@/lib/types/portal'
 import { logAuditAction } from '@/lib/client/audit'
@@ -209,7 +210,7 @@ export default function PortalDashboardPage() {
   if (loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -487,7 +488,7 @@ export default function PortalDashboardPage() {
 
         <div className="flex justify-center">
           <button onClick={fetchPortalData} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[52px]">
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {refreshing ? <NaacLoader className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             Refresh Status
           </button>
         </div>

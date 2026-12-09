@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
@@ -11,7 +12,6 @@ import {
   Building2,
   CheckCircle2,
   LayoutDashboard,
-  Loader2,
   Mail,
   Phone,
   Save,
@@ -239,7 +239,7 @@ export default function HostProfilePage() {
             {loading ? (
               <section className="flex min-h-64 items-center justify-center rounded-[24px] border border-[rgba(85,107,47,0.35)] bg-[#10150D]">
                 <div className="flex items-center gap-3 text-sm text-[#9A9F87]">
-                  <Loader2 className="h-5 w-5 animate-spin text-[#F59E0B]" />
+                  <NaacLoader className="h-5 w-5 text-[#F59E0B]" />
                   Loading your profile...
                 </div>
               </section>
@@ -342,7 +342,7 @@ export default function HostProfilePage() {
                         disabled={saving}
                         className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-[#10150D] transition-colors hover:bg-[#F8C65A] focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/60 focus:ring-offset-2 focus:ring-offset-[#10150D] disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                        {saving ? <NaacLoader className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                         {saving ? 'Saving changes…' : 'Save changes'}
                       </button>
                     </div>

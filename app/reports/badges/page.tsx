@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, Printer, Ban, CalendarX, RefreshCw, CheckCircle2, TrendingUp } from 'lucide-react'
+import { Printer, Ban, CalendarX, RefreshCw, CheckCircle2, TrendingUp } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import {
   PieChart, Pie, Cell, LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
@@ -254,7 +255,7 @@ export default function BadgeReportsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <NaacLoader className="h-8 w-8 text-primary" />
       </div>
     )
   }

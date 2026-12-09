@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
-import { Loader2, X, Mail } from 'lucide-react'
+import { X, Mail } from 'lucide-react'
 
 interface InvitationFormData {
   visitor_name: string
@@ -181,7 +182,7 @@ export default function InvitationForm({ onSubmit, onClose, loading }: Invitatio
                   disabled={loading}
                   className="inline-flex items-center gap-2 rounded-lg bg-[#176B35] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0B3D20] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
                 >
-                  {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                  {loading ? <NaacLoader className="h-4 w-4" /> : <Mail className="h-4 w-4" />}
                   Send Invitation
                 </button>
               </div>

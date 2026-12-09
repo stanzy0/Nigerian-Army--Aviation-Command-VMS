@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Save, Mail, Send } from 'lucide-react'
+import { Save, Mail, Send } from 'lucide-react'
 
 interface EmailSetting {
   id?: string
@@ -144,7 +145,7 @@ export default function AdminEmailPage() {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -168,7 +169,7 @@ export default function AdminEmailPage() {
             disabled={saving}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {saving ? <NaacLoader className="h-4 w-4" /> : <Save className="h-4 w-4" />}
             Save Changes
           </button>
         </div>
@@ -260,7 +261,7 @@ export default function AdminEmailPage() {
               disabled={testing}
               className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
             >
-              {testing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {testing ? <NaacLoader className="h-4 w-4" /> : <Send className="h-4 w-4" />}
               Send Test Email
             </button>
           </div>

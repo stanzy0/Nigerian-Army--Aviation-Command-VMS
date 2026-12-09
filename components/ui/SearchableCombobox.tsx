@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef, useCallback, KeyboardEvent, ChangeEvent, FocusEvent } from 'react'
-import { Loader2, X, ChevronDown, Check } from 'lucide-react'
+import { X, ChevronDown, Check } from 'lucide-react'
 
 interface ComboboxOption {
   value: string
@@ -196,7 +197,7 @@ export default function SearchableCombobox({
         />
         <div className="absolute inset-y-0 right-0 flex items-center pr-2">
           {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin text-gray-400" />
+            <NaacLoader className="h-4 w-4 text-gray-400" />
           ) : value && !isOpen ? (
             <button
               type="button"
@@ -222,7 +223,7 @@ export default function SearchableCombobox({
         >
           {loading ? (
             <li className="flex items-center justify-center gap-2 px-3 py-3 text-sm text-gray-500">
-              <Loader2 className="h-4 w-4 animate-spin" />
+              <NaacLoader className="h-4 w-4" />
               Loading...
             </li>
           ) : filteredOptions.length === 0 ? (

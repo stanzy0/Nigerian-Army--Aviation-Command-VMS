@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Search, CheckCircle2, XCircle, Clock, LogOut, Package, QrCode, FileText, AlertTriangle, UserCheck, Printer, ShieldAlert, Home } from 'lucide-react'
+import { Search, CheckCircle2, XCircle, Clock, LogOut, Package, QrCode, FileText, AlertTriangle, UserCheck, Printer, ShieldAlert, Home } from 'lucide-react'
 import type { Visit } from '@/lib/types/visit'
 import { logAuditAction } from '@/lib/client/audit'
 import { parseQrPayload } from '@/lib/qr-parser'
@@ -536,7 +537,7 @@ export default function ExitControlPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

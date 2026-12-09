@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import { Loader2, CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
+import { CheckCircle2, ChevronRight, ChevronLeft, AlertCircle } from 'lucide-react'
 import PhotoCapture from '@/components/PhotoCapture'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
 import ExpectedDurationSelect from '@/components/wizard/ExpectedDurationSelect'
@@ -1191,7 +1192,7 @@ const isStepInvalid = () => {
                 disabled={submitting || submitted || !formData.accept_terms}
                 className="inline-flex items-center gap-2 rounded-lg bg-[#C62828] px-6 py-3 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 min-h-[52px] transition-colors"
               >
-                {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                {submitting && <NaacLoader className="h-4 w-4" />}
                 Submit Registration
               </button>
             )}

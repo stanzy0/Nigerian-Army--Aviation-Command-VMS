@@ -1,3 +1,4 @@
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -39,7 +40,7 @@ export default async function VisitorStatusPage({ params }: PageProps) {
           <p className="text-gray-600 mt-2">Track your invitation and registration status</p>
         </div>
 
-        <Suspense fallback={<div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" /></div>}>
+        <Suspense fallback={<div className="flex justify-center py-12"><NaacLoader className="h-8 w-8" /></div>}>
           <VisitorStatusCard invitation={invitation} />
         </Suspense>
       </div>

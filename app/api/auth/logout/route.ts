@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getClientInfo, logAuthEvent, getUserDisplayName, getUserRole } from '@/lib/server/auth-audit'
+import { getCurrentUser } from '@/lib/auth'
+import { createClient as createServerClient } from '@/lib/supabase/server'
+import { getClientInfo, logAuthEvent, getUserDisplayName } from '@/lib/server/auth-audit'
 
 function clearSessionCookies(response: NextResponse, request: NextRequest, supabaseUrl: string) {
   const projectRef = supabaseUrl
@@ -30,52 +32,35 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Authentication service is not configured.' }, { status: 500 })
     }
 
-    const { createClient } = await import('@supabase/supabase-js')
-    const supabase = createClient(
-      supabaseUrl,
-      supabaseAnonKey,
-      {
-        auth: {
-          flowType: 'pkce',
-          autoRefreshToken: false,
-          detectSessionInUrl: false,
-          persistSession: true,
-        },
-      })
-
-    // Capture the authenticated identity BEFORE the session is destroyed.
-    const { data: { user } } = await supabase.auth.getUser()
-
+    // Resolve the user and application role from the request's server session
+    // before signing out; a standalone Supabase client has no request cookies.
+    const user = await getCurrentUser()
     const clientInfo = getClientInfo(request)
 
-    let userDisplayName = 'Unknown'
-    let userId = 'unknown'
-    let userRole: string | null = null
-
     if (user) {
-      userDisplayName = getUserDisplayName({
+      const userDisplayName = getUserDisplayName({
         email: user.email,
-        full_name: (user.user_metadata?.full_name as string | undefined) ?? null,
+        full_name: user.full_name,
       })
-      userId = user.id
-      userRole = getUserRole(user)
+
+      await logAuthEvent({
+        action: 'logout',
+        entity_type: 'auth',
+        entity_id: user.id,
+        performed_by: userDisplayName,
+        details: `User logged out (${user.email})`,
+        role: user.role,
+        ip_address: clientInfo.ip_address,
+        user_agent: clientInfo.user_agent,
+      })
     }
 
-    // Record the logout event BEFORE destroying the session. logAuthEvent never
-    // throws, so a logging failure cannot block the logout below.
-    await logAuthEvent({
-      action: 'logout',
-      entity_type: 'auth',
-      entity_id: userId,
-      performed_by: user?.email || 'unknown',
-      details: `User logged out`,
-      role: userRole,
-      ip_address: clientInfo.ip_address,
-      user_agent: clientInfo.user_agent,
-    })
-
-    // Destroy the authenticated session.
-    await supabase.auth.signOut()
+    // Destroy the authenticated session using the request-aware SSR client.
+    const supabase = await createServerClient()
+    const { error: signOutError } = await supabase.auth.signOut()
+    if (signOutError) {
+      console.error('[api/auth/logout] Failed to revoke session:', signOutError.message)
+    }
 
     // Create response with redirect and clear the session cookie chunks.
     const response = NextResponse.redirect(new URL('/login', new URL(request.url).origin))

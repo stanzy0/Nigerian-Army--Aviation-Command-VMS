@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useMemo } from 'react'
 import { RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react'
 import type { Notification, NotificationFilters } from '@/lib/types/notification'
@@ -114,7 +115,7 @@ export default function NotificationsClient() {
 
       {loading ? (
         <div className="flex items-center justify-center p-8">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+          <NaacLoader className="h-8 w-8" />
         </div>
       ) : paginated.length === 0 ? (
         <div className="rounded-xl border border-gray-200 bg-white shadow-sm p-8 text-center text-gray-500">

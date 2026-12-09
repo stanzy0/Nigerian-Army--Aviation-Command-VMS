@@ -2,98 +2,33 @@
 // MIT License, Copyright (c) dovatgabriel (Gabriel)
 'use client'
 
-export function NaacLoader() {
+import type { CSSProperties } from 'react'
+
+interface NaacLoaderProps {
+  label?: string
+  className?: string
+}
+
+type LoaderStyle = CSSProperties & { '--naac-cradle-size': string }
+
+export function NaacLoader({ label = 'Loading', className = '' }: NaacLoaderProps) {
+  const dimension = className.match(/(?:^|\s)(?:h|w)-(\d+(?:\.\d+)?)(?:\s|$)/)?.[1]
+  const size = dimension ? `${Number(dimension) * 4}px` : '50px'
+  const layoutClassName = className
+    .replace(/(?:^|\s)(?:h|w)-\d+(?:\.\d+)?(?:\s|$)/g, ' ')
+    .trim()
+
   return (
-    <>
-      <div className="naac-newtons-cradle" role="status" aria-label="Signing in">
-        <div className="naac-newtons-cradle__dot" />
-        <div className="naac-newtons-cradle__dot" />
-        <div className="naac-newtons-cradle__dot" />
-        <div className="naac-newtons-cradle__dot" />
-      </div>
-      <style>
-        {`
-          .naac-newtons-cradle {
-            --naac-cradle-size: 50px;
-            --naac-cradle-speed: 1.2s;
-            --naac-cradle-color: var(--branding-accent, #c8a646);
-            position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: var(--naac-cradle-size);
-            height: var(--naac-cradle-size);
-            margin-inline: auto;
-          }
-
-          .naac-newtons-cradle__dot {
-            position: relative;
-            display: flex;
-            align-items: center;
-            width: 25%;
-            height: 100%;
-            transform-origin: center top;
-          }
-
-          .naac-newtons-cradle__dot::after {
-            content: '';
-            display: block;
-            width: 100%;
-            height: 25%;
-            border-radius: 50%;
-            background-color: var(--naac-cradle-color);
-          }
-
-          .naac-newtons-cradle__dot:first-child {
-            animation: naac-newtons-swing var(--naac-cradle-speed) linear infinite;
-          }
-
-          .naac-newtons-cradle__dot:last-child {
-            animation: naac-newtons-swing2 var(--naac-cradle-speed) linear infinite;
-          }
-
-          @keyframes naac-newtons-swing {
-            0% {
-              transform: rotate(0deg);
-              animation-timing-function: ease-out;
-            }
-
-            25% {
-              transform: rotate(70deg);
-              animation-timing-function: ease-in;
-            }
-
-            50% {
-              transform: rotate(0deg);
-              animation-timing-function: linear;
-            }
-          }
-
-          @keyframes naac-newtons-swing2 {
-            0% {
-              transform: rotate(0deg);
-              animation-timing-function: linear;
-            }
-
-            50% {
-              transform: rotate(0deg);
-              animation-timing-function: ease-out;
-            }
-
-            75% {
-              transform: rotate(-70deg);
-              animation-timing-function: ease-in;
-            }
-          }
-
-          @media (prefers-reduced-motion: reduce) {
-            .naac-newtons-cradle__dot:first-child,
-            .naac-newtons-cradle__dot:last-child {
-              animation: none;
-            }
-          }
-        `}
-      </style>
-    </>
+    <div
+      className={`naac-newtons-cradle ${layoutClassName}`.trim()}
+      role="status"
+      aria-label={label}
+      style={{ '--naac-cradle-size': size } as LoaderStyle}
+    >
+      <div className="naac-newtons-cradle__dot" />
+      <div className="naac-newtons-cradle__dot" />
+      <div className="naac-newtons-cradle__dot" />
+      <div className="naac-newtons-cradle__dot" />
+    </div>
   )
 }

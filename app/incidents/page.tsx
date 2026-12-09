@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Plus, Search, Filter, AlertTriangle, CheckCircle2, Clock, XCircle, Eye, FileText, Download, RefreshCw } from 'lucide-react'
+import { Plus, Search, Filter, AlertTriangle, CheckCircle2, Clock, XCircle, Eye, FileText, Download, RefreshCw } from 'lucide-react'
 import type { Incident, IncidentCategory, IncidentSeverity, IncidentStatus, IncidentStats } from '@/lib/types/incident'
 
 const CATEGORIES: IncidentCategory[] = [
@@ -135,7 +136,7 @@ export default function IncidentsPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

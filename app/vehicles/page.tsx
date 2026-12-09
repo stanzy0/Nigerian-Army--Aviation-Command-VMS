@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Search, Download, FileSpreadsheet, Printer, Car, Plus, Minus, X } from 'lucide-react'
+import { Search, Download, FileSpreadsheet, Printer, Car, Plus, Minus, X } from 'lucide-react'
 import { jsPDF } from 'jspdf'
 import autoTable from 'jspdf-autotable'
 import * as XLSX from 'xlsx'
@@ -332,7 +333,7 @@ export default function VehiclesPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -568,7 +569,7 @@ export default function VehiclesPage() {
             </thead>
             <tbody className="divide-y divide-[rgba(85,107,47,0.25)]">
               {loading ? (
-                <tr><td colSpan={9} className="p-8 text-center"><Loader2 className="h-6 w-6 animate-spin mx-auto" /></td></tr>
+                <tr><td colSpan={9} className="p-8 text-center"><NaacLoader className="h-6 w-6 mx-auto" /></td></tr>
               ) : filteredVehicles.length === 0 ? (
                 <tr><td colSpan={9} className="p-8 text-center text-[#9A9F87]">No vehicles found</td></tr>
               ) : (

@@ -1,11 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, UserRole } from '@/lib/auth-client'
 import { useNotifications } from '@/contexts/NotificationContext'
 import {
-  Loader2,
   Users,
   UserCheck,
   Clock,
@@ -552,7 +552,7 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <NaacLoader className="h-8 w-8 text-primary" />
       </div>
     )
   }

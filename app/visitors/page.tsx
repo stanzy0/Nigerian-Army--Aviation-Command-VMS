@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { getAuthHeaders } from '@/lib/client/api'
-import { Search, Plus, Loader2, Trash2, Users, Building2 } from 'lucide-react'
+import { Search, Plus, Trash2, Users, Building2 } from 'lucide-react'
 import Link from 'next/link'
 import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
 import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
@@ -223,7 +224,7 @@ export default function VisitorsPage() {
   if (authChecking) {
     return (
         <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-          <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+          <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -279,7 +280,7 @@ export default function VisitorsPage() {
               onClick={fetchVisitors}
               className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50"
             >
-              <Loader2 className="h-4 w-4" />
+              <NaacLoader className="h-4 w-4" />
               Try Again
             </button>
           </div>
@@ -305,7 +306,7 @@ export default function VisitorsPage() {
                   {loading ? (
                     <tr>
                       <td colSpan={4} className="py-12 text-center">
-                        <Loader2 className="mx-auto h-6 w-6 animate-spin text-[#0B3D20]" />
+                        <NaacLoader className="mx-auto h-6 w-6 text-[#0B3D20]" />
                         <span className="sr-only">Loading visitors</span>
                       </td>
                     </tr>
@@ -348,7 +349,7 @@ export default function VisitorsPage() {
                             className="flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-300"
                             title="Delete"
                           >
-                            {deletingId === visitor.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4 text-red-600" />}
+                            {deletingId === visitor.id ? <NaacLoader className="h-4 w-4" /> : <Trash2 className="h-4 w-4 text-red-600" />}
                           </button>
                         </div>
                       </td>

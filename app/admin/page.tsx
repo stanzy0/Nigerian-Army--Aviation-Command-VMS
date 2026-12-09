@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Users, Shield, Clock, UserCheck, Calendar, RefreshCw, AlertTriangle, Database, Activity, Mail, HardDrive, Monitor, Lock, QrCode, Printer, Bell } from 'lucide-react'
+import { Users, Shield, Clock, UserCheck, Calendar, RefreshCw, AlertTriangle, Database, Activity, Mail, HardDrive, Monitor, Lock, QrCode, Printer, Bell } from 'lucide-react'
 
 interface AdminDashboardData {
   stats: {
@@ -99,7 +100,7 @@ export default function AdminDashboardPage() {
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

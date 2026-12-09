@@ -1,11 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import PublicRegistrationWizard from '@/components/PublicRegistrationWizard'
 import Link from 'next/link'
 import Image from 'next/image'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2 } from 'lucide-react'
 
 export default function RegisterPage() {
   const [checking, setChecking] = useState(true)
@@ -30,7 +30,7 @@ export default function RegisterPage() {
           priority
         />
         <div className="absolute inset-0 z-10" />
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600 z-20" />
+        <NaacLoader className="h-8 w-8 text-blue-600 z-20" />
       </div>
     )
   }

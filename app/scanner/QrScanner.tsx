@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
-import { Loader2, Camera, StopCircle, RefreshCw, QrCode } from 'lucide-react'
+import { Camera, StopCircle, RefreshCw, QrCode } from 'lucide-react'
 import { Html5Qrcode } from 'html5-qrcode'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { parseQrPayload } from '@/lib/qr-parser'
@@ -384,7 +385,7 @@ export default function QrScanner() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }

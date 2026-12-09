@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Search, CheckCircle2, XCircle, Clock, AlertTriangle, UserCheck, QrCode, Badge } from 'lucide-react'
+import { Search, CheckCircle2, XCircle, Clock, AlertTriangle, UserCheck, QrCode, Badge } from 'lucide-react'
 import { generateVisitQRCode } from '@/lib/qrcode'
 import type { Visit } from '@/lib/types/visit'
 
@@ -234,7 +235,7 @@ export default function GateCheckInPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -374,7 +375,7 @@ export default function GateCheckInPage() {
                   Back
                 </button>
                 <button onClick={handleDeny} disabled={processing || !denialReason} className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50 min-h-[44px]">
-                  {processing && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {processing && <NaacLoader className="h-4 w-4" />}
                   Confirm Deny
                 </button>
               </div>

@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { getCurrentUser } from '@/lib/auth-client'
 import { getBadges, reprintBadge, cancelBadge } from '@/lib/client/badges'
 import { printBadgeWindow } from '@/lib/badge/badge-print'
-import { Loader2, Printer, Download, Eye, Shield } from 'lucide-react'
+import { Printer, Download, Eye, Shield } from 'lucide-react'
 import jsPDF from 'jspdf'
 import html2canvas from 'html2canvas'
 import BadgeLayout from '@/components/BadgeLayout'
@@ -180,7 +181,7 @@ export default function AdminBadgesPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
-import { Loader2, Lock, CheckCircle2 } from 'lucide-react'
+import { Lock, CheckCircle2 } from 'lucide-react'
 
 const PASSWORD_MIN_LENGTH = 8
 
@@ -235,7 +236,7 @@ export default function ChangePasswordPage() {
             disabled={loading}
             className="flex w-full justify-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Update Password'}
+            {loading ? <NaacLoader className="h-4 w-4" /> : 'Update Password'}
           </button>
         </form>
       </div>

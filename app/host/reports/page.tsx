@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Download, FileText, Users, Clock, TrendingUp } from 'lucide-react'
+import { Download, FileText, Users, Clock, TrendingUp } from 'lucide-react'
 
 interface HostReport {
   monthlyVisitors: number
@@ -183,7 +184,7 @@ export default function HostReportsPage() {
 
         {loading ? (
           <div className="flex items-center justify-center p-12">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <NaacLoader className="h-8 w-8 text-blue-600" />
           </div>
         ) : report ? (
           <>

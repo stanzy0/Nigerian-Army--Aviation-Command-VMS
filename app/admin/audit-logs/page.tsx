@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import { AuditLogEntry } from '@/lib/types/admin'
-import { Loader2, Search, Download, RefreshCw, FileText, Filter, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Search, Download, RefreshCw, FileText, Filter, ChevronLeft, ChevronRight } from 'lucide-react'
 
 const PAGE_SIZE = 50
 
@@ -267,7 +268,7 @@ export default function AdminAuditLogsPage() {
 
           {loading && (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <NaacLoader className="h-8 w-8 text-blue-600" />
             </div>
           )}
 

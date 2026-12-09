@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
@@ -8,7 +9,7 @@ import {
   LineChart, Line,
 } from 'recharts'
 import {
-  Loader2, RefreshCw, Download, Shield, Database, HardDrive, Cog,
+  RefreshCw, Download, Shield, Database, HardDrive, Cog,
   Activity, AlertTriangle, CheckCircle, XCircle, Server, Clock,
   GitBranch, Package, FileDown, Settings, Monitor,
 } from 'lucide-react'
@@ -101,7 +102,7 @@ export default function DeploymentDashboardPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -109,7 +110,7 @@ export default function DeploymentDashboardPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0B0F08] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

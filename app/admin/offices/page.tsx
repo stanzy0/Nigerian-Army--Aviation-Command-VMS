@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import { Office } from '@/lib/types/admin'
-import { Loader2, Plus, Edit, Trash2, X, Save, MapPin, Search, RefreshCw } from 'lucide-react'
+import { Plus, Edit, Trash2, X, Save, MapPin, Search, RefreshCw } from 'lucide-react'
 
 const initialFormData = {
   name: '',
@@ -274,7 +275,7 @@ export default function AdminOfficesPage() {
 
           {loading && (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <NaacLoader className="h-8 w-8 text-blue-600" />
             </div>
           )}
         </div>
@@ -355,7 +356,7 @@ export default function AdminOfficesPage() {
               <div className="border-t border-[rgba(85,107,47,0.35)] p-4 flex justify-end gap-2">
                 <button type="button" onClick={() => setModalOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-[#9A9F87] hover:bg-[#4B5320]/10">Cancel</button>
                 <button type="submit" disabled={submitting} className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50">
-                  {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {submitting ? <NaacLoader className="h-4 w-4" /> : <Save className="h-4 w-4" />}
                   {editingOffice ? 'Update Office' : 'Create Office'}
                 </button>
               </div>

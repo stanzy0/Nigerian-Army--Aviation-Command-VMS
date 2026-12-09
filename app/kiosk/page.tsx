@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import type { Html5Qrcode } from 'html5-qrcode'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, CheckCircle2, XCircle, Search, QrCode, Keyboard, Clock, MapPin, UserCheck, Printer, ShieldCheck, AlertCircle, ChevronRight, Home, Settings, Camera, X } from 'lucide-react'
+import { CheckCircle2, XCircle, Search, QrCode, Keyboard, Clock, MapPin, UserCheck, Printer, ShieldCheck, AlertCircle, ChevronRight, Home, Settings, Camera, X } from 'lucide-react'
 import { logAuditAction } from '@/lib/client/audit'
 import { printBadgeWindow } from '@/lib/badge/badge-print'
 import { createBadge } from '@/lib/client/badges'
@@ -436,7 +437,7 @@ export default function KioskPage() {
               disabled={loading || !registrationNumber.trim()}
               className={`${TOUCH} w-full bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-300`}
             >
-              {loading ? <Loader2 className="h-6 w-6 animate-spin" /> : 'Look Up'}
+              {loading ? <NaacLoader className="h-6 w-6" /> : 'Look Up'}
             </button>
           </div>
           <button
@@ -469,7 +470,7 @@ export default function KioskPage() {
 
             {loading && (
               <div className="flex justify-center py-8">
-                <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+                <NaacLoader className="h-8 w-8 text-blue-600" />
               </div>
             )}
 
@@ -605,7 +606,7 @@ export default function KioskPage() {
                     disabled={checkingIn || visit.status === 'checked_in'}
                     className={`${TOUCH} flex-1 bg-green-600 text-white hover:bg-green-700 disabled:bg-gray-300 flex items-center justify-center gap-2`}
                   >
-                    {checkingIn ? <Loader2 className="h-6 w-6 animate-spin" /> : <CheckCircle2 className="h-6 w-6" />}
+                    {checkingIn ? <NaacLoader className="h-6 w-6" /> : <CheckCircle2 className="h-6 w-6" />}
                     Confirm Identity & Check In
                   </button>
                   <button
@@ -623,7 +624,7 @@ export default function KioskPage() {
 
       {screen === 'processing' && (
         <div className="flex flex-col items-center justify-center min-h-screen p-6">
-          <Loader2 className="h-16 w-16 animate-spin text-blue-600 mb-6" />
+          <NaacLoader className="h-16 w-16 text-blue-600 mb-6" />
           <h2 className="text-2xl font-bold text-[#F5F5DC]">Processing Check-In...</h2>
           <p className="text-[#9A9F87] mt-2">Please wait</p>
         </div>

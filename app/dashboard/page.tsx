@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import { isDemoMode } from '@/lib/demo'
@@ -30,7 +31,6 @@ import {
   CheckCircle,
   CheckCircle2,
   Search,
-  Loader2,
   UserPlus,
   Bell,
   Car,
@@ -727,7 +727,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
         <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}>
-          <Loader2 className="h-8 w-8 text-primary" />
+          <NaacLoader className="h-8 w-8 text-primary" />
         </motion.div>
       </div>
     )

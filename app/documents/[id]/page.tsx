@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { useParams } from 'next/navigation'
 import Link from 'next/link'
@@ -188,7 +189,7 @@ export default function DocumentDetailPage() {
   if (loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <div className="h-8 w-8 animate-spin rounded-full border-4 border-blue-600 border-t-transparent" />
+        <NaacLoader className="h-8 w-8" />
       </div>
     )
   }
@@ -306,7 +307,7 @@ export default function DocumentDetailPage() {
                       disabled={actionLoading}
                       className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
                     >
-                      {actionLoading ? <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" /> : <CheckCircle className="h-4 w-4" />}
+                      {actionLoading ? <NaacLoader className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                       Approve
                     </button>
                   )}

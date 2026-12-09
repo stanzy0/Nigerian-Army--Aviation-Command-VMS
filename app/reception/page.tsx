@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Users, UserCheck, Clock, AlertTriangle, ShieldAlert, Printer, Search, Plus, Phone, UserPlus, LogOut, Lock, Siren, FileText, BadgeCheck, CalendarDays, RefreshCw, X, Check, ChevronDown, Maximize2, Minimize2, Bell, Activity, Timer } from 'lucide-react'
+import { Users, UserCheck, Clock, AlertTriangle, ShieldAlert, Printer, Search, Plus, Phone, UserPlus, LogOut, Lock, Siren, FileText, BadgeCheck, CalendarDays, RefreshCw, X, Check, ChevronDown, Maximize2, Minimize2, Bell, Activity, Timer } from 'lucide-react'
 
 type VisitStatus = 'pending' | 'approved' | 'rejected' | 'checked_in' | 'checked_out'
 type AlertSeverity = 'Critical' | 'High' | 'Medium' | 'Low'
@@ -364,7 +365,7 @@ export default function ReceptionPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

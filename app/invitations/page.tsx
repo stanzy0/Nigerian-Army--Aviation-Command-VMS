@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
-import { Search, Loader2, CheckCircle, XCircle, RefreshCw, Mail, Eye } from 'lucide-react'
+import { Search, CheckCircle, XCircle, RefreshCw, Mail, Eye } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import { VisitorInvitation, getInvitationsByHost, getAllInvitations, approveInvitation, rejectInvitation, cancelInvitation } from '@/lib/client/invitations'
 import InvitationStatusCard from '@/components/InvitationStatusCard'
@@ -163,7 +164,7 @@ export default function InvitationsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -242,7 +243,7 @@ export default function InvitationsPage() {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+                <NaacLoader className="h-6 w-6 text-blue-600" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">

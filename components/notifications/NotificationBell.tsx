@@ -12,9 +12,12 @@ export default function NotificationBell() {
   return (
     <>
       <button
-        onClick={() => setIsOpen(true)}
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
         className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors"
         aria-label="Notifications"
+        aria-haspopup="dialog"
+        aria-expanded={isOpen}
       >
         <Bell className="h-5 w-5 text-gray-700" />
         {unreadCount > 0 && (

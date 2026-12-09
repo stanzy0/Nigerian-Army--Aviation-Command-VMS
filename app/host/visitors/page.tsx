@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Search, CheckCircle, XCircle, Eye, UserCheck, Clock } from 'lucide-react'
+import { Search, CheckCircle, XCircle, Eye, UserCheck, Clock } from 'lucide-react'
 
 interface Visitor {
   id: string
@@ -272,7 +273,7 @@ export default function HostVisitorsPage() {
                               disabled={actionLoading === visit.id}
                               className="inline-flex items-center gap-1 rounded-lg bg-green-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-700 disabled:opacity-50"
                             >
-                              {actionLoading === visit.id ? <Loader2 className="h-3 w-3 animate-spin" /> : <CheckCircle className="h-3 w-3" />}
+                              {actionLoading === visit.id ? <NaacLoader className="h-3 w-3" /> : <CheckCircle className="h-3 w-3" />}
                               Approve
                             </button>
                             <button
@@ -323,7 +324,7 @@ export default function HostVisitorsPage() {
           )}
           {loading && (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <NaacLoader className="h-8 w-8 text-blue-600" />
             </div>
           )}
         </div>

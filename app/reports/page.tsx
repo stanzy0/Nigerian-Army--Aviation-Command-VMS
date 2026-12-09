@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, BarChart3, TrendingUp, Users, Calendar, Clock, CheckCircle2, XCircle, AlertTriangle, Printer, LogOut } from 'lucide-react'
+import { BarChart3, TrendingUp, Users, Calendar, Clock, CheckCircle2, XCircle, AlertTriangle, Printer, LogOut } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { logAuditAction } from '@/lib/client/audit'
 import {
@@ -329,7 +330,7 @@ export default function ReportsDashboardPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }

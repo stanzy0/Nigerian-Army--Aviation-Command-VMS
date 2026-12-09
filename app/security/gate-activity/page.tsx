@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, ShieldAlert, Users, Clock } from 'lucide-react'
+import { ShieldAlert, Users, Clock } from 'lucide-react'
 
 export default function GateActivityPage() {
   const [loading, setLoading] = useState(true)
@@ -33,7 +34,7 @@ export default function GateActivityPage() {
   if (authChecking || loading) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

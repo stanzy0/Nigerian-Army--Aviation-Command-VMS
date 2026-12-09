@@ -1,12 +1,13 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend,
 } from 'recharts'
-import { Loader2, RefreshCw, TrendingUp, Clock, Zap, Activity, Timer, Database, Users, Printer, FileText } from 'lucide-react'
+import { RefreshCw, TrendingUp, Clock, Zap, Activity, Timer, Database, Users, Printer, FileText } from 'lucide-react'
 
 interface PerformanceMetric {
   id: string
@@ -77,7 +78,7 @@ export default function PerformancePage() {
   if (authChecking) {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }
@@ -85,7 +86,7 @@ export default function PerformancePage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-[#0B0F08] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <NaacLoader className="h-8 w-8 text-blue-600" />
       </div>
     )
   }

@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
@@ -9,7 +10,7 @@ import { getAuthHeaders } from '@/lib/client/api'
 import { getCiEmployees, getDirectors, getCommanders } from '@/lib/client/employees'
 import type { Employee } from '@/lib/types/employee'
 import SearchableCombobox from '@/components/ui/SearchableCombobox'
-import { Edit, Plus, ShieldCheck, Trash2, Users, UserCheck, UserRound, X, Loader2, Key } from 'lucide-react'
+import { Edit, Plus, ShieldCheck, Trash2, Users, UserCheck, UserRound, X, Key } from 'lucide-react'
 import PremiumSidebar from '@/components/dashboard/premium/PremiumSidebar'
 import PremiumHeader from '@/components/dashboard/premium/PremiumHeader'
 import PremiumStatCard from '@/components/dashboard/premium/PremiumStatCard'
@@ -426,7 +427,7 @@ export default function UsersPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -533,7 +534,7 @@ export default function UsersPage() {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
+                <NaacLoader className="h-6 w-6 text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -830,7 +831,7 @@ export default function UsersPage() {
                       disabled={submitting}
                       className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] focus:outline-none focus:ring-2 focus:ring-[#176B35]/40 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {submitting && <NaacLoader className="h-4 w-4" />}
                       {editingUser ? 'Update User' : 'Create User'}
                     </button>
                   </div>
@@ -873,7 +874,7 @@ export default function UsersPage() {
               <div className="flex justify-end gap-2 border-t border-gray-200 pt-4">
                 <button type="button" onClick={() => { setResetPasswordUser(null); setResetNewPassword(''); setResetConfirmed(false) }} className="min-h-11 rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 transition-colors hover:bg-gray-50">Cancel</button>
                 <button type="submit" disabled={resetSubmitting || !resetConfirmed} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] disabled:cursor-not-allowed disabled:opacity-50">
-                  {resetSubmitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Key className="h-4 w-4" />}
+                  {resetSubmitting ? <NaacLoader className="h-4 w-4" /> : <Key className="h-4 w-4" />}
                   Reset Password
                 </button>
               </div>

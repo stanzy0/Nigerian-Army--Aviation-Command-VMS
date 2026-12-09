@@ -1,8 +1,9 @@
  'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
-import { Loader2, ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { detailsToText, detailsToRole, formatDetailsDisplay } from '@/lib/audit/details'
 import PremiumPageShell from '@/components/dashboard/premium/PremiumPageShell'
@@ -150,7 +151,7 @@ export default function AuditLogsPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -243,7 +244,7 @@ export default function AuditLogsPage() {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
+                <NaacLoader className="h-6 w-6 text-[#0B3D20]" />
               </div>
             ) : (
               <div>

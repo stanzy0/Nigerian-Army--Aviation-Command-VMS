@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { motion } from 'framer-motion'
-import { Users, Clock, UserCheck, LogIn, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText, QrCode, Loader2 } from 'lucide-react'
+import { Users, Clock, UserCheck, LogIn, LogOut, CheckCircle, XCircle, AlertTriangle, ShieldAlert, Eye, Printer, BadgeCheck, BadgeMinus, FileText, QrCode } from 'lucide-react'
 import { NaacStatusButton } from '@/components/ui/naac-status-button'
 import { fadeIn, staggerContainer } from '@/lib/animations/variants'
 
@@ -234,7 +235,7 @@ export default function RecentVisitorsTable({
                           aria-label={`Check in ${visitor.full_name}`}
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-[#0B3D20] px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-[#124526] disabled:opacity-50"
                         >
-                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogIn className="h-3.5 w-3.5" />}
+                          {isSubmitting === visitor.id ? <NaacLoader className="h-3.5 w-3.5" /> : <LogIn className="h-3.5 w-3.5" />}
                           Check In
                         </motion.button>
                       )}
@@ -247,7 +248,7 @@ export default function RecentVisitorsTable({
                           aria-label={`Check out ${visitor.full_name}`}
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-gray-700 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-gray-800 disabled:opacity-50"
                         >
-                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <LogOut className="h-3.5 w-3.5" />}
+                          {isSubmitting === visitor.id ? <NaacLoader className="h-3.5 w-3.5" /> : <LogOut className="h-3.5 w-3.5" />}
                           Check Out
                         </motion.button>
                       )}
@@ -260,7 +261,7 @@ export default function RecentVisitorsTable({
                           aria-label={`Generate badge for ${visitor.full_name}`}
                           className="inline-flex min-h-9 items-center gap-1.5 rounded-lg bg-amber-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-amber-700 disabled:opacity-50"
                         >
-                          {isSubmitting === visitor.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <QrCode className="h-3.5 w-3.5" />}
+                          {isSubmitting === visitor.id ? <NaacLoader className="h-3.5 w-3.5" /> : <QrCode className="h-3.5 w-3.5" />}
                           Generate Badge
                         </motion.button>
                       )}

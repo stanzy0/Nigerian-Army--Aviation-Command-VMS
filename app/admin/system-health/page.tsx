@@ -1,10 +1,11 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
 import { SystemHealthDetailed } from '@/lib/types/admin'
-import { Loader2, RefreshCw, Database, Activity, HardDrive, Mail, QrCode, Printer, Bell } from 'lucide-react'
+import { RefreshCw, Database, Activity, HardDrive, Mail, QrCode, Printer, Bell } from 'lucide-react'
 
 const SERVICE_ICONS: Record<string, React.ElementType> = {
   Supabase: Database,
@@ -122,7 +123,7 @@ export default function AdminSystemHealthPage() {
             disabled={refreshing || loading}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50 transition-colors"
           >
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {refreshing ? <NaacLoader className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             Refresh
           </button>
         </div>
@@ -135,7 +136,7 @@ export default function AdminSystemHealthPage() {
 
         {loading ? (
           <div className="flex items-center justify-center p-12">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <NaacLoader className="h-8 w-8 text-blue-600" />
           </div>
         ) : (
           <>

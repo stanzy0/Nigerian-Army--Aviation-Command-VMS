@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
 import Link from 'next/link'
-import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, Mail } from 'lucide-react'
+import { AlertCircle, ArrowLeft, CheckCircle2, Mail } from 'lucide-react'
 import RecoveryPageCard from '@/components/auth/RecoveryPageCard'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
@@ -113,7 +114,7 @@ export default function ForgotPasswordPage() {
         >
           {loading ? (
             <>
-              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <NaacLoader aria-hidden="true" className="h-4 w-4" />
               Sending reset link...
             </>
           ) : (

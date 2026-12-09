@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useRef } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
-import { Users, Building2, MapPin, BriefcaseBusiness, Plus, Edit, Trash2, X, Loader2 } from 'lucide-react'
+import { Users, Building2, MapPin, BriefcaseBusiness, Plus, Edit, Trash2, X } from 'lucide-react'
 import type { Employee, EmployeeFormData, Department, Position, OfficeLocation } from '@/lib/types/employee'
 import { getCurrentUser, PERMISSIONS, type UserRole } from '@/lib/auth-client'
 import { getEmployees, createEmployee, updateEmployee, deleteEmployee, getLookups, uploadEmployeePhoto } from '@/lib/client/employees'
@@ -284,7 +285,7 @@ export default function EmployeesPage() {
   if (authChecking) {
     return (
       <div className="flex h-screen items-center justify-center bg-dashboard-bg">
-        <Loader2 className="h-8 w-8 animate-spin text-[#F59E0B]" />
+        <NaacLoader className="h-8 w-8 text-[#F59E0B]" />
       </div>
     )
   }
@@ -370,7 +371,7 @@ export default function EmployeesPage() {
           <div className="overflow-x-auto">
             {loading ? (
               <div className="flex items-center justify-center py-12">
-                <Loader2 className="h-6 w-6 animate-spin text-[#0B3D20]" />
+                <NaacLoader className="h-6 w-6 text-[#0B3D20]" />
               </div>
             ) : (
               <table className="w-full text-left text-sm">
@@ -603,7 +604,7 @@ export default function EmployeesPage() {
                     disabled={submitting}
                     className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] focus:outline-none focus:ring-2 focus:ring-[#176B35]/40 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {submitting && <NaacLoader className="h-4 w-4" />}
                     {editingEmployee ? 'Update' : 'Add'}
                   </button>
                 </div>

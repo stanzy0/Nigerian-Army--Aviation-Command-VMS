@@ -1,11 +1,12 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useMemo } from 'react'
 import { supabase } from '@/lib/supabase'
 import { logAuditAction } from '@/lib/client/audit'
 import { getAuthHeaders } from '@/lib/client/api'
 import { generateVisitQRCode } from '@/lib/qrcode'
-import { Loader2, Edit, ArrowLeft, X, Upload, Trash2 } from 'lucide-react'
+import { Edit, ArrowLeft, X, Upload, Trash2 } from 'lucide-react'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
 import { VisitorDocument } from '@/lib/types/document'
 import DocumentPreview from '@/components/documents/DocumentPreview'
@@ -466,7 +467,7 @@ export default function VisitorDetailsPage({ params }: { params: Promise<{ id: s
     return (
       <div className="flex h-screen bg-dashboard-bg items-center justify-center">
         <motion.div animate={{ rotate: 360 }} transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}>
-          <Loader2 className="h-8 w-8 text-primary" />
+          <NaacLoader className="h-8 w-8 text-primary" />
         </motion.div>
       </div>
     )
@@ -616,7 +617,7 @@ export default function VisitorDetailsPage({ params }: { params: Promise<{ id: s
               <div className="flex-shrink-0 flex justify-end gap-3 p-4 border-t border-gray-200">
                 <button type="button" onClick={() => setEditModalOpen(false)} className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors">Cancel</button>
                 <button type="submit" disabled={editSubmitting} className="inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white hover:bg-primary-hover disabled:opacity-50 transition-colors">
-                  {editSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {editSubmitting && <NaacLoader className="h-4 w-4" />}
                   Save
                 </button>
               </div>

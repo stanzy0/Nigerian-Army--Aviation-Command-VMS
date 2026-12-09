@@ -1,8 +1,9 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import { Loader2, CheckCircle2, XCircle, Clock, ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react'
+import { CheckCircle2, XCircle, Clock, ShieldCheck, AlertTriangle, RefreshCw } from 'lucide-react'
 import type { BadgeVerificationResponse, VerificationResult } from '@/lib/types/badge-scan'
 
 const STATUS_STYLES: Record<VerificationResult, { bg: string; text: string; icon: React.ComponentType<{ className?: string }> }> = {
@@ -59,7 +60,7 @@ export default function BadgeVerifyPage() {
     return (
       <div className="flex h-screen bg-gray-50 items-center justify-center">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-blue-600 mx-auto mb-4" />
+          <NaacLoader className="h-12 w-12 text-blue-600 mx-auto mb-4" />
           <p className="text-gray-600">Verifying badge...</p>
         </div>
       </div>
@@ -165,7 +166,7 @@ export default function BadgeVerifyPage() {
             disabled={refreshing}
             className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-6 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {refreshing ? <NaacLoader className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             Refresh
           </button>
         </div>

@@ -217,7 +217,7 @@ export default function PremiumHeader({
               className="inline-flex items-center gap-2 rounded-xl border border-[rgba(85,107,47,0.35)] bg-[#0B0F08] px-4 py-2 text-sm font-medium text-[#F5F5DC] hover:bg-[#4B5320]/10 hover:border-[#C8A646]/40 disabled:opacity-50 transition-all focus:outline-none focus:ring-2 focus:ring-[#C8A646]/50"
             >
               {exporting ? (
-                <RefreshCw className="h-4 w-4 animate-spin" />
+                <RefreshCw className="h-4 w-4" />
               ) : (
                 <Download className="h-4 w-4" />
               )}

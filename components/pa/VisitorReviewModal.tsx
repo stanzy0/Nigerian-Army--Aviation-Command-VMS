@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
-import { X, Mail, Phone, Building2, User, MapPin, Calendar, Clock, FileText, CheckCircle, XCircle, Loader2, UserCheck, LogOut } from 'lucide-react'
+import { X, Mail, Phone, Building2, User, MapPin, Calendar, Clock, FileText, CheckCircle, XCircle, UserCheck, LogOut } from 'lucide-react'
 
 interface VisitorDoc {
   id: string
@@ -223,7 +224,7 @@ export default function VisitorReviewModal({ visitId, hostLabel, paRole, onClose
 
         {loading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <NaacLoader className="h-8 w-8 text-blue-600" />
           </div>
         )}
 
@@ -312,7 +313,7 @@ export default function VisitorReviewModal({ visitId, hostLabel, paRole, onClose
                     disabled={action === 'approve'}
                     className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-60"
                   >
-                    {action === 'approve' ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+                    {action === 'approve' ? <NaacLoader className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
                     Approve
                   </button>
                   <button
@@ -345,7 +346,7 @@ export default function VisitorReviewModal({ visitId, hostLabel, paRole, onClose
                     disabled={action === 'reject'}
                     className="inline-flex items-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-60"
                   >
-                    {action === 'reject' ? <Loader2 className="h-4 w-4 animate-spin" /> : <XCircle className="h-4 w-4" />}
+                    {action === 'reject' ? <NaacLoader className="h-4 w-4" /> : <XCircle className="h-4 w-4" />}
                     Confirm Reject
                   </button>
                   <button
@@ -365,7 +366,7 @@ export default function VisitorReviewModal({ visitId, hostLabel, paRole, onClose
                   disabled={action === 'check_in'}
                   className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
                 >
-                  {action === 'check_in' ? <Loader2 className="h-4 w-4 animate-spin" /> : <UserCheck className="h-4 w-4" />}
+                  {action === 'check_in' ? <NaacLoader className="h-4 w-4" /> : <UserCheck className="h-4 w-4" />}
                   Check In
                 </button>
               </div>
@@ -383,7 +384,7 @@ export default function VisitorReviewModal({ visitId, hostLabel, paRole, onClose
                   disabled={action === 'check_out'}
                   className="inline-flex items-center gap-2 rounded-lg bg-purple-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-purple-700 disabled:opacity-60"
                 >
-                  {action === 'check_out' ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+                  {action === 'check_out' ? <NaacLoader className="h-4 w-4" /> : <LogOut className="h-4 w-4" />}
                   Check Out
                 </button>
               </div>

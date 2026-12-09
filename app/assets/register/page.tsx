@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, PERMISSIONS } from '@/lib/auth-client'
-import { Loader2, Plus, X } from 'lucide-react'
+import { Plus, X } from 'lucide-react'
 import type { PropertyFormData } from '@/lib/types/property'
 import { PROPERTY_CATEGORIES, PROPERTY_CONDITIONS } from '@/lib/types/property'
 
@@ -233,7 +234,7 @@ export default function RegisterPropertyPage() {
 
         <div className="flex gap-3 pt-4">
           <button type="submit" disabled={loading} className="flex-1 px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 flex items-center justify-center gap-2">
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+            {loading && <NaacLoader className="h-4 w-4" />}
             Register Property
           </button>
           <button type="button" onClick={() => window.location.href = '/assets'} className="px-6 py-2 bg-gray-100 text-[#9A9F87] rounded-lg hover:bg-gray-200">

@@ -1,7 +1,8 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState } from 'react'
-import { Loader2, CheckCircle, AlertCircle } from 'lucide-react'
+import { CheckCircle, AlertCircle } from 'lucide-react'
 
 interface Invitation {
   id: string
@@ -272,7 +273,7 @@ export default function PublicRegistrationForm({ invitation }: PublicRegistratio
           disabled={loading}
           className="inline-flex items-center gap-2 rounded-lg bg-[#0B3D91] px-6 py-3 text-sm font-semibold text-white shadow-md shadow-[#0B3D91]/20 hover:shadow-lg hover:shadow-[#0B3D91]/30 hover:scale-105 active:scale-95 disabled:opacity-50 disabled:hover:scale-100 transition-all duration-200"
         >
-          {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
+          {loading ? <NaacLoader className="h-4 w-4" /> : <CheckCircle className="h-4 w-4" />}
           Submit Registration
         </button>
       </div>

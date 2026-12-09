@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { motion } from 'framer-motion'
 import { LucideIcon } from 'lucide-react'
 
@@ -31,7 +32,7 @@ export default function ChartCard({ title, subtitle, icon: Icon, children, loadi
       </div>
       {loading ? (
         <div className="flex items-center justify-center h-[250px]">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <NaacLoader className="h-8 w-8" />
         </div>
       ) : (
         children

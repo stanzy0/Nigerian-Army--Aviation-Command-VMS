@@ -1,9 +1,10 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser } from '@/lib/auth-client'
-import { Loader2, Download, RefreshCw, AlertTriangle } from 'lucide-react'
+import { Download, RefreshCw, AlertTriangle } from 'lucide-react'
 
 interface BackupRecord {
   id: string
@@ -136,7 +137,7 @@ export default function AdminBackupPage() {
             disabled={creating}
             className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
           >
-            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+            {creating ? <NaacLoader className="h-4 w-4" /> : <RefreshCw className="h-4 w-4" />}
             Create Backup
           </button>
         </div>
@@ -192,7 +193,7 @@ export default function AdminBackupPage() {
                           title="Restore"
                         >
                           {restoring === backup.id ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
+                            <NaacLoader className="h-4 w-4" />
                           ) : (
                             <RefreshCw className="h-4 w-4" />
                           )}
@@ -212,7 +213,7 @@ export default function AdminBackupPage() {
           )}
           {loading && (
             <div className="flex items-center justify-center p-12">
-              <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+              <NaacLoader className="h-8 w-8 text-blue-600" />
             </div>
           )}
         </div>

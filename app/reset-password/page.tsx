@@ -1,5 +1,6 @@
 'use client'
 
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import {
@@ -8,7 +9,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  Loader2,
   Lock,
 } from 'lucide-react'
 import RecoveryPageCard from '@/components/auth/RecoveryPageCard'
@@ -237,7 +237,7 @@ export default function ResetPasswordPage() {
         >
           {loading ? (
             <>
-              <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+              <NaacLoader aria-hidden="true" className="h-4 w-4" />
               Updating password...
             </>
           ) : (

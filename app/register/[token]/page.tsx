@@ -1,3 +1,4 @@
+import { NaacLoader } from '@/components/ui/naac-loader'
 import { Suspense } from 'react'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
@@ -40,7 +41,7 @@ export default async function RegisterPage({ params }: PageProps) {
           <p className="text-sm text-gray-500 mt-1">Armed Forces Command and Staff College · Kaduna, Nigeria</p>
         </div>
 
-        <Suspense fallback={<div className="flex justify-center py-12"><div className="h-8 w-8 animate-spin rounded-full border-4 border-[#0B3D91] border-t-transparent" /></div>}>
+        <Suspense fallback={<div className="flex justify-center py-12"><NaacLoader className="h-8 w-8" /></div>}>
           <PublicRegistrationForm invitation={invitation} />
         </Suspense>
       </div>
