@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useRef, useState, useCallback, Re
 import { useRouter } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
 import { isDemoMode } from '@/lib/demo'
+import { shouldRedirectToLoginAfterLogout } from '@/lib/auth/session-redirect'
 import {
   INACTIVITY_TIMEOUT_MS,
   WARNING_MS,
@@ -108,7 +109,7 @@ export function SessionTimeoutProvider({ children }: SessionTimeoutProviderProps
     }
 
     // Redirect to login - a full-page navigation is sufficient
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && shouldRedirectToLoginAfterLogout(window.location.pathname)) {
       window.location.href = '/login'
     }
   }, [supabase, clearTimers])
