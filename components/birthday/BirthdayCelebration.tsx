@@ -1,8 +1,13 @@
 'use client'
 
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { Cake, Volume2, VolumeX, Play, Pause } from 'lucide-react'
+import { Volume2, VolumeX, Play, Pause } from 'lucide-react'
 import { BirthdayCard } from './BirthdayCard'
+import {
+  getDailyBirthdaySubtitle,
+  getDailySingleBirthdayGreeting,
+  getDayOfYear,
+} from './birthdayMessages'
 
 interface BirthdayEmployee {
   id: string
@@ -15,10 +20,35 @@ interface BirthdayCelebrationProps {
   refreshIntervalMs?: number
 }
 
+function getBirthdayGridColumns(count: number): string {
+  if (count === 6) return 'lg:grid-cols-3'
+  if (count === 7 || count === 8) return 'lg:grid-cols-4'
+  if (count === 9 || count === 10) return 'lg:grid-cols-5'
+  if (count >= 11) return 'lg:grid-cols-6'
+  if (count === 5) return 'lg:grid-cols-5'
+  if (count === 4) return 'lg:grid-cols-4'
+  if (count === 3) return 'lg:grid-cols-3'
+  return 'lg:grid-cols-2'
+}
+
+function isBirthdayEmployee(value: unknown): value is BirthdayEmployee {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'full_name' in value &&
+    typeof value.full_name === 'string' &&
+    'department' in value &&
+    typeof value.department === 'string' &&
+    'photo_url' in value &&
+    (typeof value.photo_url === 'string' || value.photo_url === null)
+  )
+}
+
 export function BirthdayCelebration({ refreshIntervalMs = 3600000 }: BirthdayCelebrationProps) {
   const [birthdays, setBirthdays] = useState<BirthdayEmployee[]>([])
-  const [loading, setLoading] = useState(true)
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false)
+  const [dayOfYear, setDayOfYear] = useState<number | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const [isPlaying, setIsPlaying] = useState(false)
   const [isMuted, setIsMuted] = useState(false)
@@ -27,44 +57,46 @@ export function BirthdayCelebration({ refreshIntervalMs = 3600000 }: BirthdayCel
 
   const fetchBirthdays = useCallback(async () => {
     try {
-      setLoading(true)
       const res = await fetch('/api/employees/birthdays', {
         cache: 'no-store',
       })
       if (!res.ok) throw new Error('Failed to fetch birthdays')
       const json = await res.json()
-      if (json.success && Array.isArray(json.data)) {
-        setBirthdays(json.data)
+      if (json.success && Array.isArray(json.data) && json.data.every(isBirthdayEmployee)) {
+        return json.data
       } else {
         throw new Error(json.message || 'Invalid response')
       }
     } catch (err) {
       console.error('[BirthdayCelebration]', err)
-    } finally {
-      setLoading(false)
+      return null
     }
   }, [])
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
-    setPrefersReducedMotion(mediaQuery.matches)
-    const handler = () => setPrefersReducedMotion(mediaQuery.matches)
-    mediaQuery.addEventListener('change', handler)
-    return () => mediaQuery.removeEventListener('change', handler)
-  }, [])
+    let active = true
+    const refresh = async () => {
+      const data = await fetchBirthdays()
+      if (!active || data === null) return
 
-  useEffect(() => {
-    fetchBirthdays()
-  }, [fetchBirthdays])
+      setBirthdays(data)
+      setDayOfYear(getDayOfYear())
+      if (data.length === 0) {
+        setIsPlaying(false)
+        setIsMuted(false)
+        setAutoplayBlocked(false)
+      }
+    }
 
-  useEffect(() => {
-    const timer = setInterval(fetchBirthdays, refreshIntervalMs)
-    return () => clearInterval(timer)
+    void refresh()
+    const timer = setInterval(() => void refresh(), refreshIntervalMs)
+    return () => {
+      active = false
+      clearInterval(timer)
+    }
   }, [fetchBirthdays, refreshIntervalMs])
 
-  // Play the birthday song only while a birthday display is shown. A single
-  // audio instance is created per display; switching staff does not recreate it
-  // (hasBirthdays stays true), and cleanup stops/unloads it on close/unmount.
+  // Keep one audio instance while at least one birthday is displayed.
   useEffect(() => {
     if (!hasBirthdays) return
 
@@ -73,9 +105,6 @@ export function BirthdayCelebration({ refreshIntervalMs = 3600000 }: BirthdayCel
     audio.loop = true
     audio.preload = 'auto'
     audioRef.current = audio
-    setIsPlaying(false)
-    setIsMuted(false)
-    setAutoplayBlocked(false)
 
     const onPlay = () => setIsPlaying(true)
     const onPause = () => setIsPlaying(false)
@@ -84,7 +113,6 @@ export function BirthdayCelebration({ refreshIntervalMs = 3600000 }: BirthdayCel
     audio.addEventListener('pause', onPause)
     audio.addEventListener('ended', onEnded)
 
-    // Attempt autoplay; if the browser blocks it, reveal a manual Play control.
     const attempt = audio.play()
     if (attempt && typeof attempt.catch === 'function') {
       attempt
@@ -126,86 +154,99 @@ export function BirthdayCelebration({ refreshIntervalMs = 3600000 }: BirthdayCel
     setIsMuted(audio.muted)
   }, [])
 
-  if (birthdays.length === 0) return null
+  if (!hasBirthdays) return null
 
-  const cardCount = birthdays.length
+  const count = birthdays.length
+  const activeDayOfYear = dayOfYear ?? getDayOfYear()
+  const subtitle = getDailyBirthdaySubtitle(activeDayOfYear)
 
   return (
     <section
       id="birthday-celebration"
-      className="py-24 bg-[#0B0F08] relative overflow-hidden"
+      className="relative h-[100svh] overflow-hidden bg-[#f4f5f0]"
     >
-      {/* Decorative elements - subtle gold gradients */}
-      <div className="absolute inset-0" aria-hidden="true">
-        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#C8A646] to-transparent" />
-        <div className="absolute -top-32 -left-32 w-[600px] h-[600px] bg-[#4B5320]/6 rounded-full blur-[140px]" />
-        <div className="absolute -bottom-32 -right-32 w-[600px] h-[600px] bg-[#556B2F]/6 rounded-full blur-[140px]" />
-        <div className="absolute top-1/2 left-1/2 w-[700px] h-[700px] -translate-x-1/2 -translate-y-1/2 bg-gradient-to-tr from-[#C8A646]/4 via-transparent to-transparent rounded-full blur-[160px]" />
-      </div>
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#b08a2e]/70 to-transparent" aria-hidden="true" />
 
-      <div className="relative mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
-        {/* Centrally aligned header */}
-        <div className="text-center mb-16">
-          <div className="inline-flex items-center gap-3 px-6 py-3 rounded-full border border-[#C8A646]/30 bg-[rgba(200,166,70,0.12)] mb-7">
-            <Cake className="w-6 h-6 text-[#C8A646]" />
-            <span className="text-[12px] font-bold uppercase tracking-[0.25em] text-[#C8A646]">
-              BIRTHDAY GREETINGS
-            </span>
+      <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col px-4 pb-3 pt-16 sm:px-6 sm:pb-4 sm:pt-16">
+        <header className="flex shrink-0 flex-col gap-2.5 border-b border-[#dfe3da] pb-3 sm:flex-row sm:items-end sm:justify-between sm:gap-5 sm:pb-4">
+          <div className="min-w-0 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#dfe3da] bg-white px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#31563C] sm:text-xs">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#b08a2e]" aria-hidden="true" />
+              Celebrating our personnel
+            </div>
+            <h2 className="mt-1.5 text-[1.65rem] font-bold leading-tight tracking-tight text-[#12361f] sm:text-4xl">
+              Birthday greetings
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs leading-snug text-[#526254] sm:text-sm">
+              {subtitle}
+            </p>
           </div>
 
-          <h1 className="text-5xl font-bold text-[#F5F5DC] tracking-tight mb-5">
-            Best Wishes on Your Birthday!
-          </h1>
-
-          <p className="text-lg text-[#9A9F87] uppercase tracking-[0.15em] font-medium mb-4">
-            Recognising Our Personnel
-          </p>
-
-          <p className="text-base sm:text-lg text-[#C8A646]/90 font-medium">
-            Today, we extend our best wishes to our personnel celebrating a birthday{cardCount !== 1 ? 's' : '.'}
-          </p>
-
-          {/* Birthday song controls */}
-          <div className="mt-8 flex items-center justify-center gap-3">
+          <div className="flex shrink-0 items-center gap-2 sm:pb-1">
+            <span className="mr-1 text-xs font-medium text-[#526254] sm:text-sm">Birthday music</span>
             <button
               type="button"
               onClick={handleTogglePlay}
               aria-label={isPlaying ? 'Pause birthday song' : 'Play birthday song'}
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-full border border-[#C8A646]/40 bg-[rgba(200,166,70,0.12)] text-[#C8A646] text-sm font-medium hover:bg-[rgba(200,166,70,0.2)] transition-colors"
+              className="inline-flex min-h-11 items-center gap-2 rounded-full border border-[#dfe3da] bg-white px-3 text-xs font-semibold text-[#12361f] transition-colors hover:border-[#b08a2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b08a2e] focus-visible:ring-offset-2"
             >
-              {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isPlaying ? 'Pause' : autoplayBlocked ? 'Play Birthday Song' : 'Play'}</span>
+              {isPlaying ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+              <span>{isPlaying ? 'Pause' : autoplayBlocked ? 'Play song' : 'Play'}</span>
             </button>
             <button
               type="button"
               onClick={handleToggleMute}
               aria-label={isMuted ? 'Unmute birthday song' : 'Mute birthday song'}
-              className="inline-flex items-center justify-center h-10 w-10 rounded-full border border-[#C8A646]/40 bg-[rgba(200,166,70,0.12)] text-[#C8A646] hover:bg-[rgba(200,166,70,0.2)] transition-colors"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-[#dfe3da] bg-white text-[#12361f] transition-colors hover:border-[#b08a2e] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#b08a2e] focus-visible:ring-offset-2"
             >
-              {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+              {isMuted ? <VolumeX className="h-4 w-4" aria-hidden="true" /> : <Volume2 className="h-4 w-4" aria-hidden="true" />}
             </button>
           </div>
+        </header>
+
+        <div className="mt-2 flex shrink-0 items-center justify-between text-xs font-semibold text-[#31563c] sm:mt-3 sm:text-sm">
+          <p aria-live="polite">
+            {count} {count === 1 ? 'birthday' : 'birthdays'} today
+          </p>
+          <span className="h-px flex-1 bg-[#dfe3da] mx-3" aria-hidden="true" />
         </div>
 
-        {/* Employee birthday cards - horizontally centered, balanced layout */}
-        <div
-          className="flex flex-wrap justify-center gap-8 md:gap-10 lg:gap-12 items-start pb-10"
-          role="list"
-          aria-label="Birthday celebrants"
-        >
-          {birthdays.map((emp, index) => (
-            <div
-              key={emp.id}
-              className={`flex flex-col items-center max-w-[360px] ${!prefersReducedMotion ? `animate-vms-fade-in-up animation-delay-[${index * 0.15}s]` : ''}`}
-            >
-              <BirthdayCard
-                full_name={emp.full_name}
-                department={emp.department || '—'}
-                photo_url={emp.photo_url}
-              />
-            </div>
-          ))}
-        </div>
+        {count === 1 ? (
+          <div className="flex min-h-0 flex-1 items-center justify-center py-2">
+            <BirthdayCard
+              full_name={birthdays[0].full_name}
+              department={birthdays[0].department || '—'}
+              photo_url={birthdays[0].photo_url}
+              variant="feature"
+              greeting={getDailySingleBirthdayGreeting(activeDayOfYear)}
+            />
+          </div>
+        ) : (
+          <div
+            className={`mt-2 grid min-h-0 flex-1 auto-rows-fr grid-cols-2 justify-items-center gap-3 sm:mt-3 sm:gap-3.5 ${getBirthdayGridColumns(count)}`}
+            role="list"
+            aria-label="Birthday celebrants"
+            data-birthday-count={count}
+          >
+            {birthdays.map((employee, index) => (
+              <div
+                key={employee.id}
+                role="listitem"
+                className="flex min-h-0 w-full justify-center animate-vms-fade-in-up"
+                style={{ animationDelay: `${index * 70}ms` }}
+              >
+                <BirthdayCard
+                  full_name={employee.full_name}
+                  department={employee.department || '—'}
+                  photo_url={employee.photo_url}
+                  variant="portrait"
+                  compact={count >= 6}
+                  narrow={count >= 4}
+                />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </section>
   )
