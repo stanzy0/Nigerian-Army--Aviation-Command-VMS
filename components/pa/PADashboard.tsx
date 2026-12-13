@@ -5,6 +5,8 @@ import { useState, useEffect, useCallback, type ReactNode } from 'react'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, UserRole } from '@/lib/auth-client'
 import { useNotifications } from '@/contexts/NotificationContext'
+import Link from 'next/link'
+import { buildNotificationsHref } from '@/lib/notifications/navigation'
 import {
   Users,
   UserCheck,
@@ -660,9 +662,9 @@ export default function PADashboard({ paRole, title, hostTitle }: PADashboardPro
                   ))}
                 </div>
                 <div className="p-4 border-t border-gray-100">
-                  <a href="/notifications" className="text-sm text-blue-600 hover:text-blue-700 font-medium">
+                  <Link href={buildNotificationsHref(paRole === 'PA_TO_CI' ? '/pa-ci' : '/pa-director')} className="text-sm text-[#0B3D20] hover:text-[#176B35] font-medium">
                     View All Notifications
-                  </a>
+                  </Link>
                 </div>
               </SectionCard>
             )}

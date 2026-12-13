@@ -2,16 +2,21 @@
 
 import { NaacLoader } from '@/components/ui/naac-loader'
 import { useState, useEffect, useMemo } from 'react'
-import { RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react'
-import type { Notification, NotificationFilters } from '@/lib/types/notification'
+import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
+import { ArrowLeft, RefreshCcw, ChevronLeft, ChevronRight } from 'lucide-react'
+import type { NotificationFilters } from '@/lib/types/notification'
 import NotificationCard from '@/components/notifications/NotificationCard'
 import NotificationFiltersComponent from '@/components/notifications/NotificationFilters'
 import { useNotifications } from '@/contexts/NotificationContext'
+import { resolveNotificationReturnPath } from '@/lib/notifications/navigation'
 
 const ITEMS_PER_PAGE = 20
 
 export default function NotificationsClient() {
+  const searchParams = useSearchParams()
   const { notifications, loading, refresh, markAsRead, markAllAsRead, deleteNotification, clearRead } = useNotifications()
+  const returnTo = resolveNotificationReturnPath(searchParams.get('returnTo'))
   const [page, setPage] = useState(1)
   const [filters, setFilters] = useState<NotificationFilters>({
     search: '',
@@ -82,29 +87,39 @@ export default function NotificationsClient() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
-          <p className="text-sm text-gray-600">View and manage all notifications</p>
+    <div className="space-y-6 px-4 pb-8 pt-4 sm:px-6 sm:py-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 items-start gap-3">
+          <Link
+            href={returnTo}
+            replace
+            className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#124526] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Back
+          </Link>
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold text-gray-900">Notifications</h1>
+            <p className="text-sm text-gray-600">View and manage all notifications</p>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 sm:justify-end">
           <button
             onClick={refresh}
-            className="inline-flex items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 min-h-[52px]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
           >
             <RefreshCcw className="h-4 w-4" />
             Refresh
           </button>
           <button
             onClick={handleMarkAllAsRead}
-            className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 min-h-[52px]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2 text-sm font-medium text-white hover:bg-[#124526] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
           >
             Mark All Read
           </button>
           <button
             onClick={handleClearRead}
-            className="inline-flex items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 min-h-[52px]"
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-red-300 bg-white px-4 py-2 text-sm font-medium text-red-700 hover:bg-red-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
           >
             Clear Read
           </button>

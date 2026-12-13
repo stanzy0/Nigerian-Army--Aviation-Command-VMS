@@ -7,6 +7,7 @@ import { isDemoMode } from '@/lib/demo'
 import { getVisits } from '@/lib/demo/mockData'
 import { supabase } from '@/lib/supabase'
 import { getCurrentUser, UserRole } from '@/lib/auth-client'
+import { buildNotificationsHref, getCurrentRouteForNotificationReturn } from '@/lib/notifications/navigation'
 import { getAuthHeaders } from '@/lib/client/api'
 import { createBadge } from '@/lib/client/badges'
 import { logAuditAction } from '@/lib/client/audit'
@@ -912,7 +913,7 @@ const [pendingDocuments, setPendingDocuments] = useState<Array<{ id: string; vis
                   <motion.button
                     whileHover={{ scale: 1.05 }}
                     whileTap={{ scale: 0.95 }}
-                    onClick={() => router.push('/notifications')}
+                    onClick={() => router.push(buildNotificationsHref(getCurrentRouteForNotificationReturn()))}
                     aria-label="View all notifications"
                     className="text-xs font-medium text-primary hover:text-primary-hover transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50 rounded px-2 py-1"
                   >

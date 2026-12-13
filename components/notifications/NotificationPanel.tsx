@@ -6,6 +6,8 @@ import { useRouter } from 'next/navigation'
 import { X, Check, Trash2, CheckCheck } from 'lucide-react'
 import { useNotifications } from '@/contexts/NotificationContext'
 import { NaacLoader } from '@/components/ui/naac-loader'
+import { formatNotificationTime } from '@/lib/notifications/format-time'
+import { buildNotificationsHref, getCurrentRouteForNotificationReturn } from '@/lib/notifications/navigation'
 
 interface NotificationPanelProps {
   onClose: () => void
@@ -19,23 +21,6 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
 
   const displayedNotifications = showAll ? notifications : notifications.filter(n => !n.is_read)
   const unreadCount = notifications.filter(n => !n.is_read).length
-
-  const formatTime = (dateStr: string | null | undefined) => {
-    if (!dateStr) return '—'
-    const date = new Date(dateStr)
-    if (isNaN(date.getTime())) return '—'
-    const now = new Date()
-    const diff = now.getTime() - date.getTime()
-    const minutes = Math.floor(diff / 60000)
-    const hours = Math.floor(diff / 86400000)
-    const days = Math.floor(diff / 86400000)
-
-    if (minutes < 1) return 'Just now'
-    if (minutes < 60) return `${minutes}m ago`
-    if (hours < 24) return `${hours}h ago`
-    if (days < 7) return `${days}d ago`
-    return date.toLocaleDateString()
-  }
 
   const handleMarkAsRead = async (id: string) => {
     setActionLoading(true)
@@ -90,10 +75,10 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
             )}
             <button
               onClick={onClose}
-              className="rounded-lg p-2 hover:bg-gray-100"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-gray-300 bg-white text-gray-800 transition-colors hover:bg-gray-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
               aria-label="Close notifications"
             >
-              <X className="h-5 w-5" />
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -157,7 +142,7 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
                           {notification.title}
                         </p>
                         <span className="text-xs text-gray-500 flex-shrink-0">
-                          {formatTime(notification.created_at)}
+                          {formatNotificationTime(notification.created_at, 'compact')}
                         </span>
                       </div>
                       <p className={`text-sm mt-1 ${notification.is_read ? 'text-gray-500' : 'text-gray-700'}`}>
@@ -193,8 +178,12 @@ export default function NotificationPanel({ onClose }: NotificationPanelProps) {
 
         <div className="shrink-0 border-t bg-white p-4">
           <button
-            onClick={() => { router.push('/notifications') }}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 min-h-[52px]"
+            onClick={() => {
+              const href = buildNotificationsHref(getCurrentRouteForNotificationReturn())
+              onClose()
+              router.push(href)
+            }}
+            className="w-full inline-flex min-h-[52px] items-center justify-center gap-2 rounded-lg bg-[#0B3D20] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#124526] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B] focus-visible:ring-offset-2"
           >
             View All Notifications
           </button>

@@ -2,6 +2,7 @@
 
 import { Check, Trash2 } from 'lucide-react'
 import type { Notification } from '@/lib/types/notification'
+import { formatNotificationTime } from '@/lib/notifications/format-time'
 
 interface NotificationCardProps {
   notification: Notification
@@ -37,23 +38,6 @@ export default function NotificationCard({ notification, onMarkAsRead, onDelete 
     }
   }
 
-  const formatTime = (dateStr: string | null | undefined) => {
-    if (!dateStr) return '—'
-    const date = new Date(dateStr)
-    if (isNaN(date.getTime())) return '—'
-    const now = new Date()
-    const diff = now.getTime() - date.getTime()
-    const minutes = Math.floor(diff / 60000)
-    const hours = Math.floor(diff / 86400000)
-    const days = Math.floor(diff / 86400000)
-
-    if (minutes < 1) return 'Just now'
-    if (minutes < 60) return `${minutes} minutes ago`
-    if (hours < 24) return `${hours} hours ago`
-    if (days < 7) return `${days} days ago`
-    return date.toLocaleDateString()
-  }
-
   return (
     <div className={`rounded-lg border p-4 ${notification.is_read ? 'bg-white border-gray-200' : 'bg-blue-50 border-blue-200'}`}>
       <div className="flex items-start gap-3">
@@ -66,7 +50,7 @@ export default function NotificationCard({ notification, onMarkAsRead, onDelete 
               {notification.title}
             </h3>
             <span className="text-xs text-gray-500 flex-shrink-0 ml-2">
-              {formatTime(notification.created_at)}
+              {formatNotificationTime(notification.created_at)}
             </span>
           </div>
           <p className={`text-sm mt-1 ${notification.is_read ? 'text-gray-500' : 'text-gray-700'}`}>
