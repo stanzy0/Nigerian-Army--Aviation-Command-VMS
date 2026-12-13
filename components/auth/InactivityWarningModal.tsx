@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AlertTriangle, Clock } from 'lucide-react'
+import { AlertTriangle } from 'lucide-react'
+import { useBranding } from '@/hooks/useBranding'
 
 interface InactivityWarningModalProps {
   visible: boolean
@@ -14,6 +15,9 @@ export function InactivityWarningModal({
   onStayLoggedIn,
   secondsRemaining,
 }: InactivityWarningModalProps) {
+  const { branding } = useBranding()
+  const backgroundUrl = branding?.login_background_url || '/images/naac-login.jpg'
+
   // Countdown timer for display
   useEffect(() => {
     if (!visible) return
@@ -31,8 +35,12 @@ export function InactivityWarningModal({
       aria-labelledby="session-warning-title"
       aria-describedby="session-warning-desc"
     >
-      {/* Backdrop */}
-      <div className="absolute inset-0 bg-[#0B0F08]/80 backdrop-blur-sm" />
+      <div
+        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: `url(${backgroundUrl})` }}
+        aria-hidden="true"
+      />
+      <div className="absolute inset-0 bg-[#0B0F08]/75 backdrop-blur-sm" aria-hidden="true" />
 
       {/* Dialog */}
       <div className="relative w-full max-w-md mx-4 p-6 bg-[#10150D] border border-[#C8A646]/40 rounded-2xl shadow-2xl shadow-[#C8A646]/20 text-center">
